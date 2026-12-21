@@ -62,7 +62,7 @@ function myWarn(m){ if(typeof showWarnMsg==='function') return showWarnMsg(m); r
 function myCheck(){ if(typeof showCheck==='function') return showCheck(); return Promise.resolve(); }
 function getClientsSader(){ try{ var c=JSON.parse(localStorage.getItem('local_clients')||'[]'); return Array.isArray(c)?c:[]; }catch(e){ return []; } }
 function getTxSader(){ try{ var t=JSON.parse(localStorage.getItem('local_transactions')||'[]'); return Array.isArray(t)?t:[]; }catch(e){ return []; } }
-function setTxSader(a){ localStorage.setItem('local_transactions', JSON.stringify(a)); try{ localStorage.setItem('transactions', JSON.stringify(a)); }catch(e){} }
+function setTxSader(a){ if(typeof _set==='function'){ _set('local_transactions',a); _set('transactions',a); }else{ localStorage.setItem('local_transactions', JSON.stringify(a)); try{ localStorage.setItem('transactions', JSON.stringify(a)); }catch(e){} } }
 function clearSaderForm(){ current=null; try{localStorage.removeItem('current');}catch(e){} lastTx=[]; var c=document.getElementById('saderClient'); if(c) c.value=''; document.getElementById('saderBayan').value='صادر'; document.getElementById('saderAmt').value='0'; document.getElementById('saderNotes').value=''; calcSader(); }
 window.clearSaderForm = clearSaderForm; window.clearOutForm = clearSaderForm;
 window.loadCurrSader = function(){
@@ -77,7 +77,6 @@ window.loadCurrSader = function(){
 };
 function loadClientsSader(){ var all=getClientsSader(); var o='<option value="">-- اختار العميل --</option>'; for(var i=0;i<all.length;i++) o+='<option value="'+all[i].id+'">'+all[i].name+'</option>'; document.getElementById('saderClient').innerHTML=o; document.getElementById('saderClient').value=''; }
 function loadTxSader(){ if(!current){ lastTx=[]; calcSader(); return; } var all=getTxSader(); lastTx=[]; for(var i=0;i<all.length;i++){ if(Number(all[i].client_id)===Number(current)) lastTx.push(all[i]); } calcSader(); }
-// ===== الرصيد من balance.js بس - صادر بينقص له وبيزيد لنا =====
 window.calcSader = function(){
   var amt=myParse(document.getElementById('saderAmt').value);
   var curr=document.getElementById('saderCurr').value;

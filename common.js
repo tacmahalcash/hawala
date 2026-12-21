@@ -1,4 +1,3 @@
-
 const LOCAL_OWNER = 'local-anwar-123';
 
 function _get(key, def){
@@ -16,9 +15,9 @@ if(!localStorage.getItem('local_transactions')) _set('local_transactions', []);
 var SB_URL = 'https://epiyxiedashqzpltaklc.supabase.co';
 var SB_KEY = 'sb_publishable_H0LgEOQNnPSnVyZaz3PqFA_VXSj4ouQ';
 var _origSet = _set;
-var sbReady = false, sbTimer = null, sbPending = false;
+var sbReady = false, sbTimer = null, sbPending = false, sbPulling = false;
 function sbHeaders2(){ return {'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json'}; }
-function sbPushSoon(){ if(!sbReady){ sbPending = true; return; } clearTimeout(sbTimer); sbTimer = setTimeout(sbPush, 600); }
+function sbPushSoon(){ if(sbPulling) return; if(!sbReady){ sbPending = true; return; } clearTimeout(sbTimer); sbTimer = setTimeout(sbPush, 600); }
 async function sbPush(){
   try{
     var h = sbHeaders2(); h['Prefer'] = 'resolution=merge-duplicates';
@@ -28,6 +27,15 @@ async function sbPush(){
   }catch(e){ console.log('sbPush error', e); }
 }
 _set = function(key, val){ _origSet(key, val); if(key==='local_clients' || key==='local_transactions' || key==='my_currencies') sbPushSoon(); };
+// أي حفظ مباشر بـ localStorage من أي صفحة بيتمزامن كمان
+if(!window.__sbHooked){
+  window.__sbHooked = true;
+  var _lsSet = Storage.prototype.setItem;
+  Storage.prototype.setItem = function(k, v){
+    _lsSet.call(this, k, v);
+    if(k==='local_clients' || k==='local_transactions' || k==='my_currencies') sbPushSoon();
+  };
+}
 (async function sbPull(){
   try{
     var r = await fetch(SB_URL + '/rest/v1/hawala_data?id=eq.main&select=data', {headers:sbHeaders2()});
@@ -36,26 +44,26 @@ _set = function(key, val){ _origSet(key, val); if(key==='local_clients' || key==
     sbReady = true;
     if(rows && rows[0] && rows[0].data){
       var d = rows[0].data, changed = false;
+      sbPulling = true;
       if(Array.isArray(d.clients) && JSON.stringify(d.clients) !== JSON.stringify(_get('local_clients',[]))){ _origSet('local_clients', d.clients); changed = true; }
       if(Array.isArray(d.transactions) && JSON.stringify(d.transactions) !== JSON.stringify(_get('local_transactions',[]))){ _origSet('local_transactions', d.transactions); _origSet('transactions', d.transactions); changed = true; }
       if(d.currencies) _origSet('my_currencies', d.currencies);
+      sbPulling = false;
       if(changed && !sessionStorage.getItem('sb_reloaded')){ sessionStorage.setItem('sb_reloaded','1'); location.reload(); return; }
       if(sbPending) sbPushSoon();
     }else{
       sbPush();
     }
-  }catch(e){ console.log('sbPull error', e); }
+  }catch(e){ sbPulling = false; console.log('sbPull error', e); }
 })();
 window.sbPush = sbPush;
 
 // ===== سطر واحد - دوال موحدة =====
-// كل حركة = سطر واحد في local_transactions
 function getAllLocalTransactions(){ return _get('local_transactions', []); }
 function saveAllLocalTransactions(all){ _set('local_transactions', Array.isArray(all)?all:[]); _set('transactions', Array.isArray(all)?all:[]); }
 window.getAllLocalTransactions = getAllLocalTransactions;
 window.saveAllLocalTransactions = saveAllLocalTransactions;
 
-// رقم حركة واحد - 5 أرقام - ما بيتكرر - بيكمل من آخر رقم
 function nextMoveNo(){
   var all = getAllLocalTransactions(); var mx = 10000;
   all.forEach(function(t){ var n = parseInt(String(t.moveNo||t.move_no||'').replace(/\D/g,''),10); if(n>mx) mx=n; });
@@ -65,7 +73,6 @@ window.nextMoveNo = nextMoveNo;
 function getMoveNo(t){ if(!t) return '—'; var s = String(t.moveNo!=null?t.moveNo:(t.move_no!=null?t.move_no:'')).trim(); if(/^\d{5,6}$/.test(s)) return s; return '—'; }
 window.getMoveNo = getMoveNo;
 
-// نوع الحركة الموحد: in / out / tasrif / hawala / taslim
 function getFormType(t){
   if(!t) return '';
   var f = String(t.formType||t.moveType||t.type||'').toLowerCase();
@@ -92,8 +99,6 @@ window.getAmount2 = getAmount2;
 function isLockedTx(t){ return isTaslimTx(t) && !!(t.feesWithdrawn||t.feesPaid||t.feesSettled); }
 window.isLockedTx = isLockedTx;
 
-// ===== حسبة رصيد عميل واحد - من سطر واحد بس - بلا زوج =====
-// بترجع {USD:..., SYP:...} - موجب = له - سالب = لنا
 function getClientBalance(clientId){
   var all = getAllLocalTransactions(); var bal = {};
   function add(curr, v){ if(!curr) return; bal[curr]=(bal[curr]||0)+v; }
