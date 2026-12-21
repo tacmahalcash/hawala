@@ -7,21 +7,18 @@
 <style>
 *{box-sizing:border-box}
 html,body{height:100%}
-body{font-family:system-ui;background:#f1f5f9;margin:0;direction:rtl;text-align:right;overflow:hidden}
-#content{max-width:900px;margin:0 auto;padding:0 8px;height:calc(100vh - 60px);overflow:hidden}
-.tabs{display:flex;gap:6px;width:100%;background:#f1f5f9;padding:6px 0 6px}
+body{font-family:system-ui;background:#f1f5f9;margin:0;direction:rtl;text-align:right;overflow:hidden;display:flex;flex-direction:column;height:100vh;height:100dvh}
+#content{max-width:900px;width:100%;margin:0 auto;padding:0 8px;flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.tabs{display:flex;gap:6px;width:100%;background:#f1f5f9;padding:6px 0 6px;flex:none}
 .tab{flex:1;padding:6px 4px;font-size:14px;font-weight:bold;background:#eef1f6;color:#333;border:1px solid #d8dee9;border-radius:8px;cursor:pointer;font-family:system-ui;white-space:nowrap;height:32px;line-height:1}
 .tab.active{background:#fff !important;color:#010101 !important;border-color:#141212 !important;box-shadow: 3px 3px 3px rgb(17, 139, 121);}
 .subTabs{padding-top:0 !important}
 .subTabs .tab{height:30px;font-size:13px}
 .subTabs .tab.active{background:#fff !important;border-color:#0b0c0c !important}
-#page{width:100%;height:calc(100vh - 115px);overflow:hidden}
+#page{width:100%;flex:1;min-height:0;overflow:hidden}
 .page-box{display:none;width:100%;height:100%}
 .page-box.show{display:block}
 .page-box iframe{width:100%;height:100%;border:none;border-radius:12px;background:#fff;display:block;overflow:auto;-webkit-overflow-scrolling:touch}
-@media(max-width:700px){
-#page{height:calc(100vh - 215px) !important}
-}
 </style>
 </head>
 <body>
@@ -71,10 +68,9 @@ document.getElementById('btn-'+name).classList.add('active');
 document.getElementById('subDafaa').style.display='none';
 document.getElementById('subTasrif').style.display='none';
 document.getElementById('subHawala').style.display='none';
-document.getElementById('page').style.height='calc(100vh - 115px)';
-if(name==='dafaa'){document.getElementById('subDafaa').style.display='flex';document.getElementById('page').style.height='calc(100vh - 195px)';}
-if(name==='tasreef'){document.getElementById('subTasrif').style.display='flex';document.getElementById('page').style.height='calc(100vh - 195px)';}
-if(name==='hawalat'){document.getElementById('subHawala').style.display='flex';document.getElementById('page').style.height='calc(100vh - 195px)';}
+if(name==='dafaa'){document.getElementById('subDafaa').style.display='flex';}
+if(name==='tasreef'){document.getElementById('subTasrif').style.display='flex';}
+if(name==='hawalat'){document.getElementById('subHawala').style.display='flex';}
 }
 function dafaaGo(type){
 document.getElementById('sub-sader').classList.toggle('active',type==='sader');
