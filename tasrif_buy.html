@@ -84,8 +84,8 @@ hr{margin:2px 0}
 <button id="saveBtn" onclick="saveT()">حفظ</button>
 <div class="spacer"></div>
 <script src="common.js"></script>
+<script src="balance.js"></script>
 <script>
-// ===== بيع لعميل - سطر واحد = رقم واحد =====
 (function(){
 var op='mul',current=null,lastTx=[],currentMarket=0,currentBase='',currentOther='';
 function getClients(){try{return JSON.parse(localStorage.getItem('local_clients')||'[]')}catch(e){return[]}}
@@ -98,11 +98,7 @@ function loadCurr(){document.getElementById('fromCurr').innerHTML=currOpt('');do
 document.getElementById('fromCurr').addEventListener('change',function(){var t=document.getElementById('toCurr');var old=t.value;t.innerHTML=currOpt(this.value);if(old&&old!==this.value)t.value=old;calcT();});
 document.getElementById('toCurr').addEventListener('change',function(){var f=document.getElementById('fromCurr');var old=f.value;f.innerHTML=currOpt(this.value);if(old&&old!==this.value)f.value=old;calcT();});
 function loadClients(){var all=getClients(),o='<option value="">-- اختار العميل --</option>';for(var i=0;i<all.length;i++)o+='<option value="'+all[i].id+'">'+all[i].name+'</option>';document.getElementById('tasrifClient').innerHTML=o;}
-function loadTx(){if(!current){lastTx=[];calcT();return}var all=getTx();lastTx=[];for(var i=0;i<all.length;i++)if(Number(all[i].client_id)===Number(current))lastTx.push(all[i]);calcT()}
 function parseV(v){return parseAmount(v)}
-function fmt(v){return fmtBal(v)}
-function setBal(id,v){var el=document.getElementById(id);if(!el)return;el.innerText=fmt(v);if(v>0)el.style.color='#dc2626';else if(v<0)el.style.color='#16a34a';else el.style.color='#666';}
-function balFor(c){if(!c)return 0;var b=0;for(var i=0;i<lastTx.length;i++){var t=lastTx[i];if(t.currency==c)b+=Number(t.wared||0)-Number(t.sader||0);if(t.currency2==c)b+=Number(t.wared2||0)-Number(t.sader2||0);}return b}
 function nowDateTimeStr(){
   var d = new Date();
   function p(n){ return String(n).padStart(2,'0'); }
@@ -161,7 +157,7 @@ function updateMarketMini(){
     btn.style.display='none';
     return;
   }
-  valEl.innerText='1 '+getCurLabel(disp.base)+' = '+market.toLocaleString(undefined,{maximumFractionDigits:4})+' '+getCurLabel(disp.other);
+  valEl.innerText='1 '+getCurLabel(disp.base)+' = '+market.toLocaleString('en-US',{maximumFractionDigits:4})+' '+getCurLabel(disp.other);
   btn.style.display='inline-block';
   var myRate = parseV(document.getElementById('rate').value);
   if(!myRate){
@@ -176,7 +172,7 @@ function updateMarketMini(){
   var diff = effBaseToOther - market;
   var diffPct = market ? (diff/market*100) : 0;
   var sign = diff>=0 ? '+' : '';
-  var txt = 'سعرك: '+effBaseToOther.toLocaleString(undefined,{maximumFractionDigits:4})+' | فرق: '+sign+diff.toLocaleString(undefined,{maximumFractionDigits:4})+' ('+sign+diffPct.toFixed(2)+'%)';
+  var txt = 'سعرك: '+effBaseToOther.toLocaleString('en-US',{maximumFractionDigits:4})+' | فرق: '+sign+diff.toLocaleString('en-US',{maximumFractionDigits:4})+' ('+sign+diffPct.toFixed(2)+'%)';
   diffEl.innerText = txt;
   diffEl.className = diff>0 ? 'm3 good' : (diff<0 ? 'm3 bad' : 'm3 neutral');
 }
@@ -205,13 +201,20 @@ function getMarketSnapshotNow(fromCurr, toCurr){
     return { marketAtTx: marketRaw, marketSnapshot: snapshot, marketPair: fromCurr+'-'+toCurr };
   }catch(e){ return { marketAtTx: 0, marketSnapshot: {} }; }
 }
-function clearTasrifForm(){current=null;op='mul';lastTx=[];document.getElementById('tasrifClient').value='';['fromAmt','toAmt','rate','tasrifNotes'].forEach(function(id){document.getElementById(id).value=''});document.getElementById('calcResult').innerText='0';setBal('fromBalBefore',0);setBal('fromBalAfter',0);setBal('toBalBefore',0);setBal('toBalAfter',0);loadCurr();updateMarketMini();}
+function clearTasrifForm(){current=null;op='mul';lastTx=[];document.getElementById('tasrifClient').value='';['fromAmt','toAmt','rate','tasrifNotes'].forEach(function(id){document.getElementById(id).value=''});document.getElementById('calcResult').innerText='0';loadCurr();calcT();updateMarketMini();}
 window.clearTasrifForm=clearTasrifForm;
 window.setOp=function(o){op=o;calcT()};
-window.calcT=function(){var f=parseV(document.getElementById('fromAmt').value),r=parseV(document.getElementById('rate').value);var to=op==='mul'?f*r:(r?f/r:0);document.getElementById('calcResult').innerText=Math.round(to*100)/100;if(f&&r)document.getElementById('toAmt').value=Math.round(to*100)/100;var fb=balFor(document.getElementById('fromCurr').value),tb=balFor(document.getElementById('toCurr').value);setBal('fromBalBefore',fb);setBal('fromBalAfter',fb-f);setBal('toBalBefore',tb);setBal('toBalAfter',tb+to);updateMarketMini();};
-window.calcFromTo=function(){var to=parseV(document.getElementById('toAmt').value);document.getElementById('calcResult').innerText=to;var tb=balFor(document.getElementById('toCurr').value);setBal('toBalBefore',tb);setBal('toBalAfter',tb+to);updateMarketMini();};
+// ===== الرصيد من balance.js بس - بيع بينقص، شراء بيزيد له =====
+function showTasrifBal(to){
+  var f=parseV(document.getElementById('fromAmt').value);
+  var cid=document.getElementById('tasrifClient').value;
+  showBal('fromBalBefore','fromBalAfter',cid,document.getElementById('fromCurr').value,-f);
+  showBal('toBalBefore','toBalAfter',cid,document.getElementById('toCurr').value,to);
+}
+window.calcT=function(){var f=parseV(document.getElementById('fromAmt').value),r=parseV(document.getElementById('rate').value);var to=op==='mul'?f*r:(r?f/r:0);document.getElementById('calcResult').innerText=Math.round(to*100)/100;if(f&&r)document.getElementById('toAmt').value=Math.round(to*100)/100;showTasrifBal(to);updateMarketMini();};
+window.calcFromTo=function(){var to=parseV(document.getElementById('toAmt').value);document.getElementById('calcResult').innerText=to;showTasrifBal(to);updateMarketMini();};
 window.roundTo=function(m){var v=parseV(document.getElementById('toAmt').value);if(m==='two')v=Math.round(v*100)/100;if(m==='up')v=Math.ceil(v);if(m==='down')v=Math.floor(v);document.getElementById('toAmt').value=v;calcFromTo()};
-document.getElementById('tasrifClient').addEventListener('change',function(){current=Number(this.value);if(!current){lastTx=[];calcT();return}loadTx()});
+document.getElementById('tasrifClient').addEventListener('change',function(){current=Number(this.value);calcT()});
 window.saveT=async function(){
   var f=parseV(document.getElementById('fromAmt').value),to=parseV(document.getElementById('toAmt').value);
   var fc=document.getElementById('fromCurr').value,tc=document.getElementById('toCurr').value;
@@ -247,7 +250,8 @@ window.saveT=async function(){
   await showCheck();
   clearTasrifForm();loadClients();
 };
-loadClients();loadCurr();updateMarketMini();
+loadClients();loadCurr();updateMarketMini();calcT();
+setInterval(function(){try{showTasrifBal(parseV(document.getElementById('toAmt').value));}catch(e){}},400);
 })();
 </script>
 </body>

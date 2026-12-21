@@ -135,6 +135,7 @@ select,input{width:100%;max-width:100%;padding:5px 6px;margin:1px 0;border:2px s
   <div class="spacer"></div>
 </div>
 <script src="common.js"></script>
+<script src="balance.js"></script>
 <script>
 (function(){
 var LOCAL_OWNER='local-anwar-123';
@@ -145,50 +146,14 @@ function setTx(a){localStorage.setItem('local_transactions',JSON.stringify(a));t
 function loadCurr(){var my=getMyCurrencies();var h='';for(var i=0;i<my.length;i++)h+='<option value="'+my[i].code+'">'+my[i].name+' - '+my[i].code+'</option>';['hawCurr1','hawCurr2','hawCurr3'].forEach(function(id){document.getElementById(id).innerHTML=h;document.getElementById(id).value='USD';});}
 function loadClients(){var all=getClients();var o='<option value="">-- اختار العميل --</option>';for(var i=0;i<all.length;i++)o+='<option value="'+all[i].id+'">'+all[i].name+'</option>';document.getElementById('hawSender').innerHTML=o;document.getElementById('hawReceiver').innerHTML=o;updateReceiverList();}
 window.updateReceiverList=function(){var senderId=document.getElementById('hawSender').value;var all=getClients();var curReceiver=document.getElementById('hawReceiver').value;var o='<option value="">-- اختار العميل --</option>';for(var i=0;i<all.length;i++){if(String(all[i].id)===String(senderId))continue;o+='<option value="'+all[i].id+'">'+all[i].name+'</option>';}document.getElementById('hawReceiver').innerHTML=o;if(curReceiver&&String(curReceiver)===String(senderId)){document.getElementById('hawReceiver').value='';}else{document.getElementById('hawReceiver').value=curReceiver;}updateBalances();};
-// ===== رصيد العميل قبل وبعد - بيقرأ التصريف والليرة التركية - أجور المستقبل بتنجمع =====
-function numV(v){if(v==null||v==='')return 0;if(typeof parseAmount==='function'){var p=parseAmount(v);if(p)return p;}var n=Number(String(v).replace(/,/g,'').replace(/[^\d.\-]/g,''));return isNaN(n)?0:n;}
-function normCurr(c){c=String(c||'').trim().toUpperCase();if(c==='TL'||c==='TRY'||c.indexOf('تركي')>-1)return 'TRY';if(c==='SYP'||c.indexOf('سوري')>-1)return 'SYP';if(c==='USD'||c.indexOf('دولار')>-1)return 'USD';if(c==='EUR'||c.indexOf('يورو')>-1)return 'EUR';return c;}
-function sameCurr(a,b){return normCurr(a)===normCurr(b);}
-function clientNameOf(id){var all=getClients();for(var i=0;i<all.length;i++)if(String(all[i].id)===String(id))return all[i].name;return '';}
-function isClient(t,id,name){var ids=[t.client_id,t.clientId,t.clientID,t.customer_id,t.customerId];for(var i=0;i<ids.length;i++)if(ids[i]!=null&&ids[i]!==''&&String(ids[i])===String(id))return true;return !!(name&&(t.clientName===name||t.client_name===name||t.customerName===name));}
-function isClient2(t,id,name){var ids=[t.client_id2,t.clientId2,t.receiver_id,t.receiverId];for(var i=0;i<ids.length;i++)if(ids[i]!=null&&ids[i]!==''&&String(ids[i])===String(id))return true;return !!(name&&(t.clientName2===name||t.receiverClientName===name));}
-function clientBal(id,curr){
-  if(!id||!curr)return 0;
-  var name=clientNameOf(id),bal=0,all=getTx();
-  for(var i=0;i<all.length;i++){var t=all[i];
-    if(isClient(t,id,name)){
-      var w=numV(t.wared),s=numV(t.sader);
-      if(sameCurr(t.currency||t.curr,curr)&&(w||s)){
-        // حوالة من زبون: هاد العميل هو المستقبل، أجورو بتنجمع
-        if(t.fromZaboun||t.isFromZaboun)bal+=w-s+numV(t.fees);
-        else bal+=w-s-numV(t.fees);
-      }else if(!w&&!s){
-        if(sameCurr(t.exTo,curr))bal+=numV(t.exResult)||numV(t.amount2)||numV(t.toAmount);
-        if(sameCurr(t.exFrom,curr))bal-=numV(t.exAmount)||numV(t.amount);
-        if(!t.exFrom&&!t.exTo&&sameCurr(t.currency||t.curr,curr)){
-          var amt=numV(t.amount),kind=String(t.type||t.kind||t.direction||'');
-          if(kind==='out'||kind==='sader'||t.isOut)bal-=amt;else if(amt)bal+=amt;
-        }
-      }
-    }
-    if(isClient2(t,id,name)){
-      var w2=numV(t.wared2),s2=numV(t.sader2);
-      if(sameCurr(t.currency2||t.curr2||t.toCurrency,curr)&&(w2||s2))bal+=w2-s2+numV(t.fees2);
-      else if(!w2&&!s2&&sameCurr(t.currency2||t.curr2,curr))bal+=numV(t.amount2)+numV(t.fees2);
-    }
-  }
-  return Math.round(bal*100)/100;
-}
-function fmtBal(v){return Math.abs(v).toLocaleString(undefined,{maximumFractionDigits:2})+' '+(v<0?'له':'لنا');}
-function setBalEl(id,v){var el=document.getElementById(id);if(!el)return;el.innerText=fmtBal(v);el.style.color=v<0?'#dc2626':'#166534';}
+// ===== الرصيد من balance.js - أجور المستقبل بتنجمع متل المبلغ =====
 window.updateBalances=function(){
   var sId=document.getElementById('hawSender').value,rId=document.getElementById('hawReceiver').value;
   var c1=document.getElementById('hawCurr1').value,c2=document.getElementById('hawCurr2').value;
   var a1=parseAmount(document.getElementById('hawAmt1').value),f1=parseAmount(document.getElementById('hawFees1').value);
   var a2=parseAmount(document.getElementById('hawAmt2').value),f2=parseAmount(document.getElementById('hawFees2').value);
-  var sb=clientBal(sId,c1),rb=clientBal(rId,c2);
-  setBalEl('senderBalBefore',sb);setBalEl('senderBalAfter',sb-a1-f1);
-  setBalEl('receiverBalBefore',rb);setBalEl('receiverBalAfter',rb+a2+f2);
+  showBal('senderBalBefore','senderBalAfter',sId,c1,-(a1+f1));
+  showBal('receiverBalBefore','receiverBalAfter',rId,c2,a2+f2);
 };
 setInterval(function(){try{updateBalances();}catch(e){}},400);
 function getEvalCurr(){try{var s=localStorage.getItem('tasrif_eval_curr');if(s)return s;}catch(e){}return 'USD';}
@@ -205,14 +170,14 @@ function updateMarketMini(which){
   var disp=getDisplayPair(fc,tc),market=getMarketForPair(disp.base,disp.other);
   if(which===1){currentBase1=disp.base;currentMarket1=market;}else{currentBase2=disp.base;currentMarket2=market;}
   if(!market){valEl.innerText='ما فيه سعر سوق بعد';diffEl.innerText='روح على أسعار السوق وحط سعر';diffEl.className='m3 neutral';btn.style.display='none';return;}
-  valEl.innerText='1 '+getCurLabel2(disp.base)+' = '+market.toLocaleString(undefined,{maximumFractionDigits:4})+' '+getCurLabel2(disp.other);
+  valEl.innerText='1 '+getCurLabel2(disp.base)+' = '+market.toLocaleString('en-US',{maximumFractionDigits:4})+' '+getCurLabel2(disp.other);
   btn.style.display='inline-block';
   var myRate=parseAmount(document.getElementById(which===1?'hawRate1':'hawRate2').value);
   if(!myRate){diffEl.innerText='سعرك: — | الفرق: —';diffEl.className='m3 neutral';return;}
   var eff=op==='mul'?myRate:1/myRate;
   if((which===1?currentBase1:currentBase2)===tc)eff=eff?1/eff:0;
   var diff=eff-market,pct=market?diff/market*100:0,sign=diff>=0?'+':'';
-  diffEl.innerText='سعرك: '+eff.toLocaleString(undefined,{maximumFractionDigits:4})+' | فرق: '+sign+diff.toLocaleString(undefined,{maximumFractionDigits:4})+' ('+sign+pct.toFixed(2)+'%)';
+  diffEl.innerText='سعرك: '+eff.toLocaleString('en-US',{maximumFractionDigits:4})+' | فرق: '+sign+diff.toLocaleString('en-US',{maximumFractionDigits:4})+' ('+sign+pct.toFixed(2)+'%)';
   diffEl.className=diff>0?'m3 good':(diff<0?'m3 bad':'m3 neutral');
 }
 window.useMarketPrice=function(which){var m=which===1?currentMarket1:currentMarket2,b=which===1?currentBase1:currentBase2;if(!m)return;var tc=which===1?document.getElementById('hawCurr1').value:document.getElementById('hawCurr2').value;var o=b===tc?'div':'mul';if(which===1){setOp1(o);document.getElementById('hawRate1').value=Math.round(m*10000)/10000;calcT1();}else{setOp2(o);document.getElementById('hawRate2').value=Math.round(m*10000)/10000;calcT2();}};
@@ -256,7 +221,7 @@ window.saveHawala=async function(){
   var senderName='',receiverName='';
   getClients().forEach(function(c){if(String(c.id)===String(senderId))senderName=c.name;if(String(c.id)===String(receiverId))receiverName=c.name;});
   var all=getTx(),moveNo=nextMoveNoForHawala(date),currLabel3=getCurLabel2(c3);
-  var parts=[];if(recipient)parts.push(recipient);if(currLabel3)parts.push(currLabel3);if(a3)parts.push(a3.toLocaleString());if(dest)parts.push(dest);
+  var parts=[];if(recipient)parts.push(recipient);if(currLabel3)parts.push(currLabel3);if(a3)parts.push(a3.toLocaleString('en-US'));if(dest)parts.push(dest);
   var bayanText=parts.length?('حوالة - '+parts.join(' - ')):'حوالة';if(notes)bayanText+=' | '+notes;
   var t={id:Date.now(),bayan:bayanText,description:bayanText,date:date,moveNo:moveNo,move_no:moveNo,moveNumber:moveNo,move_number:moveNo,num:moveNo,number:moveNo,recordNo:9,recordNumber:9,recordType:9,entryNo:9,entryType:9,docNo:9,docType:9,voucherNo:9,voucherType:9,transNo:9,sourceNo:9,recordCode:'HW',entryCode:'HW',docCode:'HW',sourceCode:'HW',typeCode:'HW',categoryCode:'HW',moveType:'hawala',formType:'hawala',transKind:'hawala',type:'hawala',kind:'hawala',source:'hawala',sourceType:'hawala',category:'hawala',origin:'hawala',fromForm:'hawala',form:'hawala',hawala:true,isHawala:true,isNewHawala:true,newHawala:true,hawalaOnly:true,onlyHawala:true,hawalaId:hawalaId,hawalaGroup:hawalaId,hawGroup:hawalaId,groupId:hawalaId,linkId:hawalaId,pairId:hawalaId,showInKashf:true,includeInKashf:true,inKashf:true,showInLedger:true,includeInLedger:true,profit:profitVal,profitAmount:profitVal,profitValue:profitVal,arbah:profitVal,arba7:profitVal,profitCurrency:c1,profitCurr:c1,noProfit:false,skipProfit:false,excludeFromProfit:false,hideFromProfit:false,isProfit:true,calcProfit:true,hasProfit:true,profitRecord:true,profitEntry:true,isArbah:true,profitFromFees:0,feesProfit:0,feesAreProfit:false,feesNotProfit:true,excludeFeesFromProfit:true,hideFeesFromProfit:true,feesInProfit:false,tasrif:false,isTasrif:false,isExchange:false,excludeFromTasrif:true,hideFromTasrif:true,excludeFromExchange:true,hideFromExchange:true,notTasrif:true,skipTasrif:true,recipient:recipient,recipientName:recipient,receiverName:receiverName,senderName:senderName,phone:phone,destination:dest,recipientCurr:c3,recipientCurrency:c3,recipientCurrLabel:currLabel3,recipientAmt:a3,recipientAmount:a3,notes:notes,note:notes,userNotes:notes,hawNotes:notes,hawalaStatus:'completed',delivered:true,status:'active',cancelled:false,owner_id:LOCAL_OWNER,client_id:Number(senderId),clientId:Number(senderId),clientName:senderName,currency:c1,amount:a1,baseAmount:a1,netAmount:a1,totalAmount:total1,fees:fees1,fee:fees1,ujoor:fees1,feesPct:fees1Pct,feePct:fees1Pct,ujoorPct:fees1Pct,hawalaFees:fees1,wared:0,sader:a1,client_id2:Number(receiverId),clientId2:Number(receiverId),clientName2:receiverName,receiverClientName:receiverName,currency2:c2,curr2:c2,toCurrency:c2,amount2:a2,amt2:a2,toAmount:a2,baseAmount2:a2,netAmount2:a2,totalAmount2:total2,fees2:fees2,fee2:fees2,ujoor2:fees2,fees2Pct:fees2Pct,fee2Pct:fees2Pct,ujoor2Pct:fees2Pct,hawalaFees2:fees2,wared2:a2,sader2:0};
   all.push(t);setTx(all);

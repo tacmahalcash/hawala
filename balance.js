@@ -45,6 +45,7 @@ function balIsUser(id){
 window.balIsUser=balIsUser;
 
 // رصيد عميل بعملة وحدة - موجب له - سالب لنا
+// أجور المستقبل بتنجمع متل المبلغ: 100 + 3 = 103 له
 function calcClientBal(clientId,curr,excludeGroup){
   if(!clientId||!curr) return 0;
   var me=String(clientId), name=balClientName(clientId), bal=0;
@@ -63,13 +64,22 @@ function calcClientBal(clientId,curr,excludeGroup){
     var fees=balNum(t.fees!=null?t.fees:t.fee), fees2=balNum(t.fees2);
     var c1=t.currency||t.curr, c2=t.currency2||t.curr2||t.toCurrency;
     if(f==='tasrif'){
-      if(isMe&&sameCurr(c1,curr)) bal-=amt;
-      if(isMe&&sameCurr(c2,curr)) bal+=amt2;
-      // تصريف قديم بسطرين وارد/صادر بيوقع بالفرع الأخير
-      if(isMe&&!c2&&sameCurr(c1,curr)&&balNum(t.wared)) bal+=amt+amt; // تعويض: انخصم فوق وهو وارد
+      var w1=balNum(t.wared), s1=balNum(t.sader), w2=balNum(t.wared2), s2=balNum(t.sader2);
+      if(w1||s1||w2||s2){
+        if(isMe&&sameCurr(c1,curr)) bal+=w1-s1;
+        if(isMe&&sameCurr(c2,curr)) bal+=w2-s2;
+      }else{
+        if(isMe&&sameCurr(c1,curr)) bal-=amt;
+        if(isMe&&sameCurr(c2,curr)) bal+=amt2;
+      }
     }else if(f==='hawala'){
-      if(isMe&&sameCurr(c1,curr)) bal-=amt+fees;
-      if(isMe2&&sameCurr(c2,curr)) bal+=amt2-fees2;
+      if(t.fromZaboun||t.isFromZaboun){
+        // حوالة من زبون: العميل هو المستقبل، مبلغو وأجورو بينجمعو له
+        if(isMe&&sameCurr(c1,curr)) bal+=amt+fees;
+      }else{
+        if(isMe&&sameCurr(c1,curr)) bal-=amt+fees;
+        if(isMe2&&sameCurr(c2,curr)) bal+=amt2+fees2;
+      }
     }else if(f==='taslim'){
       if(isMe&&sameCurr(c1,curr)) bal-=amt+(balIsUser(clientId)?0:fees);
     }else{
@@ -79,23 +89,21 @@ function calcClientBal(clientId,curr,excludeGroup){
         else if(s) bal-=s+fees;
         else bal+=(typeof isInType==='function'&&isInType(t))?amt:-amt;
       }
-      if(isMe2&&sameCurr(c2,curr)) bal+=amt2-fees2;
+      if(isMe2&&sameCurr(c2,curr)) bal+=amt2+fees2;
     }
   });
   return Math.round(bal*100)/100;
 }
 window.calcClientBal=calcClientBal;
 
+// ===== الأرقام إنجليزي دايماً =====
 function fmtBal(v){
   v=Math.round(Number(v||0)*100)/100;
   var t=v>0?'له':(v<0?'لنا':'خالص');
-  return Math.abs(v).toLocaleString(undefined,{maximumFractionDigits:2})+' '+t;
+  return Math.abs(v).toLocaleString('en-US',{maximumFractionDigits:2})+' '+t;
 }
 window.fmtBal=fmtBal;
 
-// الاستدعاء الموحد: قبل وبعد فوق بعض
-// delta = تغير الرصيد: موجب بيزيد له، سالب بيزيد لنا
-// صادر/مرسل: delta=-(المبلغ+الأجور) | وارد/مستلم: delta=المبلغ-الأجور
 function showBal(beforeId,afterId,clientId,curr,delta,excludeGroup){
   var before=calcClientBal(clientId,curr,excludeGroup);
   var after=Math.round((before+Number(delta||0))*100)/100;
@@ -109,3 +117,45 @@ function showBal(beforeId,afterId,clientId,curr,delta,excludeGroup){
   return {before:before,after:after};
 }
 window.showBal=showBal;
+
+// ===== رصيد الصندوق - رأسمال اليوم + حركات الزباين اليوم =====
+function calcBoxBal(curr){
+  if(!curr) return 0;
+  var today=typeof todayStr==='function'?todayStr():new Date().toISOString().substring(0,10);
+  var cap={};
+  try{ cap=(JSON.parse(localStorage.getItem('tasrif_capital')||'{}')||{})[today]||{}; }catch(e){}
+  var bal=0;
+  Object.keys(cap).forEach(function(c){ if(sameCurr(c,curr)) bal+=balNum(cap[c]); });
+  balAll().forEach(function(t){
+    if(!t) return;
+    if(typeof isCancelledTx==='function'&&isCancelledTx(t)) return;
+    if(typeof isZabounTx==='function'&&!isZabounTx(t)) return;
+    if(String(t.date||'').substring(0,10)!==today) return;
+    if(sameCurr(t.currency||t.curr,curr)) bal+=balNum(t.wared)-balNum(t.sader);
+    if(sameCurr(t.currency2||t.curr2||t.toCurrency,curr)) bal+=balNum(t.wared2)-balNum(t.sader2);
+  });
+  return Math.round(bal*100)/100;
+}
+window.calcBoxBal=calcBoxBal;
+function fmtBox(v,curr){
+  var label=curr;
+  if(typeof getMyCurrencies==='function'){
+    var my=getMyCurrencies();
+    for(var i=0;i<my.length;i++) if(sameCurr(my[i].code,curr)) label=my[i].name;
+  }
+  return Number(v||0).toLocaleString('en-US',{maximumFractionDigits:2})+(label?' '+label:'');
+}
+window.fmtBox=fmtBox;
+function showBoxBal(beforeId,afterId,curr,delta){
+  var before=calcBoxBal(curr);
+  var after=Math.round((before+Number(delta||0))*100)/100;
+  [[beforeId,before],[afterId,after]].forEach(function(p){
+    var el=document.getElementById(p[0]);
+    if(!el) return;
+    el.textContent=fmtBox(p[1],curr);
+    el.style.color=p[1]<0?'#dc2626':'#166534';
+    el.style.fontWeight='900';
+  });
+  return {before:before,after:after};
+}
+window.showBoxBal=showBoxBal;
