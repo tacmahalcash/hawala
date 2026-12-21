@@ -76,3 +76,9 @@ async function loadClientsInto(sel){if(!sel)return;var res=await supabaseClient.
 async function getTxForClient(id){if(!id)return[];var res=await supabaseClient.from('transactions').select('*').eq('client_id',id).eq('owner_id',LOCAL_OWNER).order('id',{ascending:true});return res.data||[]}
 function getBalForList(list,curr){var bal=0;list.forEach(function(t){if(isCancelledTx(t))return;var f=getFormType(t);if(f==='tasrif'||f==='hawala'){if(t.currency===curr)bal-=getAmount(t);if((t.currency2||t.curr2||t.toCurrency)===curr)bal+=getAmount2(t)}else if(f==='taslim'){if(t.currency===curr)bal-=getAmount(t)}else if(t.currency===curr)bal+=isInType(t)?getAmount(t):-getAmount(t)});return bal}
 (async function(){try{var em=sbSession&&sbSession.user?(sbSession.user.email||'').toLowerCase():'';if(em==='anwar.abrash@gmail.com'){localStorage.setItem('sb_sub_ok','1');return}var q=SB_UID?'user_id=eq.'+SB_UID:'email=eq.'+encodeURIComponent(em);var r=await fetch(SB_URL+'/rest/v1/subscriptions?'+q+'&select=status,plan,end_date&order=created_at.desc&limit=1',{headers:sbHeaders2(),cache:'no-store'});var rows=await r.json(),s=rows&&rows[0];if(!s&&em&&SB_UID){var r2=await fetch(SB_URL+'/rest/v1/subscriptions?email=eq.'+encodeURIComponent(em)+'&select=status,plan,end_date&order=created_at.desc&limit=1',{headers:sbHeaders2(),cache:'no-store'});if(r2.ok){var rows2=await r2.json();s=rows2&&rows2[0]}}var ok=s&&s.status==='active'&&(String(s.plan||'').indexOf('lifetime')>-1||!s.end_date||String(s.end_date).substring(0,10)>=new Date().toISOString().substring(0,10));localStorage.setItem('sb_sub_ok',ok?'1':'0');if(!ok&&window.top!==window)window.top.location.href='admin.html'}catch(e){}})();
+(function(){
+  var _orig = Number.prototype.toLocaleString;
+  Number.prototype.toLocaleString = function(locales, options){
+    return _orig.call(this, 'en-US', options);
+  };
+})();
