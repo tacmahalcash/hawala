@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تصريف - شراء من زبون</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:system-ui;background:#fff;margin:0;padding:6px 6px 0px 6px;direction:rtl;text-align:right;font-size:13px}
+input,select{width:100%;padding:7px 6px;margin:2px 0;border:2px solid #ddd;border-radius:6px;font-size:14px;font-weight:bold}
+button{width:100%;padding:6px;margin:2px 0;border:none;border-radius:6px;font-size:13px;font-weight:bold;background:#0f766e;color:#fff;cursor:pointer}
+.title{font-size:15px;font-weight:900;margin:8px 0 2px}
+.row{display:flex;gap:6px;align-items:center;margin:2px 0}
+.row .lbl{white-space:nowrap;font-weight:bold;font-size:13px;flex-shrink:0}
+.row select,.row input{flex:1;min-width:0;width:auto}
+.bal{border-right:4px solid #000;padding:3px 6px;margin:4px 0;line-height:1.4;font-size:12px}
+.bal span{font-weight:900}
+.calcWrap{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}
+.calcBox{background:#e8eef7;border-radius:8px;padding:5px;margin:6px 0;width:180px;max-width:100%;flex-shrink:0}
+.calcBox input{text-align:center}
+.calcBtns{display:flex;gap:6px;justify-content:center;margin-top:3px}
+.calcBtns button{width:28px;height:28px;padding:0;border-radius:50%;background:#f97316;font-size:14px;flex:none;margin:0}
+.calcResult{text-align:center;font-size:15px;font-weight:900;margin:3px 0}
+.calcTools{display:flex;gap:6px;justify-content:center}
+.calcTools button{width:28px;height:28px;padding:0;border-radius:50%;background:#fff;color:#000;border:2px solid #cbd5e1;font-size:11px;flex:none;margin:0}
+.marketMini{background:#0f3d3e;color:#fff;border-radius:8px;padding:10px;margin:6px 0;width:180px;text-align:center;line-height:1.6;flex-shrink:0}
+.marketMini .m1{font-size:12px;opacity:.85}
+.marketMini .m2{font-size:16px;font-weight:900}
+.marketMini .m3{font-size:12px;font-weight:800;margin-top:2px}
+.marketMini .m3.good{color:#86efac}
+.marketMini .m3.bad{color:#fca5a5}
+.marketMini .m3.neutral{color:#fde68a}
+.marketMini button{width:auto;padding:6px 12px;font-size:12px;background:#fff;color:#0f3d3e;margin-top:6px}
+#saveBtn{background:#0f766e !important;padding:12px;font-size:17px;margin:8px 0 0 0;min-height:46px}
+hr{margin:6px 0;border:none;border-top:1px solid #e2e8f0}
+.spacer{height:30px}
+</style>
+</head>
+<body>
+<div class="title">شراء من زبون</div>
+<div class="row"><span class="lbl">العملة</span><select id="fromCurr"></select><span class="lbl">المبلغ</span><input id="fromAmt" type="text" placeholder="0" oninput="calcT()"></div>
+<div class="bal"><div>صندوق <span id="fromBoxName">-</span> قبل <span id="fromBalBefore">0</span></div><div>صندوق <span id="fromBoxName2">-</span> بعد <span id="fromBalAfter">0</span></div></div>
+<hr>
+<div class="title">بيع</div>
+<div class="row"><span class="lbl">العملة</span><select id="toCurr"></select></div>
+<div class="calcWrap">
+<div class="calcBox">
+<input id="rate" type="text" placeholder="السعر" oninput="calcT()">
+<div class="calcBtns"><button onclick="setOp('div')">÷</button><button onclick="setOp('mul')">×</button></div>
+<div class="calcResult"><span id="calcResult">0</span> =</div>
+<div class="calcTools"><button onclick="roundTo('two')">.00</button><button onclick="roundTo('down')">↓2</button><button onclick="roundTo('up')">↑2</button></div>
+</div>
+<div class="marketMini" id="marketMini">
+  <div class="m1">سعر السوق</div>
+  <div class="m2" id="marketMiniVal">— اختر العملتين —</div>
+  <div class="m3 neutral" id="marketMiniDiff">—</div>
+  <button onclick="useMarketPrice()" id="useMarketBtn" style="display:none">استخدم سعر السوق</button>
+  <div style="font-size:11px;opacity:.8;margin-top:4px">سعرك انت حر فيه، هاي بس للمشاهدة</div>
+</div>
+</div>
+<div class="row"><span class="lbl">المبلغ</span><input id="toAmt" type="text" placeholder="0" oninput="calcFromTo()"></div>
+<div class="bal"><div>صندوق <span id="toBoxName">-</span> قبل <span id="toBalBefore">0</span></div><div>صندوق <span id="toBoxName2">-</span> بعد <span id="toBalAfter">0</span></div></div>
+<p style="font-size:12px;font-weight:bold;margin:6px 0 1px">ملاحظات التصريف</p>
+<input id="tasrifNotes" placeholder="اكتب ملاحظة التصريف...">
+<button id="saveBtn" onclick="saveT()">حفظ</button>
+<div class="spacer"></div>
+<script src="common.js"></script>
+<script>
+(function(){
+var op='mul',lastTx=[],currentMarket=0,currentBase='',currentOther='';
+function getTx(){try{return JSON.parse(localStorage.getItem('local_transactions')||'[]')}catch(e){return[]}}
+function setTx(a){localStorage.setItem('local_transactions',JSON.stringify(a))}
+function getCurr(){ return getMyCurrencies(); }
+function getCurLabel(code){var my=getCurr();for(var i=0;i<my.length;i++){if(my[i].code===code)return my[i].name}return code}
+function currOpt(ex){var my=getCurr(),h='<option value="">-- اختر العملة --</option>';for(var i=0;i<my.length;i++){if(my[i].code===ex)continue;h+='<option value="'+my[i].code+'">'+my[i].name+' - '+my[i].code+'</option>'}return h}
+function loadCurr(){document.getElementById('fromCurr').innerHTML=currOpt('');document.getElementById('toCurr').innerHTML=currOpt('');document.getElementById('fromCurr').value='';document.getElementById('toCurr').value=''}
+document.getElementById('fromCurr').addEventListener('change',function(){var t=document.getElementById('toCurr');var old=t.value;t.innerHTML=currOpt(this.value);if(old&&old!==this.value)t.value=old;calcT();});
+document.getElementById('toCurr').addEventListener('change',function(){var f=document.getElementById('fromCurr');var old=f.value;f.innerHTML=currOpt(this.value);if(old&&old!==this.value)f.value=old;calcT();});
+function getCapitals(){try{return JSON.parse(localStorage.getItem('tasrif_capital')||'{}')}catch(e){return{}}}
+function getCapitalFor(dateStr){var all=getCapitals();return all[dateStr]||{}}
+function loadTx(){
+  var all=getTx();lastTx=[];
+  var today=todayStr();
+  for(var i=0;i<all.length;i++){
+    var t=all[i];
+    if(!isZabounTx(t)) continue;
+    var d=String(t.date||'').substring(0,10);
+    if(d!==today) continue;
+    lastTx.push(t);
+  }
+  calcT();
+}
+function parseV(v){return parseAmount(v)}
+function fmtBox(v,code){return v.toLocaleString(undefined,{maximumFractionDigits:2})+' '+getCurLabel(code)}
+function setBal(id,v,code){var el=document.getElementById(id);if(!el)return;el.innerText=fmtBox(v,code);if(v<0)el.style.color='#dc2626';else el.style.color='#166534';}
+function setBoxName(id,code){var el=document.getElementById(id);if(el)el.innerText=code?getCurLabel(code):'-';}
+function boxBal(c){
+  if(!c) return 0;
+  var today=todayStr();
+  var cap=getCapitalFor(today);
+  var base=Number(cap[c]||0);
+  var flow=0;
+  for(var i=0;i<lastTx.length;i++){var t=lastTx[i];if(t.currency==c)flow+=Number(t.wared||0)-Number(t.sader||0)}
+  return base+flow;
+}
+function showBoxWarn(msg){
+  return new Promise(function(resolve){
+    var old = document.getElementById('boxWarnOverlay');
+    if(old) old.remove();
+    var ov = document.createElement('div');
+    ov.id = 'boxWarnOverlay';
+    ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200000;display:flex;align-items:center;justify-content:center;padding:12px';
+    ov.innerHTML = '<div style="background:#fff;width:100%;max-width:340px;border-radius:16px;padding:20px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.3)">'
+      + '<div style="width:56px;height:56px;margin:0 auto;border-radius:50%;background:#fef3c7;display:flex;align-items:center;justify-content:center;font-size:30px">⚠️</div>'
+      + '<div style="font-size:17px;font-weight:800;color:#111;line-height:1.5;margin:12px 0">'+msg+'</div>'
+      + '<button id="boxWarnOk" style="background:#0f766e;color:#fff;border:none;padding:12px;border-radius:10px;font-size:16px;font-weight:800;cursor:pointer;width:100%">موافق</button>'
+      + '</div>';
+    document.body.appendChild(ov);
+    document.getElementById('boxWarnOk').onclick = function(){ ov.remove(); resolve(true); };
+    ov.onclick = function(e){ if(e.target===ov) return; };
+  });
+}
+function nowDateTimeStr(){
+  var d = new Date();
+  function p(n){ return String(n).padStart(2,'0'); }
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
+}
+function getEvalCurr(){
+  try{ var s = localStorage.getItem('tasrif_eval_curr'); if(s) return s; }catch(e){}
+  return 'USD';
+}
+function getMarketForPair(fromCurr, toCurr){
+  try{
+    var rates = JSON.parse(localStorage.getItem('market_rates')||'[]');
+    if(!Array.isArray(rates) || !rates.length) return 0;
+    rates.sort(function(a,b){ return String(a.dt).localeCompare(String(b.dt)); });
+    var last = rates[rates.length-1];
+    var base = last.base || getEvalCurr();
+    var r = last.rates || {};
+    if(fromCurr===toCurr) return 1;
+    if(fromCurr===base && r[toCurr]) return Number(r[toCurr]);
+    if(toCurr===base && r[fromCurr]) return 1/Number(r[fromCurr]);
+    if(r[fromCurr] && r[toCurr]) return Number(r[toCurr]) / Number(r[fromCurr]);
+    return 0;
+  }catch(e){ return 0; }
+}
+function usdPerUnit(code){
+  var evalCurr = getEvalCurr();
+  if(code===evalCurr) return 1;
+  var v = getMarketForPair(evalCurr, code);
+  if(!v) return 0;
+  return 1/v;
+}
+function getDisplayPair(fc, tc){
+  var evalCurr = getEvalCurr();
+  if(fc===evalCurr) return {base: evalCurr, other: tc};
+  if(tc===evalCurr) return {base: evalCurr, other: fc};
+  var vFc = usdPerUnit(fc);
+  var vTc = usdPerUnit(tc);
+  if(vFc >= vTc) return {base: fc, other: tc};
+  else return {base: tc, other: fc};
+}
+function updateMarketMini(){
+  var fc=document.getElementById('fromCurr').value;
+  var tc=document.getElementById('toCurr').value;
+  var valEl=document.getElementById('marketMiniVal');
+  var diffEl=document.getElementById('marketMiniDiff');
+  var btn=document.getElementById('useMarketBtn');
+  if(!fc || !tc){ valEl.innerText='— اختر العملتين —'; diffEl.innerText='—'; diffEl.className='m3 neutral'; btn.style.display='none'; currentMarket=0; return; }
+  var disp = getDisplayPair(fc, tc);
+  currentBase = disp.base; currentOther = disp.other;
+  var market = getMarketForPair(disp.base, disp.other);
+  currentMarket = market;
+  if(!market){
+    valEl.innerText='ما فيه سعر سوق بعد';
+    diffEl.innerText='روح على أسعار السوق وحط سعر';
+    diffEl.className='m3 neutral';
+    btn.style.display='none';
+    return;
+  }
+  valEl.innerText='1 '+getCurLabel(disp.base)+' = '+market.toLocaleString(undefined,{maximumFractionDigits:4})+' '+getCurLabel(disp.other);
+  btn.style.display='inline-block';
+  var myRate = parseV(document.getElementById('rate').value);
+  if(!myRate){
+    diffEl.innerText='سعرك: — | الفرق: —';
+    diffEl.className='m3 neutral';
+    return;
+  }
+  var effFcToTc = (op==='mul') ? myRate : (myRate ? 1/myRate : 0);
+  var effBaseToOther = effFcToTc;
+  if(disp.base===tc && disp.other===fc) effBaseToOther = effFcToTc ? 1/effFcToTc : 0;
+  else if(disp.base===fc && disp.other===tc) effBaseToOther = effFcToTc;
+  if(disp.base===tc) effBaseToOther = effFcToTc ? 1/effFcToTc : 0;
+  if(disp.base===fc) effBaseToOther = effFcToTc;
+  var diff = effBaseToOther - market;
+  var diffPct = market ? (diff/market*100) : 0;
+  var sign = diff>=0 ? '+' : '';
+  var txt = 'سعرك: '+effBaseToOther.toLocaleString(undefined,{maximumFractionDigits:4})+' | فرق: '+sign+diff.toLocaleString(undefined,{maximumFractionDigits:4})+' ('+sign+diffPct.toFixed(2)+'%)';
+  diffEl.innerText = txt;
+  diffEl.className = diff>0 ? 'm3 good' : (diff<0 ? 'm3 bad' : 'm3 neutral');
+}
+window.useMarketPrice=function(){
+  if(!currentMarket) return;
+  var fc=document.getElementById('fromCurr').value;
+  var tc=document.getElementById('toCurr').value;
+  if(currentBase===fc){ op='mul'; }
+  else if(currentBase===tc){ op='div'; }
+  else { op='mul'; }
+  document.getElementById('rate').value = Math.round(currentMarket*10000)/10000;
+  calcT();
+};
+function getMarketSnapshotNow(fromCurr, toCurr){
+  try{
+    var rates = JSON.parse(localStorage.getItem('market_rates')||'[]');
+    if(!Array.isArray(rates) || !rates.length) return { marketAtTx: 0, marketSnapshot: {} };
+    rates.sort(function(a,b){ return String(a.dt).localeCompare(String(b.dt)); });
+    var last = rates[rates.length-1];
+    var base = last.base || 'USD';
+    var snapshot = {};
+    snapshot.base = base;
+    snapshot.dt = last.dt;
+    snapshot.rates = last.rates || {};
+    var marketRaw = getMarketForPair(fromCurr, toCurr);
+    return { marketAtTx: marketRaw, marketSnapshot: snapshot, marketPair: fromCurr+'-'+toCurr };
+  }catch(e){ return { marketAtTx: 0, marketSnapshot: {} }; }
+}
+function clearTasrifForm(){op='mul';lastTx=[];['fromAmt','toAmt','rate','tasrifNotes'].forEach(function(id){document.getElementById(id).value=''});document.getElementById('calcResult').innerText='0';setBal('fromBalBefore',0,'');setBal('fromBalAfter',0,'');setBal('toBalBefore',0,'');setBal('toBalAfter',0,'');loadCurr();loadTx();updateMarketMini();}
+window.clearTasrifForm=clearTasrifForm;
+window.setOp=function(o){op=o;calcT()};
+window.calcT=function(){
+  var f=parseV(document.getElementById('fromAmt').value),r=parseV(document.getElementById('rate').value);
+  var to=op==='mul'?f*r:(r?f/r:0);
+  document.getElementById('calcResult').innerText=Math.round(to*100)/100;
+  if(f&&r)document.getElementById('toAmt').value=Math.round(to*100)/100;
+  var fc=document.getElementById('fromCurr').value, tc=document.getElementById('toCurr').value;
+  var fb=boxBal(fc), tb=boxBal(tc);
+  setBoxName('fromBoxName',fc); setBoxName('fromBoxName2',fc);
+  setBoxName('toBoxName',tc); setBoxName('toBoxName2',tc);
+  setBal('fromBalBefore',fb,fc); setBal('fromBalAfter',fb+f,fc);
+  setBal('toBalBefore',tb,tc); setBal('toBalAfter',tb-to,tc);
+  updateMarketMini();
+};
+window.calcFromTo=function(){
+  var to=parseV(document.getElementById('toAmt').value);
+  document.getElementById('calcResult').innerText=to;
+  var tc=document.getElementById('toCurr').value;
+  var tb=boxBal(tc);
+  setBoxName('toBoxName',tc); setBoxName('toBoxName2',tc);
+  setBal('toBalBefore',tb,tc); setBal('toBalAfter',tb-to,tc);
+  updateMarketMini();
+};
+window.roundTo=function(m){var v=parseV(document.getElementById('toAmt').value);if(m==='two')v=Math.round(v*100)/100;if(m==='up')v=Math.ceil(v);if(m==='down')v=Math.floor(v);document.getElementById('toAmt').value=v;calcFromTo()};
+// ===== الإصلاح الوحيد - عداد ما بيرجع لورا =====
+// حذفت 35 - الجديدة 36 - اللي بعدا 37 - رقم المحذوف ما بينعطى لحدا
+// العداد محفوظ بـ moveNo_seq_v4 - وبياخد أكبر قيمة بين العداد وبين الحركات الموجودة
+function nextMoveNoForSave(dateStr){
+  var mk=String(dateStr||'').substring(5,7);
+  var max=0;
+  var all=getTx();
+  all.forEach(function(t){
+    var s=String(t.moveNo!=null?t.moveNo:(t.move_no!=null?t.move_no:'')).trim();
+    if(!/^\d{5,6}$/.test(s)) return;
+    if(s.substring(0,2)!==mk) return;
+    var n=Number(s.substring(2)); if(n>max) max=n;
+  });
+  try{
+    var seq=JSON.parse(localStorage.getItem('moveNo_seq_v4')||'{}')||{};
+    if(seq[mk] && Number(seq[mk])>max) max=Number(seq[mk]);
+  }catch(e){}
+  var next=max+1;
+  try{
+    var seq2=JSON.parse(localStorage.getItem('moveNo_seq_v4')||'{}')||{};
+    seq2[mk]=next;
+    localStorage.setItem('moveNo_seq_v4',JSON.stringify(seq2));
+  }catch(e){}
+  return mk+String(next).padStart(3,'0');
+}
+window.saveT=async function(){
+  var f=parseV(document.getElementById('fromAmt').value),to=parseV(document.getElementById('toAmt').value);
+  var fc=document.getElementById('fromCurr').value,tc=document.getElementById('toCurr').value;
+  var n=document.getElementById('tasrifNotes').value.trim(),r=parseV(document.getElementById('rate').value);
+  if(!fc||!tc){ await showWarnMsg('اختار العملتين بالأول'); return; }
+  if(fc===tc){ await showWarnMsg('العملتين نفس الشي - غيّر وحدة'); return; }
+  if(!f||!to){ await showWarnMsg('اكتب المبلغ والسعر'); return; }
+  var balTo = boxBal(tc);
+  if(to > balTo){
+    await showBoxWarn('المبلغ غير متوفر في صندوق التصريف يرجى تعزيز رأسمال العملة من صفحة التصريف - الباقي '+balTo.toLocaleString(undefined,{maximumFractionDigits:2})+' '+getCurLabel(tc)+' - وبدك تبيع '+to.toLocaleString(undefined,{maximumFractionDigits:2}));
+    return;
+  }
+  var all=getTx(),d=todayStr(),base=Date.now(),ex='ex_'+base+'_'+Math.floor(Math.random()*1000);
+  var nowDT = nowDateTimeStr();
+  var snap = getMarketSnapshotNow(tc, fc);
+  var moveNo = nextMoveNoForSave(d);
+  var zabounFields={client_id:0,clientId:0,client_name:'زبون',clientName:'زبون',source:'zaboun',isZaboun:true,isCash:true,cash:true,moveSource:'zaboun',moveNo:moveNo,move_no:moveNo};
+  var snapshotFields={
+    created_at: nowDT,
+    createdAt: nowDT,
+    dateTime: nowDT,
+    datetime: nowDT,
+    txTime: nowDT,
+    marketAtTx: snap.marketAtTx,
+    marketSnapshot: snap.marketSnapshot,
+    marketPair: snap.marketPair,
+    marketRateAtTx: snap.marketAtTx,
+    _isSnapshot: true
+  };
+  var r1=Object.assign({id:base,exchangeId:ex,groupId:ex,pairId:ex,bayan:'تصريف شراء من زبون '+fc,date:d,wared:f,sader:0,currency:fc,note:n,notes:n,amount:f,type:'in',kind:'in',moveType:'exchange',formType:'exchange',exFrom:tc,exTo:fc,exAmount:to,exRate:r,exResult:f},zabounFields,snapshotFields);
+  var r2=Object.assign({id:base+1,exchangeId:ex,groupId:ex,pairId:ex,bayan:'تصريف بيع لزبون '+tc,date:d,wared:0,sader:to,currency:tc,note:n,notes:n,amount:to,type:'out',kind:'out',moveType:'exchange',formType:'exchange',exFrom:tc,exTo:fc,exAmount:to,exRate:r,exResult:f},zabounFields,snapshotFields);
+  all.push(r1);all.push(r2);setTx(all);
+  await showCheck();
+  clearTasrifForm();
+};
+loadCurr();loadTx();updateMarketMini();
+})();
+</script>
+</body>
+</html>

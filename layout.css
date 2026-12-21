@@ -1,0 +1,39 @@
+.top-bar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 9999;
+  background: #0f5e5e;
+  color: white;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 10px;
+  font-size: 13px;
+  font-weight: bold;
+  white-space: nowrap;
+  direction: rtl;
+}
+
+.top-bar .date {
+  background: rgba(255,255,255,0.18);
+  padding: 5px 10px;
+  border-radius: 15px;
+}
+
+.top-bar .icon-btn {
+  background: white;
+  border: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  font-size: 18px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+body {
+  padding-top: 62px !important;
+}
+

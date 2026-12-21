@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>الأرباح</title>
+  <style>
+    body{font-family:system-ui;background:#f1f5f9;margin:0}
+    #content{max-width:900px;margin:0 auto;padding:12px}
+    .top-title{text-align:center;background:#0f766e;color:#fff;padding:14px;border-radius:12px 12px 0 0;font-size:20px;font-weight:800}
+    .cards{display:flex;gap:10px;margin:12px 0}
+    .card{flex:1;background:#fff;border-radius:12px;padding:14px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+    .card b{font-size:20px;display:block}
+    .filters{background:#fff;border-radius:12px;padding:12px;display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+    .filters input{padding:8px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px}
+    table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden}
+    th{background:#0f766e;color:#fff;padding:10px;font-size:14px}
+    td{padding:9px 10px;border-bottom:1px solid #e2e8f0;font-size:14px;text-align:center}
+    td:nth-child(3){text-align:right}
+    .currBtn{background:#0f766e !important;border:none !important;color:#fff !important;font-size:16px !important;padding:0 !important;margin:0 !important;width:100% !important;display:block;text-align:center;cursor:pointer;font-family:system-ui;font-weight:700}
+    .currMenuFixed{position:fixed;display:none;background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;z-index:99999;box-shadow:0 10px 30px rgba(0,0,0,.2);width:180px}
+    .currMenuFixed.show{display:block}
+    .currMenuFixed button{display:block !important;width:100% !important;background:#fff !important;color:#111 !important;border:none !important;border-bottom:1px solid #f1f5f9 !important;padding:13px 6px !important;margin:0 !important;font-size:18px !important;text-align:center;cursor:pointer}
+  </style>
+</head>
+<body>
+  <div id="header"></div>
+  <div class="currMenuFixed" id="currMenu"></div>
+  <main id="content">
+    <div class="top-title">الأرباح</div>
+    <div class="cards" id="totCards"></div>
+    <div style="text-align:center;color:#64748b;font-size:13px;margin-bottom:10px" id="totCount"></div>
+    <div class="filters">
+      <input type="date" id="fFrom"><input type="date" id="fTo">
+    </div>
+    <table>
+      <thead><tr><th>رقم الحركة</th><th>التاريخ</th><th>البيان</th><th><button class="currBtn" id="currBtn" onclick="toggleCurrMenu(event)">العملة ▼</button></th><th>الربح</th></tr></thead>
+      <tbody id="profitList"></tbody>
+    </table>
+  </main>
+  <div id="footer"></div>
+  <script src="supabase.js"></script>
+  <script src="header.js"></script>
+  <script src="footer.js"></script>
+  <script>
+    function parseAmount(v){ if(v==null||v==='') return 0; var s=String(v).trim(); var a='٠١٢٣٤٥٦٧٨٩',pe='۰۱۲۳۴۵۶۷۸۹',out=''; for(var i=0;i<s.length;i++){ var ch=s[i],ai=a.indexOf(ch),pi=pe.indexOf(ch); if(ai>=0) out+=ai; else if(pi>=0) out+=pi; else out+=ch; } out=out.replace(/,/g,'').replace(/،/g,'').replace(/\s/g,''); var p=out.split('.'); if(p.length>2) out=p.slice(0,-1).join('')+'.'+p[p.length-1]; var n=Number(out); return isNaN(n)?0:n; }
+    function getFees(t){ return parseAmount(t.fees!=null?t.fees:(t.fee!=null?t.fee:(t.ujoor!=null?t.ujoor:0))); }
+    function getFees2(t){ return parseAmount(t.fees2!=null?t.fees2:(t.fee2!=null?t.fee2:(t.ujoor2!=null?t.ujoor2:0))); }
+    function getAmount2(t){ return parseAmount(t.amount2!=null&&t.amount2!==''?t.amount2:(t.amt2!=null?t.amt2:(t.toAmount!=null?t.toAmount:0))); }
+    function isTaslimTx(t){
+      if(!t) return false;
+      return t.fromTaslim===true||t.isTaslim===true||t.source==='taslim'||t.formSource==='taslim'||t.formType==='taslim'||t.moveType==='taslim';
+    }
+    function isFeesWithdrawn(t){ return t && (t.feesWithdrawn===true||t.feesPaid===true||t.feesSettled===true); }
+    function getClientTypeById(id){
+      try{
+        var cs=JSON.parse(localStorage.getItem('local_clients')||'[]');
+        for(var i=0;i<cs.length;i++){ if(String(cs[i].id)===String(id)) return String(cs[i].clientType||cs[i].type||''); }
+      }catch(e){}
+      return '';
+    }
+    function isUserClient(id){
+      var t=getClientTypeById(id);
+      return t==='يوزر'||t==='user'||t==='User'||t==='صراف';
+    }
+    function getFeesForProfit(t){
+      if(isTaslimTx(t) && isUserClient(t.client_id!=null?t.client_id:t.clientId)){
+        if(isFeesWithdrawn(t)) return getFees(t);
+        return 0;
+      }
+      return getFees(t);
+    }
+    function isInType(t){ if(Number(t.wared)>0||Number(t.incoming)>0) return true; if(Number(t.sader)>0||Number(t.outgoing)>0) return false; var v=String(t.type||'').toLowerCase(); return v==='in'||v==='وارد'||v==='1'||v==='true'; }
+    function getAmount(t){ var a=t.amount; if(a==null||a===''||Number(a)===0){ if(Number(t.wared)>0) a=t.wared; else if(Number(t.sader)>0) a=t.sader; else if(Number(t.incoming)>0) a=t.incoming; else if(Number(t.outgoing)>0) a=t.outgoing; else a=0; } return parseAmount(a); }
+    function getNormCurr(t){ var c=String(t.currency||'USD'); if(c==='$') return 'USD'; if(c==='USD'||c==='SYP'||c==='TRY') return c; if(c.indexOf('تركي')!==-1||c.indexOf('TRY')!==-1) return 'TRY'; if(c.indexOf('سوري')!==-1||c.indexOf('SYP')!==-1) return 'SYP'; if(c.indexOf('دولار')!==-1||c.indexOf('USD')!==-1) return 'USD'; return c; }
+    function getNormCurr2(t){ var c=t.currency2||t.curr2||t.toCurrency||''; if(!c) return ''; if(c==='$') return 'USD'; if(c==='USD'||c==='SYP'||c==='TRY') return c; if(c.indexOf('تركي')!==-1||c.indexOf('TRY')!==-1) return 'TRY'; if(c.indexOf('سوري')!==-1||c.indexOf('SYP')!==-1) return 'SYP'; if(c.indexOf('دولار')!==-1||c.indexOf('USD')!==-1) return 'USD'; return c; }
+    function getRawBayan(t){ return String(t.bayan||t.description||t.desc||'').trim(); }
+    function isHawalaTx(t){ var ft=String(t.moveType||t.formType||t.transKind||''); if(ft==='hawala') return true; if(t.hawala) return true; return String(getRawBayan(t)).indexOf('حوالة')!==-1; }
+    function getRecipientName(t){ var r=String(t.recipient||t.recipientName||t.receiverName||'').trim(); if(r) return r; var n=String(t.notes||t.note||''); var m=n.match(/المستلم\s*:\s*([^-\n]+)/); if(m) return m[1].trim(); var b=String(t.bayan||''); var m2=b.match(/حوالة\s*[-–—:]\s*([^\n]+)/); if(m2){ var v=m2[1].trim(); if(v && v.indexOf('المستلم')===-1 && v.indexOf('هاتف')===-1) return v; } return ''; }
+    function monthKey(d){ var s=String(d||'').substring(0,10); var p=s.split('-'); if(p.length!==3) return '00'; return p[1]; }
+    function loadMoveMap(){ try{ var m=JSON.parse(localStorage.getItem('moveNo_map_v4')||'{}'); return (m&&typeof m==='object')?m:{}; }catch(e){ return {}; } }
+    function loadMoveSeq(){ try{ var m=JSON.parse(localStorage.getItem('moveNo_seq_v4')||'{}'); return (m&&typeof m==='object')?m:{}; }catch(e){ return {}; } }
+    function saveMoveMaps(map,seq){ try{ localStorage.setItem('moveNo_map_v4',JSON.stringify(map)); }catch(e){} try{ localStorage.setItem('moveNo_seq_v4',JSON.stringify(seq)); }catch(e){} }
+    function getMoveGroupKey(t){ return t.exchangeId||t.exGroup||t.pairId||t.hawalaId||t.hawalaGroup||t.hawGroup||t.groupId||t.linkId||String(t.id||''); }
+    function getHawalaPairKey(t){ if(!isHawalaTx(t)) return ''; return String(t.date||'').substring(0,10)+'|'+getAmount(t)+'|'+getRecipientName(t)+'|'+getNormCurr(t); }
+    // ===== رقم الحركة - متل العام والخاص والتصريف - الرقم المخزّن أولاً =====
+    // قبل: كان بيولّد رقم جديد 12010 وبيتجاهل المخزّن 12001
+    // هلق: إذا الحركة فيها moveNo صحيح - 12001 - بيرجعو متل ما هو - وما بيولّد جديد
+    function getStoredMoveNo(t){
+      if(!t) return '';
+      var s=String(t.moveNo!=null?t.moveNo:(t.move_no!=null?t.move_no:'')).trim();
+      if(/^\d{5,6}$/.test(s)) return s;
+      return '';
+    }
+    function ensureMoveNumbers(list){
+      var map=loadMoveMap(),seq=loadMoveSeq(),changed=false;
+      var pairGroups={};
+      list.forEach(function(t){ var pk=getHawalaPairKey(t); if(!pk) return; if(!pairGroups[pk]) pairGroups[pk]=[]; pairGroups[pk].push(t); });
+      Object.keys(pairGroups).forEach(function(pk){
+        var g=pairGroups[pk]; if(g.length!==2) return;
+        var hasIn=false,hasOut=false; g.forEach(function(t){ if(isInType(t)) hasIn=true; else hasOut=true; });
+        if(!hasIn||!hasOut) return;
+        // إذا السطرين فيهم رقم مخزّن صحيح - خدو - لا تولّد جديد
+        var stored=''; g.forEach(function(t){ var st=getStoredMoveNo(t); if(st) stored=st; });
+        if(stored){ g.forEach(function(t){ var gk=getMoveGroupKey(t); var id=String(t.id||''); if(map[gk]!==stored){ map[gk]=stored; changed=true; } if(map[id]!==stored){ map[id]=stored; changed=true; } map['PAIR:'+pk]=stored; changed=true; }); return; }
+        var existing=[]; g.forEach(function(t){ var gk=getMoveGroupKey(t); if(map[gk]&&/^\d{5,6}$/.test(map[gk])) existing.push(map[gk]); var id=String(t.id||''); if(id&&map[id]&&/^\d{5,6}$/.test(map[id])) existing.push(map[id]); });
+        if(existing.length>=2){ var min=existing.slice().sort()[0]; g.forEach(function(t){ var gk=getMoveGroupKey(t); var id=String(t.id||''); if(map[gk]!==min){ map[gk]=min; changed=true; } if(map[id]!==min){ map[id]=min; changed=true; } map['PAIR:'+pk]=min; changed=true; }); }
+        else if(existing.length===1){ g.forEach(function(t){ var gk=getMoveGroupKey(t); var id=String(t.id||''); map[gk]=existing[0]; map[id]=existing[0]; map['PAIR:'+pk]=existing[0]; changed=true; }); }
+      });
+      var sorted=list.slice().sort(function(a,b){ var da=String(a.date||''),db=String(b.date||''); if(da!==db) return da.localeCompare(db); return String(a.id||'').localeCompare(String(b.id||'')); });
+      sorted.forEach(function(t){
+        var id=String(t.id||''); if(!id) return;
+        // أول شي: الرقم المخزّن بالحركة نفسها - 12001 - لا تولّد جديد
+        var stored=getStoredMoveNo(t);
+        if(stored){
+          var gk0=getMoveGroupKey(t);
+          if(map[gk0]!==stored){ map[gk0]=stored; changed=true; }
+          if(map[id]!==stored){ map[id]=stored; changed=true; }
+          var pk0=getHawalaPairKey(t);
+          if(pk0 && pairGroups[pk0] && pairGroups[pk0].length===2 && map['PAIR:'+pk0]!==stored){ map['PAIR:'+pk0]=stored; changed=true; }
+          t.moveNo=stored; return;
+        }
+        var pk=getHawalaPairKey(t);
+        if(pk && pairGroups[pk] && pairGroups[pk].length===2){
+          var pairKey='PAIR:'+pk;
+          if(map[pairKey]&&/^\d{5,6}$/.test(map[pairKey])){ t.moveNo=map[pairKey]; if(map[id]!==map[pairKey]){ map[id]=map[pairKey]; changed=true; } return; }
+        }
+        var gk=getMoveGroupKey(t);
+        if(map[gk]&&/^\d{5,6}$/.test(map[gk])){ t.moveNo=map[gk]; if(map[id]!==map[gk]){ map[id]=map[gk]; changed=true; } return; }
+        if(map[id]&&/^\d{5,6}$/.test(map[id])){ t.moveNo=map[id]; map[gk]=map[id]; changed=true; return; }
+        var mk=monthKey(t.date); var n=(seq[mk]||0)+1;
+        while(true){ var code=mk+String(n).padStart(3,'0'); var used=false; for(var k in map) if(map[k]===code){ used=true; break; } if(!used) break; n++; }
+        seq[mk]=n; var newCode=mk+String(n).padStart(3,'0');
+        if(pk && pairGroups[pk] && pairGroups[pk].length===2){ map['PAIR:'+pk]=newCode; }
+        map[gk]=newCode; map[id]=newCode; t.moveNo=newCode; changed=true;
+      });
+      if(changed) saveMoveMaps(map,seq); return map;
+    }
+    function getMoveNo(t){ if(t==null) return '-'; var stored=getStoredMoveNo(t); if(stored) return stored; var map=loadMoveMap(); var pk=getHawalaPairKey(t); if(pk){ var pairKey='PAIR:'+pk; if(map[pairKey]) return map[pairKey]; } var gk=getMoveGroupKey(t); if(gk&&map[gk]) return map[gk]; var id=String(t.id||''); if(id&&map[id]) return map[id]; return '-'; }
+    var currFilter='ALL';
+    function getMyCurrencies(){ try{ var my=JSON.parse(localStorage.getItem('my_currencies')||'[]'); if(Array.isArray(my)&&my.length) return my; }catch(e){} return [{name:'دولار أمريكي',code:'USD'},{name:'ليرة سورية',code:'SYP'},{name:'ليرة تركية',code:'TRY'}]; }
+    function getCurLabel(c){ if(!c) return ''; var my=getMyCurrencies(); for(var i=0;i<my.length;i++) if(my[i].code===c) return my[i].name; if(c==='USD') return 'دولار'; if(c==='SYP') return 'سوري'; if(c==='TRY') return 'تركي'; return c; }
+    function getAllCurrCodes(){ var codes=getMyCurrencies().map(function(c){ return c.code; }); return codes.length?codes:['USD','SYP','TRY']; }
+    function buildCurrMenu(){ var m=document.getElementById('currMenu'); var codes=getAllCurrCodes(); var html='<button onclick="setCurrFilter(event,\'ALL\')">كل العملات</button>'; codes.forEach(function(code){ html+='<button onclick="setCurrFilter(event,\''+code+'\')">'+getCurLabel(code)+'</button>'; }); m.innerHTML=html; }
+    function toggleCurrMenu(e){ e.stopPropagation(); buildCurrMenu(); var b=document.getElementById('currBtn'),m=document.getElementById('currMenu'),r=b.getBoundingClientRect(); if(!m.classList.contains('show')){ m.style.top=(r.bottom+4)+'px'; m.style.right=(window.innerWidth-r.right)+'px'; } m.classList.toggle('show'); }
+    function setCurrFilter(e,val){ e.stopPropagation(); currFilter=val; document.getElementById('currMenu').classList.remove('show'); document.getElementById('currBtn').innerText = val==='ALL' ? 'العملة ▼' : getCurLabel(val)+' ▼'; render(); }
+    document.addEventListener('click',function(ev){ if(!ev.target.closest('#currMenu')&&!ev.target.closest('#currBtn')) document.getElementById('currMenu').classList.remove('show'); });
+    function getAll(){
+      try{ var a = getAllLocalTransactions ? getAllLocalTransactions() : []; if(a && a.length) return a; }catch(e){}
+      var keys = ['local_transactions','transactions','all_transactions','localTransactions','hawala_transactions'];
+      for(var i=0;i<keys.length;i++){ try{ var v = JSON.parse(localStorage.getItem(keys[i])||'[]'); if(v && v.length) return v; }catch(e){} }
+      return [];
+    }
+    function todayStr(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+    var datesInit=false;
+    function isZabounTx(t){
+      if(!t) return false;
+      if(t.client_id===0 || t.client_id==='0' || t.clientId===0 || t.clientId==='0') return true;
+      if(t.client_id==null && t.clientId==null && (t.source==='zaboun' || t.isZaboun===true || t.isCash===true)) return true;
+      return false;
+    }
+    function render(){
+      var all = getAll();
+      ensureMoveNumbers(all);
+      var currsByHawala = {};
+      var clientCurrByHawala = {};
+      var clientDateByHawala = {};
+      all.forEach(function(t){
+        var gk = getMoveGroupKey(t);
+        if(!gk) return;
+        if(!currsByHawala[gk]) currsByHawala[gk]={};
+        currsByHawala[gk][getNormCurr(t)]=true;
+        var _c2 = getNormCurr2(t); if(_c2) currsByHawala[gk][_c2]=true;
+        if(!isZabounTx(t) && !clientCurrByHawala[gk]){ clientCurrByHawala[gk]=getNormCurr(t); clientDateByHawala[gk]=t.date||''; }
+      });
+      var groups = {};
+      all.forEach(function(t){
+        var fees = getFeesForProfit(t);
+        var isHaw = isHawalaTx(t);
+        if(!fees && !isHaw) return;
+        var gk = getMoveGroupKey(t);
+        if(!gk) return;
+        var cs = currsByHawala[gk];
+        if(cs && Object.keys(cs).length>1 && !isHaw) return;
+        var moveNo = getMoveNo(t);
+        if(!moveNo || moveNo==='-') return;
+        var curr = clientCurrByHawala[gk] || getNormCurr(t);
+        if(isZabounTx(t) && !clientCurrByHawala[gk]) return;
+        var key = gk + '|' + curr;
+        var bayanForGroup = (isTaslimTx(t) && isFeesWithdrawn(t)) ? 'سحب أجور تسليم الحوالات' : 'حوالة';
+        if(!groups[key]) groups[key] = { gk:gk, moveNo: moveNo, currency: curr, bayan: bayanForGroup, date: clientDateByHawala[gk]||t.date||'', feesOut: 0, feesIn: 0, amtOut: 0, amtIn: 0, isHawala: false, isTaslim: false, curr2: '' };
+        if(bayanForGroup==='سحب أجور تسليم الحوالات') groups[key].bayan = bayanForGroup;
+        if(isHaw) groups[key].isHawala = true;
+        if(isTaslimTx(t)) groups[key].isTaslim = true;
+        var cid2 = t.client_id2!=null?t.client_id2:t.clientId2;
+        var isSingleHaw = isHaw && getAmount2(t)>0 && cid2!=null && String(cid2)!=='' && String(cid2)!=='undefined' && String(cid2)!=='null';
+        if(isSingleHaw){
+          groups[key].amtOut += getAmount(t);
+          groups[key].feesOut += fees;
+          groups[key].amtIn += getAmount2(t);
+          groups[key].feesIn += getFees2(t);
+          var c2 = getNormCurr2(t);
+          if(c2) groups[key].curr2 = c2;
+        } else if(isInType(t)){ groups[key].feesIn += fees; groups[key].amtIn += parseAmount(t.wared!=null?t.wared:(t.incoming!=null?t.incoming:getAmount(t))); if(getNormCurr(t)!==curr) groups[key].curr2 = getNormCurr(t); }
+        else { groups[key].feesOut += fees; groups[key].amtOut += parseAmount(t.sader!=null?t.sader:(t.outgoing!=null?t.outgoing:getAmount(t))); }
+        if(!groups[key].date) groups[key].date = t.date||'';
+      });
+      var rows = Object.values(groups).filter(function(g){
+        if(g.isHawala && g.curr2 && g.curr2!==g.currency) return false;
+        if(g.isHawala && g.gk && currsByHawala[g.gk] && Object.keys(currsByHawala[g.gk]).length>1) return false;
+        return true;
+      }).map(function(g){
+        if(g.isTaslim){
+          g.profit = Math.round((g.feesOut - g.feesIn)*100)/100;
+        } else if(g.isHawala){
+          g.profit = Math.round(((g.amtOut + g.feesOut) - (g.amtIn + g.feesIn))*100)/100;
+        } else {
+          g.profit = g.feesOut - g.feesIn;
+        }
+        return g;
+      }).filter(function(g){
+        if(!g.profit) return false;
+        return true;
+      });
+      try{ localStorage.setItem('local_profits', JSON.stringify(rows)); }catch(e){}
+      if(!datesInit){
+        datesInit=true;
+        var today=todayStr(), first='';
+        rows.forEach(function(r){ var dd=String(r.date||'').substring(0,10); if(dd && (!first || dd<first)) first=dd; });
+        document.getElementById('fFrom').value = first||today;
+        document.getElementById('fTo').value = today;
+      }
+      var ff = document.getElementById('fFrom').value;
+      var ft = document.getElementById('fTo').value;
+      var filtered = rows.filter(function(r){
+        if(currFilter!=='ALL' && r.currency!==currFilter) return false;
+        if(ff && (r.date||'')<ff) return false;
+        if(ft && (r.date||'')>ft) return false;
+        return true;
+      });
+      var sums = {};
+      filtered.forEach(function(r){ sums[r.currency]=(sums[r.currency]||0)+r.profit; });
+      var order = ['USD','SYP','TRY'];
+      var keys = Object.keys(sums).sort(function(a,b){ var ia=order.indexOf(a); var ib=order.indexOf(b); if(ia===-1) ia=99; if(ib===-1) ib=99; return ia-ib; });
+      var cards = document.getElementById('totCards');
+      if(!keys.length) cards.innerHTML = '<div class="card"><b>0</b><small>لا يوجد أرباح</small></div>';
+      else cards.innerHTML = keys.map(function(k){ return '<div class="card"><b>'+sums[k].toLocaleString()+' '+k+'</b><small>الأرباح - '+k+'</small></div>'; }).join('');
+      document.getElementById('totCount').textContent = 'عدد الحوالات: '+filtered.length+' - الأرباح بس حوالة بنفس العملة وربحها مو صفر';
+      var tbody = document.getElementById('profitList');
+      if(!filtered.length){ tbody.innerHTML = '<tr><td colspan="5" style="color:#94a3b8">لا يوجد أرباح بعد</td></tr>'; return; }
+      filtered.sort(function(a,b){ return Number(b.moveNo)-Number(a.moveNo); });
+      tbody.innerHTML = filtered.map(function(r){
+        return '<tr><td>'+r.moveNo+'</td><td>'+(r.date||'').substring(0,10)+'</td><td>'+r.bayan+'</td><td>'+getCurLabel(r.currency)+'</td><td style="font-weight:700;color:#15803d">'+r.profit.toLocaleString()+'</td></tr>';
+      }).join('');
+    }
+    function init(){
+      buildCurrMenu();
+      ['fFrom','fTo'].forEach(function(id){ document.getElementById(id).addEventListener('change', render); });
+      render();
+    }
+    init();
+  </script>
+</body>
+</html>

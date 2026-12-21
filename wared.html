@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>وارد دفعة</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:system-ui,Arial,sans-serif;background:#f1f5f9;margin:0;padding:0;direction:rtl;text-align:right}
+.form{background:#fff;border-radius:0;padding:14px 12px;width:100%;max-width:none;margin:0}
+label{display:block;font-weight:700;margin:10px 0 4px;font-size:16px}
+select{width:100%;padding:12px;font-size:16px;border:2px solid #ddd;border-radius:8px;background:#fff;margin-bottom:10px;font-weight:bold}
+input{width:100%;padding:12px;font-size:16px;border:2px solid #ddd;border-radius:8px;background:#fff;min-width:0}
+.row{display:grid !important;grid-template-columns:1fr 1.4fr;gap:8px;align-items:end !important;width:100%}
+.row>div{display:flex;flex-direction:column;justify-content:flex-end;min-width:0}
+.row label{height:22px;line-height:22px;margin:0 0 4px !important}
+.row select,.row input{height:48px !important;margin:0 !important;padding:12px !important;line-height:22px}
+.btn{width:100%;padding:14px;font-size:18px;font-weight:bold;color:#fff;background:#0f766e;border:none;border-radius:10px;margin-top:12px;cursor:pointer}
+.bal{border-right:4px solid #000;padding:3px 6px;margin:4px 0;line-height:1.4}
+.bal span{font-weight:900}
+</style>
+</head>
+<body>
+<div class="form" id="waredForm">
+  <label>اسم العميل</label>
+  <select id="waredClient"><option value="">-- اختار العميل --</option></select>
+  <label>البيان</label>
+  <input id="waredBayan" type="text" value="وارد">
+  <div class="row">
+   <div style="flex:1"><label>العملة</label><select id="waredCurr" onfocus="loadCurrWared()" onchange="calcWared()"></select></div>
+    <div style="flex:1.4"><label>المبلغ</label><input id="waredAmt" type="text" inputmode="decimal" value="0" oninput="calcWared()"></div>
+  </div>
+  <div class="bal"><div>الرصيد قبل <span id="waredBalBefore">0 خالص</span></div><div>الرصيد بعد <span id="waredBalAfter">0 خالص</span></div></div>
+  <label>ملاحظات</label>
+  <input id="waredNotes" type="text" placeholder="اكتب ملاحظة...">
+  <button class="btn" onclick="saveWared()">حفظ</button>
+</div>
+<script src="common.js"></script>
+<script>
+(function(){
+var LOCAL_OWNER='local-anwar-123';
+var current=null; var lastTx=[];
+function getClientsWared(){ try{ var c=JSON.parse(localStorage.getItem('local_clients')||'[]'); return Array.isArray(c)?c:[]; }catch(e){ return []; } }
+function getTxWared(){ try{ var t=JSON.parse(localStorage.getItem('local_transactions')||'[]'); return Array.isArray(t)?t:[]; }catch(e){ return []; } }
+function setTxWared(a){ localStorage.setItem('local_transactions', JSON.stringify(a)); }
+function setBalWared(id,v){ var el=document.getElementById(id); if(!el) return; el.innerText=fmtBal(v); if(v>0) el.style.color='#dc2626'; else if(v<0) el.style.color='#16a34a'; else el.style.color='#666'; }
+function getBalForWared(c){ var b=0; for(var i=0;i<lastTx.length;i++){ var t=lastTx[i]; if(t.currency===c) b+=Number(t.wared||0)-Number(t.sader||0); } return b; }
+function clearWaredForm(){ current=null; try{localStorage.removeItem('current');}catch(e){} lastTx=[]; var c=document.getElementById('waredClient'); if(c) c.value=''; document.getElementById('waredBayan').value='وارد'; document.getElementById('waredAmt').value='0'; document.getElementById('waredNotes').value=''; setBalWared('waredBalBefore',0); setBalWared('waredBalAfter',0); }
+window.clearWaredForm = clearWaredForm; window.clearInOutForm = clearWaredForm;
+window.loadCurrWared = function(){
+  var my=getMyCurrencies();
+  var sel=document.getElementById('waredCurr'); if(!sel) return;
+  var old=sel.value; var h='';
+  for(var i=0;i<my.length;i++) h+='<option value="'+my[i].code+'">'+my[i].name+' - '+my[i].code+'</option>';
+  sel.innerHTML=h;
+  if(old && my.some(function(c){return c.code===old;})) sel.value=old;
+  else sel.value=my[0]?my[0].code:'USD';
+  calcWared();
+};
+function loadClientsWared(){ var all=getClientsWared(); var o='<option value="">-- اختار العميل --</option>'; for(var i=0;i<all.length;i++) o+='<option value="'+all[i].id+'">'+all[i].name+'</option>'; document.getElementById('waredClient').innerHTML=o; document.getElementById('waredClient').value=''; }
+function loadTxWared(){ if(!current){ lastTx=[]; calcWared(); return; } var all=getTxWared(); lastTx=[]; for(var i=0;i<all.length;i++){ if(Number(all[i].client_id)===Number(current)) lastTx.push(all[i]); } calcWared(); }
+window.calcWared = function(){ var amt=parseAmount(document.getElementById('waredAmt').value); var curr=document.getElementById('waredCurr').value; var bal=getBalForWared(curr); setBalWared('waredBalBefore',bal); setBalWared('waredBalAfter',bal+amt); };
+window.saveWared = async function(){
+  var amt=parseAmount(document.getElementById('waredAmt').value);
+  var curr=document.getElementById('waredCurr').value;
+  var bayan=document.getElementById('waredBayan').value.trim()||'وارد';
+  var note=document.getElementById('waredNotes').value.trim();
+  var cid=Number(document.getElementById('waredClient').value);
+  if(!cid){ await showWarnMsg('اختار اسم العميل بالأول'); return; }
+  if(!amt){ await showWarnMsg('اكتب المبلغ'); return; }
+  if(!curr){ await showWarnMsg('اختار العملة'); return; }
+  var all=getTxWared();
+  var dateStr=todayStr();
+  var moveNo='';
+  if(typeof window.getNextMoveNo==='function'){ try{ moveNo=window.getNextMoveNo(dateStr, all); }catch(e){ moveNo=''; } }
+  if(!moveNo){
+    var maxN=0; all.forEach(function(t){ var n=parseInt(String(t.moveNo||t.move_no||'').substring(2)||'0',10); if(n>maxN) maxN=n; });
+    var mk=String(dateStr||'').substring(5,7)||String(new Date().getMonth()+1).padStart(2,'0');
+    moveNo=mk+String(maxN+1).padStart(3,'0');
+  }
+  all.push({id:Date.now(),moveNo:moveNo,move_no:moveNo,client_id:cid,owner_id:LOCAL_OWNER,bayan:bayan,date:dateStr,wared:amt,sader:0,currency:curr,note:note,notes:note,amount:amt,type:'in',kind:'in',moveType:'in',formType:'in'});
+  setTxWared(all); 
+  await showCheck();
+  clearWaredForm(); loadClientsWared(); loadTxWared(); window.loadCurrWared();
+};
+document.getElementById('waredClient').addEventListener('change', function(){ current=Number(this.value); if(!current){ lastTx=[]; calcWared(); return; } loadTxWared(); });
+window.loadCurrWared(); loadClientsWared(); clearWaredForm(); window.loadCurrWared();
+})();
+</script>
+</body>
+</html>

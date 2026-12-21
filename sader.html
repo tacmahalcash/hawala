@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>صادر دفعة</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:system-ui,Arial,sans-serif;background:#f1f5f9;margin:0;padding:0;direction:rtl;text-align:right}
+.form{background:#fff;border-radius:0;padding:14px 12px;width:100%;max-width:none;margin:0}
+label{display:block;font-weight:700;margin:10px 0 4px;font-size:16px}
+select{width:100%;padding:12px;font-size:16px;border:2px solid #ddd;border-radius:8px;background:#fff;margin-bottom:10px;font-weight:bold}
+input{width:100%;padding:12px;font-size:16px;border:2px solid #ddd;border-radius:8px;background:#fff;min-width:0}
+.row{display:grid !important;grid-template-columns:1fr 1.4fr;gap:8px;align-items:end !important;width:100%}
+.row>div{display:flex;flex-direction:column;justify-content:flex-end;min-width:0}
+.row label{height:22px;line-height:22px;margin:0 0 4px !important}
+.row select,.row input{height:48px !important;margin:0 !important;padding:12px !important;line-height:22px}
+.btn{width:100%;padding:14px;font-size:18px;font-weight:bold;color:#fff;background:#0f766e;border:none;border-radius:10px;margin-top:12px;cursor:pointer}
+.bal{border-right:4px solid #000;padding:3px 6px;margin:4px 0;line-height:1.4}
+.bal span{font-weight:900}
+</style>
+</head>
+<body>
+<div class="form" id="saderForm">
+  <label>اسم العميل</label>
+  <select id="saderClient"><option value="">-- اختار العميل --</option></select>
+  <label>البيان</label>
+  <input id="saderBayan" type="text" value="صادر">
+  <div class="row">
+    <div style="flex:1"><label>العملة</label><select id="saderCurr" onfocus="loadCurrSader()" onchange="calcSader()"></select></div>
+    <div style="flex:1.4"><label>المبلغ</label><input id="saderAmt" type="text" inputmode="decimal" value="0" oninput="calcSader()"></div>
+  </div>
+  <div class="bal"><div>الرصيد قبل : <span id="saderBalBefore">0 خالص</span></div><div>الرصيد بعد : <span id="saderBalAfter">0 خالص</span></div></div>
+  <label>ملاحظات</label>
+  <input id="saderNotes" type="text" placeholder="اكتب ملاحظة...">
+  <button class="btn" onclick="saveSader()">حفظ</button>
+</div>
+<script src="common.js"></script>
+<script>
+(function(){
+var LOCAL_OWNER='local-anwar-123';
+var current=null; var lastTx=[];
+function myParse(v){ var n=parseFloat(String(v==null?'':v).replace(/,/g,'').trim()); return isNaN(n)?0:n; }
+function myFmt(v){ var n=Number(v||0); if(n===0) return '0 خالص'; if(n>0) return n.toLocaleString('en-US')+' له'; return Math.abs(n).toLocaleString('en-US')+' لنا'; }
+function myToday(){ var d=new Date(); function p(n){return String(n).padStart(2,'0');} return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
+function myCurr(){ try{ var v=JSON.parse(localStorage.getItem('my_currencies')||'[]'); if(v&&v.length) return v; }catch(e){} return [{name:'دولار أمريكي',code:'USD'},{name:'ليرة سورية',code:'SYP'},{name:'ليرة تركية',code:'TRY'}]; }
+// FIX: ما عاد فيه alert - صارت إشارات common.js - الصح الخضرا + الكرت الأصفر
+function myWarn(m){ if(typeof showWarnMsg==='function') return showWarnMsg(m); return Promise.resolve(); }
+function myCheck(){ if(typeof showCheck==='function') return showCheck(); return Promise.resolve(); }
+function getClientsSader(){ try{ var c=JSON.parse(localStorage.getItem('local_clients')||'[]'); return Array.isArray(c)?c:[]; }catch(e){ return []; } }
+function getTxSader(){ try{ var t=JSON.parse(localStorage.getItem('local_transactions')||'[]'); return Array.isArray(t)?t:[]; }catch(e){ return []; } }
+function setTxSader(a){ localStorage.setItem('local_transactions', JSON.stringify(a)); try{ localStorage.setItem('transactions', JSON.stringify(a)); }catch(e){} }
+function setBalSader(id,v){ var el=document.getElementById(id); if(!el) return; el.innerText=myFmt(v); if(v>0) el.style.color='#dc2626'; else if(v<0) el.style.color='#16a34a'; else el.style.color='#666'; }
+// FIX: الرصيد بيقرا الطرفين - سطر واحد
+function getBalForSader(c){ var b=0; for(var i=0;i<lastTx.length;i++){ var t=lastTx[i]; if(t.currency===c) b+=Number(t.wared||0)-Number(t.sader||0); if(t.currency2===c) b+=Number(t.wared2||0)-Number(t.sader2||0); } return b; }
+function clearSaderForm(){ current=null; try{localStorage.removeItem('current');}catch(e){} lastTx=[]; var c=document.getElementById('saderClient'); if(c) c.value=''; document.getElementById('saderBayan').value='صادر'; document.getElementById('saderAmt').value='0'; document.getElementById('saderNotes').value=''; setBalSader('saderBalBefore',0); setBalSader('saderBalAfter',0); }
+window.clearSaderForm = clearSaderForm; window.clearOutForm = clearSaderForm;
+window.loadCurrSader = function(){
+  var my=myCurr();
+  var sel=document.getElementById('saderCurr'); if(!sel) return;
+  var old=sel.value; var h='';
+  for(var i=0;i<my.length;i++) h+='<option value="'+my[i].code+'">'+my[i].name+' - '+my[i].code+'</option>';
+  sel.innerHTML=h;
+  if(old && my.some(function(c){return c.code===old;})) sel.value=old;
+  else sel.value=my[0]?my[0].code:'USD';
+  calcSader();
+};
+function loadClientsSader(){ var all=getClientsSader(); var o='<option value="">-- اختار العميل --</option>'; for(var i=0;i<all.length;i++) o+='<option value="'+all[i].id+'">'+all[i].name+'</option>'; document.getElementById('saderClient').innerHTML=o; document.getElementById('saderClient').value=''; }
+function loadTxSader(){ if(!current){ lastTx=[]; calcSader(); return; } var all=getTxSader(); lastTx=[]; for(var i=0;i<all.length;i++){ if(Number(all[i].client_id)===Number(current)) lastTx.push(all[i]); } calcSader(); }
+window.calcSader = function(){ var amt=myParse(document.getElementById('saderAmt').value); var curr=document.getElementById('saderCurr').value; var bal=getBalForSader(curr); setBalSader('saderBalBefore',bal); setBalSader('saderBalAfter',bal-amt); };
+window.saveSader = async function(){
+  var amt=myParse(document.getElementById('saderAmt').value);
+  var curr=document.getElementById('saderCurr').value;
+  var bayan=document.getElementById('saderBayan').value.trim()||'صادر';
+  var note=document.getElementById('saderNotes').value.trim();
+  var cid=Number(document.getElementById('saderClient').value);
+  if(!cid){ await myWarn('اختار اسم العميل بالأول'); return; }
+  if(!amt){ await myWarn('اكتب المبلغ'); return; }
+  if(!curr){ await myWarn('اختار العملة'); return; }
+  var all=getTxSader();
+  var dateStr=myToday();
+  // FIX: رقم الحركة من common.js - وقت التخزين بس - سطر واحد
+  var moveNo='';
+  if(typeof window.getNextMoveNo==='function'){ try{ moveNo=window.getNextMoveNo(dateStr, all); }catch(e){ moveNo=''; } }
+  if(!moveNo){
+    var maxN=0; all.forEach(function(t){ var n=parseInt(String(t.moveNo||t.move_no||'').substring(2)||'0',10); if(n>maxN) maxN=n; });
+    var mk=String(dateStr||'').substring(5,7)||String(new Date().getMonth()+1).padStart(2,'0');
+    moveNo=mk+String(maxN+1).padStart(3,'0');
+  }
+  all.push({id:Date.now(),moveNo:moveNo,move_no:moveNo,client_id:cid,owner_id:LOCAL_OWNER,bayan:bayan,date:dateStr,wared:0,sader:amt,currency:curr,note:note,notes:note,amount:amt,type:'out',kind:'out',moveType:'out',formType:'out'});
+  setTxSader(all);
+  await myCheck();
+  clearSaderForm(); loadClientsSader(); loadTxSader(); window.loadCurrSader();
+};
+document.getElementById('saderClient').addEventListener('change', function(){ current=Number(this.value); if(!current){ lastTx=[]; calcSader(); return; } loadTxSader(); });
+loadClientsSader();
+window.loadCurrSader();
+clearSaderForm();
+loadClientsSader();
+window.loadCurrSader();
+})();
+</script>
+</body>
+</html>

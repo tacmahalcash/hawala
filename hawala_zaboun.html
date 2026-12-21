@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حوالة من زبون</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:system-ui;background:#fff;margin:0;padding:6px 6px 0 6px;direction:rtl;text-align:right;font-size:13px}
+label{display:block;font-weight:700;margin:10px 0 4px;font-size:16px}
+select,input{width:100%;padding:7px 6px;margin:2px 0;border:2px solid #ddd;border-radius:6px;font-size:14px;font-weight:bold;background:#fff;min-width:0}
+.row{display:flex;gap:6px;align-items:center;margin:2px 0}
+.row .lbl{white-space:nowrap;font-weight:bold;font-size:13px;flex-shrink:0}
+.row select,.row input{flex:1;min-width:0;width:auto}
+.btn{width:100%;padding:12px;font-size:17px;font-weight:bold;color:#fff;background:#0f766e!important;border:none;border-radius:6px;margin:8px 0 0;min-height:46px;cursor:pointer}
+.spacer{height:30px}
+.calcWrap{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;display:none}
+.calcWrap.show{display:flex}
+.calcBox{background:#e8eef7;border-radius:8px;padding:5px;margin:6px 0;width:180px;max-width:100%;flex-shrink:0}
+.calcBox input{text-align:center}
+.calcBtns{display:flex;gap:6px;justify-content:center;margin-top:3px}
+.calcBtns button{width:28px;height:28px;padding:0;border-radius:50%;background:#f97316;font-size:14px;border:none;color:#fff;font-weight:bold;cursor:pointer}
+.calcBtns button.off{background:#cbd5e1;color:#000}
+.calcResult{text-align:center;font-size:15px;font-weight:900;margin:3px 0}
+.calcTools{display:flex;gap:6px;justify-content:center}
+.calcTools button{width:28px;height:28px;padding:0;border-radius:50%;background:#fff;border:2px solid #cbd5e1;font-size:11px;cursor:pointer}
+.marketMini{background:#0f3d3e;color:#fff;border-radius:8px;padding:10px;margin:6px 0;width:180px;text-align:center;line-height:1.6;flex-shrink:0}
+.marketMini .m1{font-size:12px;opacity:.85}
+.marketMini .m2{font-size:16px;font-weight:900}
+.marketMini .m3{font-size:12px;font-weight:800;margin-top:2px}
+.marketMini .m3.good{color:#86efac}
+.marketMini .m3.bad{color:#fca5a5}
+.marketMini .m3.neutral{color:#fde68a}
+.marketMini button{width:auto;padding:6px 12px;font-size:12px;background:#fff;color:#0f3d3e;margin-top:6px}
+.calcLabel{font-size:12px;font-weight:900;text-align:center}
+.calcSrc{font-size:12px;font-weight:700;text-align:center;color:#334155;margin-bottom:4px}
+.hawBox{border:2px solid #ddd;border-radius:12px;padding:10px 10px 12px;margin:10px 0;background:#fff}
+.hawBoxHead{font-size:16px;font-weight:900;padding:6px 10px;border-radius:8px;margin:-2px -2px 10px;text-align:center}
+.hawBoxSender{border-color:#f59e0b}.hawBoxSender .hawBoxHead{background:#fef3c7;color:#92400e}
+.hawBoxReceiver{border-color:#16a34a}.hawBoxReceiver .hawBoxHead{background:#dcfce7;color:#166534}
+.hawBoxRecipient{border-color:#f97316}.hawBoxRecipient .hawBoxHead{background:#ffedd5;color:#9a3412}
+.zabounLabel{background:#fef3c7;border:2px solid #f59e0b;border-radius:6px;padding:10px;text-align:center;font-size:17px;font-weight:900;color:#92400e}
+</style>
+</head>
+<body>
+<div class="form">
+  <div class="hawBox hawBoxRecipient">
+    <div class="hawBoxHead">المستلم</div>
+    <label>المستلم</label>
+    <input id="hawRecipient" type="text" placeholder="اسم الشخص المستلم">
+    <label>عملة التسليم - الأساسية</label>
+    <select id="hawCurr3" onchange="onRecipientCurrChange()"></select>
+    <label>مبلغ التسليم - الأساس</label>
+    <input id="hawAmt3" type="text" inputmode="decimal" oninput="calcFromTo3()">
+    <div class="row">
+      <div><span class="lbl">الوجهة</span><input id="hawDestination" type="text" placeholder="وجهة - مدينة"></div>
+      <div><span class="lbl">الهاتف</span><input id="hawPhone" type="text" placeholder="رقم هاتف"></div>
+    </div>
+    <label>الملاحظات</label>
+    <input id="hawNotes" type="text" placeholder="اكتب ملاحظة...">
+  </div>
+  <div class="hawBox hawBoxSender">
+    <div class="hawBoxHead">الزبون المرسل</div>
+        <label>العملة</label>
+    <select id="hawCurr1" onchange="onSenderCurrChange()"></select>
+    <div class="calcWrap" id="hawCalcWrap1">
+      <div class="calcBox">
+        <div class="calcLabel">حاسبة المرسل - من <span id="hawCalc1From"></span> الى <span id="hawCalc1To"></span></div>
+        <div class="calcSrc">مبلغ المستلم: <span id="hawCalc1Src">0</span></div>
+        <input id="hawRate1" type="text" placeholder="السعر" oninput="calcT1()">
+        <div class="calcBtns"><button id="hawOp1Div" onclick="setOp1('div')">÷</button><button id="hawOp1Mul" onclick="setOp1('mul')">×</button></div>
+        <div class="calcResult"><span id="hawCalcResult1">0</span> =</div>
+        <div class="calcTools"><button onclick="roundTo1('two')">.00</button><button onclick="roundTo1('down')">↓2</button><button onclick="roundTo1('up')">↑2</button></div>
+      </div>
+      <div class="marketMini" id="marketMini1">
+        <div class="m1">سعر السوق</div>
+        <div class="m2" id="marketMiniVal1">— اختر العملتين —</div>
+        <div class="m3 neutral" id="marketMiniDiff1">—</div>
+        <button onclick="useMarketPrice(1)" id="useMarketBtn1" style="display:none">استخدم سعر السوق</button>
+        <div style="font-size:11px;opacity:.8;margin-top:4px">سعرك انت حر فيه، هاي بس للمشاهدة</div>
+      </div>
+    </div>
+    <label>المبلغ</label>
+    <input id="hawAmt1" type="text" inputmode="decimal" oninput="onHawAmt1()">
+    <label>أجور التسليم</label>
+    <div class="row">
+      <div><span class="lbl">الأجور</span><input id="hawFees1" type="text" inputmode="decimal" value="0" oninput="onFees1('fees')"></div>
+      <div><span class="lbl">النسبة %</span><input id="hawFees1Pct" type="text" inputmode="decimal" placeholder="0" oninput="onFees1('pct')"></div>
+    </div>
+  </div>
+  <div class="hawBox hawBoxReceiver">
+    <div class="hawBoxHead">العميل المستقبل</div>
+    <label>العميل المستقبل</label>
+    <select id="hawReceiver"><option value="">-- اختار العميل --</option></select>
+    <label>العملة</label>
+    <select id="hawCurr2" onchange="onReceiverCurrChange()"></select>
+    <div class="calcWrap" id="hawCalcWrap2">
+      <div class="calcBox">
+        <div class="calcLabel">حاسبة المستقبل - من <span id="hawCalc2From"></span> الى <span id="hawCalc2To"></span></div>
+        <div class="calcSrc">مبلغ المستلم: <span id="hawCalc2Src">0</span></div>
+        <input id="hawRate2" type="text" placeholder="السعر" oninput="calcT2()">
+        <div class="calcBtns"><button id="hawOp2Div" onclick="setOp2('div')">÷</button><button id="hawOp2Mul" onclick="setOp2('mul')">×</button></div>
+        <div class="calcResult"><span id="hawCalcResult2">0</span> =</div>
+        <div class="calcTools"><button onclick="roundTo2('two')">.00</button><button onclick="roundTo2('down')">↓2</button><button onclick="roundTo2('up')">↑2</button></div>
+      </div>
+      <div class="marketMini" id="marketMini2">
+        <div class="m1">سعر السوق</div>
+        <div class="m2" id="marketMiniVal2">— اختر العملتين —</div>
+        <div class="m3 neutral" id="marketMiniDiff2">—</div>
+        <button onclick="useMarketPrice(2)" id="useMarketBtn2" style="display:none">استخدم سعر السوق</button>
+        <div style="font-size:11px;opacity:.8;margin-top:4px">سعرك انت حر فيه، هاي بس للمشاهدة</div>
+      </div>
+    </div>
+    <label>المبلغ</label>
+    <input id="hawAmt2" type="text" inputmode="decimal" oninput="calcFromTo2()">
+    <label>أجور التسليم</label>
+    <div class="row">
+      <div><span class="lbl">الأجور</span><input id="hawFees2" type="text" inputmode="decimal" value="0" oninput="onFees2('fees')"></div>
+      <div><span class="lbl">النسبة %</span><input id="hawFees2Pct" type="text" inputmode="decimal" placeholder="0" oninput="onFees2('pct')"></div>
+    </div>
+  </div>
+  <button class="btn" onclick="saveHawala()">حفظ الحوالة</button>
+  <div class="spacer"></div>
+</div>
+<script src="common.js"></script>
+<script>
+(function(){
+var LOCAL_OWNER='local-anwar-123';
+var op1='mul', op2='mul';
+var syncing=false;
+function getClients(){ try{ var c=JSON.parse(localStorage.getItem('local_clients')||'[]'); return Array.isArray(c)?c:[]; }catch(e){ return []; } }
+function getTx(){ try{ var t=JSON.parse(localStorage.getItem('local_transactions')||'[]'); return Array.isArray(t)?t:[]; }catch(e){ return []; } }
+function setTx(a){ localStorage.setItem('local_transactions', JSON.stringify(a)); try{ localStorage.setItem('transactions', JSON.stringify(a)); }catch(e){} }
+function loadCurr(){ var my=getMyCurrencies(); var h=''; for(var i=0;i<my.length;i++) h+='<option value="'+my[i].code+'">'+my[i].name+' - '+my[i].code+'</option>'; ['hawCurr1','hawCurr2','hawCurr3'].forEach(function(id){ document.getElementById(id).innerHTML=h; document.getElementById(id).value='USD'; }); }
+function loadClients(){ var all=getClients(); var o='<option value="">-- اختار العميل --</option>'; for(var i=0;i<all.length;i++) o+='<option value="'+all[i].id+'">'+all[i].name+'</option>'; document.getElementById('hawReceiver').innerHTML=o; }
+function getEvalCurr(){ try{ var s = localStorage.getItem('tasrif_eval_curr'); if(s) return s; }catch(e){} return 'USD'; }
+function getCurLabel2(code){ try{ var my=getMyCurrencies(); for(var i=0;i<my.length;i++) if(my[i].code===code) return my[i].name; }catch(e){} return code; }
+function getMarketForPair(fromCurr, toCurr){
+  try{
+    var rates = JSON.parse(localStorage.getItem('market_rates')||'[]');
+    if(!Array.isArray(rates) || !rates.length) return 0;
+    rates.sort(function(a,b){ return String(a.dt).localeCompare(String(b.dt)); });
+    var last = rates[rates.length-1];
+    var base = last.base || getEvalCurr();
+    var r = last.rates || {};
+    if(fromCurr===toCurr) return 1;
+    if(fromCurr===base && r[toCurr]) return Number(r[toCurr]);
+    if(toCurr===base && r[fromCurr]) return 1/Number(r[fromCurr]);
+    if(r[fromCurr] && r[toCurr]) return Number(r[toCurr]) / Number(r[fromCurr]);
+    return 0;
+  }catch(e){ return 0; }
+}
+function usdPerUnit(code){
+  var evalCurr = getEvalCurr();
+  if(code===evalCurr) return 1;
+  var v = getMarketForPair(evalCurr, code);
+  if(!v) return 0;
+  return 1/v;
+}
+function getDisplayPair(fc, tc){
+  var evalCurr = getEvalCurr();
+  if(fc===evalCurr) return {base: evalCurr, other: tc};
+  if(tc===evalCurr) return {base: evalCurr, other: fc};
+  var vFc = usdPerUnit(fc);
+  var vTc = usdPerUnit(tc);
+  if(vFc >= vTc) return {base: fc, other: tc};
+  else return {base: tc, other: fc};
+}
+var currentMarket1=0, currentBase1='', currentOther1='';
+var currentMarket2=0, currentBase2='', currentOther2='';
+function updateMarketMini(which){
+  var fc=document.getElementById('hawCurr3').value;
+  var tc = which===1 ? document.getElementById('hawCurr1').value : document.getElementById('hawCurr2').value;
+  var valEl=document.getElementById('marketMiniVal'+which);
+  var diffEl=document.getElementById('marketMiniDiff'+which);
+  var btn=document.getElementById('useMarketBtn'+which);
+  var myRateEl = which===1 ? document.getElementById('hawRate1') : document.getElementById('hawRate2');
+  var op = which===1 ? op1 : op2;
+  if(!fc || !tc){ valEl.innerText='— اختر العملتين —'; diffEl.innerText='—'; diffEl.className='m3 neutral'; btn.style.display='none'; if(which===1) currentMarket1=0; else currentMarket2=0; return; }
+  var disp = getDisplayPair(fc, tc);
+  var market = getMarketForPair(disp.base, disp.other);
+  if(which===1){ currentBase1=disp.base; currentOther1=disp.other; currentMarket1=market; }
+  else { currentBase2=disp.base; currentOther2=disp.other; currentMarket2=market; }
+  if(!market){
+    valEl.innerText='ما فيه سعر سوق بعد';
+    diffEl.innerText='روح على أسعار السوق وحط سعر';
+    diffEl.className='m3 neutral';
+    btn.style.display='none';
+    return;
+  }
+  valEl.innerText='1 '+getCurLabel2(disp.base)+' = '+market.toLocaleString(undefined,{maximumFractionDigits:4})+' '+getCurLabel2(disp.other);
+  btn.style.display='inline-block';
+  var myRate = parseAmount(myRateEl.value);
+  if(!myRate){
+    diffEl.innerText='سعرك: — | الفرق: —';
+    diffEl.className='m3 neutral';
+    return;
+  }
+  var effFcToTc = (op==='mul') ? myRate : (myRate ? 1/myRate : 0);
+  var effBaseToOther = effFcToTc;
+  var currentBase = which===1 ? currentBase1 : currentBase2;
+  if(currentBase===tc) effBaseToOther = effFcToTc ? 1/effFcToTc : 0;
+  if(currentBase===fc) effBaseToOther = effFcToTc;
+  var diff = effBaseToOther - market;
+  var diffPct = market ? (diff/market*100) : 0;
+  var sign = diff>=0 ? '+' : '';
+  var txt = 'سعرك: '+effBaseToOther.toLocaleString(undefined,{maximumFractionDigits:4})+' | فرق: '+sign+diff.toLocaleString(undefined,{maximumFractionDigits:4})+' ('+sign+diffPct.toFixed(2)+'%)';
+  diffEl.innerText = txt;
+  diffEl.className = diff>0 ? 'm3 good' : (diff<0 ? 'm3 bad' : 'm3 neutral');
+}
+window.useMarketPrice=function(which){
+  var currentMarket = which===1 ? currentMarket1 : currentMarket2;
+  var currentBase = which===1 ? currentBase1 : currentBase2;
+  if(!currentMarket) return;
+  var fc=document.getElementById('hawCurr3').value;
+  var tc = which===1 ? document.getElementById('hawCurr1').value : document.getElementById('hawCurr2').value;
+  var newOp='mul';
+  if(currentBase===fc){ newOp='mul'; }
+  else if(currentBase===tc){ newOp='div'; }
+  else { newOp='mul'; }
+  if(which===1){ setOp1(newOp); document.getElementById('hawRate1').value = Math.round(currentMarket*10000)/10000; calcT1(); }
+  else { setOp2(newOp); document.getElementById('hawRate2').value = Math.round(currentMarket*10000)/10000; calcT2(); }
+};
+window.onFees1=function(from){ var amt=parseAmount(document.getElementById('hawAmt1').value); var fE=document.getElementById('hawFees1'), pE=document.getElementById('hawFees1Pct'); if(!amt) return; if(from==='fees'){ var f=parseAmount(fE.value); pE.value=f?Math.round((f/amt*100)*10000)/10000:''; } else { var p=parseAmount(pE.value); fE.value=p||p===0?Math.round((amt*p/100)*100)/100:''; if(!pE.value) fE.value='0'; } };
+window.onFees2=function(from){ var amt=parseAmount(document.getElementById('hawAmt2').value); var fE=document.getElementById('hawFees2'), pE=document.getElementById('hawFees2Pct'); if(!amt) return; if(from==='fees'){ var f=parseAmount(fE.value); pE.value=f?Math.round((f/amt*100)*10000)/10000:''; } else { var p=parseAmount(pE.value); fE.value=p||p===0?Math.round((amt*p/100)*100)/100:''; if(!pE.value) fE.value='0'; } };
+function refreshFees(){ var p1=document.getElementById('hawFees1Pct').value; if(p1) onFees1('pct'); else onFees1('fees'); var p2=document.getElementById('hawFees2Pct').value; if(p2) onFees2('pct'); else onFees2('fees'); }
+// ===== التسلسل الصح - هالمرة بدون قلب =====
+// 1 - المستلم: عملة التسليم مسيطرة عالكل - المبلغ مسيطر عالكل لما العملات نفس الشي
+// 2 - الزبون: عملتو مسيطرة عالعميل المستقبل (3) بس - ما بتغير المستلم
+// لما العملات مختلفة - الحاسبات بتشتغل - ما فيه نسخ مباشر
+function allSameCurr(){
+  var c1=document.getElementById('hawCurr1').value, c2=document.getElementById('hawCurr2').value, c3=document.getElementById('hawCurr3').value;
+  return c1 && c2 && c3 && c1===c2 && c2===c3;
+}
+function syncAmountsFromMaster(masterVal){
+  if(syncing) return;
+  if(!allSameCurr()) return;
+  if(!masterVal) return;
+  syncing=true;
+  document.getElementById('hawAmt3').value=masterVal;
+  document.getElementById('hawAmt1').value=masterVal;
+  document.getElementById('hawAmt2').value=masterVal;
+  document.getElementById('hawCalcResult1').innerText=masterVal;
+  document.getElementById('hawCalcResult2').innerText=masterVal;
+  syncing=false;
+}
+window.onRecipientCurrChange=function(){
+  var c3=document.getElementById('hawCurr3').value;
+  document.getElementById('hawCurr1').value=c3;
+  document.getElementById('hawCurr2').value=c3;
+  onHawCurrChange();
+  var amt3=document.getElementById('hawAmt3').value;
+  if(amt3) syncAmountsFromMaster(amt3);
+};
+window.onSenderCurrChange=function(){
+  var c1=document.getElementById('hawCurr1').value;
+  document.getElementById('hawCurr2').value=c1;
+  onHawCurrChange();
+};
+window.onReceiverCurrChange=function(){ onHawCurrChange(); };
+window.onHawCurrChange=function(){
+  var c1=document.getElementById('hawCurr1').value, c2=document.getElementById('hawCurr2').value, c3=document.getElementById('hawCurr3').value;
+  var wrap1=document.getElementById('hawCalcWrap1');
+  if(c1&&c3&&c1!==c3){
+    wrap1.classList.add('show'); document.getElementById('hawCalc1From').textContent=c3; document.getElementById('hawCalc1To').textContent=c1;
+    document.getElementById('hawCalcResult1').innerText = document.getElementById('hawAmt1').value||'0';
+    updateMarketMini(1);
+  } else { wrap1.classList.remove('show'); }
+  var wrap2=document.getElementById('hawCalcWrap2');
+  if(c2&&c3&&c2!==c3){
+    wrap2.classList.add('show'); document.getElementById('hawCalc2From').textContent=c3; document.getElementById('hawCalc2To').textContent=c2;
+    document.getElementById('hawCalcResult2').innerText = document.getElementById('hawAmt2').value||'0';
+    updateMarketMini(2);
+  } else { wrap2.classList.remove('show'); }
+  updateSrc(); refreshFees();
+};
+function updateSrc(){ var f=document.getElementById('hawAmt3').value||'0'; var c3=document.getElementById('hawCurr3').value; document.getElementById('hawCalc1Src').textContent=f+' '+c3; document.getElementById('hawCalc2Src').textContent=f+' '+c3; }
+window.setOp1=function(o){ op1=o; document.getElementById('hawOp1Div').className=o==='div'?'':'off'; document.getElementById('hawOp1Mul').className=o==='mul'?'':'off'; calcT1(); };
+window.setOp2=function(o){ op2=o; document.getElementById('hawOp2Div').className=o==='div'?'':'off'; document.getElementById('hawOp2Mul').className=o==='mul'?'':'off'; calcT2(); };
+window.calcT1=function(){ updateSrc(); var f=parseAmount(document.getElementById('hawAmt3').value), r=parseAmount(document.getElementById('hawRate1').value); if(!f||!r) return; var to=op1==='mul'?f*r:f/r; to=Math.round(to*100)/100; document.getElementById('hawCalcResult1').innerText=to; document.getElementById('hawAmt1').value=to; refreshFees(); updateMarketMini(1); };
+window.calcT2=function(){ updateSrc(); var f=parseAmount(document.getElementById('hawAmt3').value), r=parseAmount(document.getElementById('hawRate2').value); if(!f||!r) return; var to=op2==='mul'?f*r:f/r; to=Math.round(to*100)/100; document.getElementById('hawCalcResult2').innerText=to; document.getElementById('hawAmt2').value=to; refreshFees(); updateMarketMini(2); };
+window.calcFromTo1=function(){ var to=parseAmount(document.getElementById('hawAmt1').value); document.getElementById('hawCalcResult1').innerText=to; var f=parseAmount(document.getElementById('hawAmt3').value); if(f&&to){ var c1=document.getElementById('hawCurr1').value,c3=document.getElementById('hawCurr3').value; if(c1!==c3){ var rate=op1==='mul'?to/f:f/to; document.getElementById('hawRate1').value=Math.round(rate*10000)/10000; } } refreshFees(); updateMarketMini(1); };
+// ===== هون النسخة الوحيدة - الصح - ما فيه نسخة تانية بتلغيها =====
+// كتبت مبلغ التسليم (1): إذا الكل نفس العملة - بيننسخ للكل - إذا مختلفة - الحاسبة بتشتغل
+window.calcFromTo3=function(){
+  if(syncing) return;
+  var amt3=document.getElementById('hawAmt3').value;
+  updateSrc();
+  if(allSameCurr()){
+    syncAmountsFromMaster(amt3);
+    refreshFees();
+    return;
+  }
+  if(document.getElementById('hawCalcWrap1').classList.contains('show')) updateMarketMini(1);
+  if(document.getElementById('hawCalcWrap2').classList.contains('show')) updateMarketMini(2);
+  if(parseAmount(document.getElementById('hawRate1').value)) calcT1();
+  if(parseAmount(document.getElementById('hawRate2').value)) calcT2();
+};
+window.calcFromTo2=function(){ var to=parseAmount(document.getElementById('hawAmt2').value); document.getElementById('hawCalcResult2').innerText=to; var f=parseAmount(document.getElementById('hawAmt3').value); if(f&&to){ var c1=document.getElementById('hawCurr1').value,c2=document.getElementById('hawCurr2').value; if(c1!==c2){ var rate=op2==='mul'?to/f:f/to; document.getElementById('hawRate2').value=Math.round(rate*10000)/10000; } } refreshFees(); updateMarketMini(2); };
+window.roundTo1=function(m){ var v=parseAmount(document.getElementById('hawAmt1').value); if(m==='two') v=Math.round(v*100)/100; if(m==='up') v=Math.ceil(v); if(m==='down') v=Math.floor(v); document.getElementById('hawAmt1').value=v; calcFromTo1(); };
+window.roundTo2=function(m){ var v=parseAmount(document.getElementById('hawAmt2').value); if(m==='two') v=Math.round(v*100)/100; if(m==='up') v=Math.ceil(v); if(m==='down') v=Math.floor(v); document.getElementById('hawAmt2').value=v; calcFromTo2(); };
+// كتبت مبلغ الزبون (2): إذا الكل نفس العملة - بيننسخ للكل كمان
+window.onHawAmt1=function(){
+  if(syncing) return;
+  if(allSameCurr()){
+    syncAmountsFromMaster(document.getElementById('hawAmt1').value);
+    refreshFees();
+    return;
+  }
+  calcFromTo1();
+};
+function clearForm(){ document.getElementById('hawReceiver').value=''; document.getElementById('hawAmt1').value=''; document.getElementById('hawAmt2').value=''; document.getElementById('hawAmt3').value=''; document.getElementById('hawRate1').value=''; document.getElementById('hawRate2').value=''; document.getElementById('hawFees1').value='0'; document.getElementById('hawFees1Pct').value=''; document.getElementById('hawFees2').value='0'; document.getElementById('hawFees2Pct').value=''; document.getElementById('hawRecipient').value=''; document.getElementById('hawDestination').value=''; document.getElementById('hawPhone').value=''; document.getElementById('hawNotes').value=''; document.getElementById('hawCalcResult1').innerText='0'; document.getElementById('hawCalcResult2').innerText='0'; op1='mul'; op2='mul'; setOp1('mul'); setOp2('mul'); onHawCurrChange(); }
+window.clearHawalaForm=clearForm;
+function nextMoveNo(dateStr){ var mk=String(dateStr||'').substring(5,7)||'01'; var map={}, seq={}; try{ map=JSON.parse(localStorage.getItem('moveNo_map_v4')||'{}')||{}; }catch(e){ map={}; } try{ seq=JSON.parse(localStorage.getItem('moveNo_seq_v4')||'{}')||{}; }catch(e){ seq={}; } var n=(seq[mk]||0)+1; while(true){ var code=mk+String(n).padStart(3,'0'); var used=false; for(var k in map) if(map[k]===code){ used=true; break; } if(!used) break; n++; } seq[mk]=n; var newCode=mk+String(n).padStart(3,'0'); try{ localStorage.setItem('moveNo_seq_v4', JSON.stringify(seq)); }catch(e){} return {code:newCode, map:map}; }
+window.saveHawala=async function(){
+  var receiverId=document.getElementById('hawReceiver').value;
+  if(!receiverId){ await showWarnMsg('اختار العميل المستقبل'); return; }
+  var c1=document.getElementById('hawCurr1').value, c2=document.getElementById('hawCurr2').value, c3=document.getElementById('hawCurr3').value;
+  var a1=parseAmount(document.getElementById('hawAmt1').value), a2=parseAmount(document.getElementById('hawAmt2').value);
+  if(!a1||!a2){ await showWarnMsg('اكتب مبلغ المرسل والمستقبل'); return; }
+  if(c1!==c3&&!parseAmount(document.getElementById('hawRate1').value)){ await showWarnMsg('حط سعر التصريف للمرسل'); return; }
+  if(c2!==c3&&!parseAmount(document.getElementById('hawRate2').value)){ await showWarnMsg('حط سعر التصريف للمستقبل'); return; }
+  var a3=parseAmount(document.getElementById('hawAmt3').value) || 0;
+  var fees1=parseAmount(document.getElementById('hawFees1').value), fees2=parseAmount(document.getElementById('hawFees2').value);
+  var fees1Pct=parseAmount(document.getElementById('hawFees1Pct').value), fees2Pct=parseAmount(document.getElementById('hawFees2Pct').value);
+  var recipient=document.getElementById('hawRecipient').value||'', dest=document.getElementById('hawDestination').value||'', phone=document.getElementById('hawPhone').value||'', notes=document.getElementById('hawNotes').value||'';
+  var date=todayStr();
+  var hawalaId='HWZ'+Date.now();
+  var total1=Math.round((a1+fees1)*100)/100, total2=Math.round((a2+fees2)*100)/100;
+  var receiverName=''; var allClients=getClients(); for(var ci=0;ci<allClients.length;ci++){ if(String(allClients[ci].id)===String(receiverId)) receiverName=allClients[ci].name; }
+  var all=getTx();
+  var mv=nextMoveNo(date); var moveNo=mv.code;
+  var currLabel3 = getCurLabel2(c3);
+  var bayanParts=[];
+  if(recipient) bayanParts.push(recipient);
+  if(currLabel3) bayanParts.push(currLabel3);
+  if(a3) bayanParts.push(a3.toLocaleString());
+  if(dest) bayanParts.push(dest);
+  var bayanText = bayanParts.length ? ('حوالة - ' + bayanParts.join(' - ')) : 'حوالة من زبون';
+  if(notes) bayanText += ' | ' + notes;
+  var base={ bayan:bayanText, description:bayanText, date:date, moveNo:moveNo, move_no:moveNo, moveNumber:moveNo, move_number:moveNo, num:moveNo, number:moveNo, recordNo:9, recordNumber:9, recordType:9, entryNo:9, entryType:9, docNo:9, docType:9, voucherNo:9, voucherType:9, transNo:9, sourceNo:9, recordCode:'HW', entryCode:'HW', docCode:'HW', sourceCode:'HW', typeCode:'HW', categoryCode:'HW', moveType:'hawala', formType:'hawala', transKind:'hawala', type:'hawala', kind:'hawala', source:'hawala', sourceType:'hawala', category:'hawala', origin:'hawala', fromForm:'hawala', form:'hawala', hawala:true, isHawala:true, isNewHawala:true, newHawala:true, hawalaOnly:true, onlyHawala:true, hawalaId:hawalaId, hawalaGroup:hawalaId, hawGroup:hawalaId, groupId:hawalaId, linkId:hawalaId, pairId:hawalaId, showInKashf:true, includeInKashf:true, inKashf:true, showInLedger:true, includeInLedger:true, profit:0, profitAmount:0, profitValue:0, arbah:0, arba7:0, noProfit:true, skipProfit:true, excludeFromProfit:true, hideFromProfit:true, isProfit:false, calcProfit:false, hasProfit:false, profitRecord:false, profitEntry:false, isArbah:false, profitFromFees:0, feesProfit:0, feesAreProfit:false, feesNotProfit:true, excludeFeesFromProfit:true, hideFeesFromProfit:true, feesInProfit:false, tasrif:false, isTasrif:false, isExchange:false, excludeFromTasrif:true, hideFromTasrif:true, excludeFromExchange:true, hideFromExchange:true, notTasrif:true, skipTasrif:true, recipient:recipient, recipientName:recipient, receiverName:receiverName, senderName:'زبون', phone:phone, destination:dest, recipientCurr:c3, recipientCurrency:c3, recipientCurrLabel:currLabel3, recipientAmt:a3, recipientAmount:a3, notes:notes, note:notes, userNotes:notes, hawNotes:notes, hawalaStatus:'completed', delivered:true, status:'active', cancelled:false, owner_id:LOCAL_OWNER, fromZaboun:true, isFromZaboun:true, zabounHawala:true };
+  var t1={}; for(var k in base) t1[k]=base[k];
+  t1.id=Date.now(); t1.client_id=0; t1.clientId=0; t1.clientName='زبون'; t1.wared=0; t1.sader=a1; t1.currency=c1; t1.amount=a1; t1.baseAmount=a1; t1.netAmount=a1; t1.totalAmount=total1; t1.fees=fees1; t1.fee=fees1; t1.ujoor=fees1; t1.feesPct=fees1Pct; t1.feePct=fees1Pct; t1.ujoorPct=fees1Pct; t1.hawalaFees=fees1; t1.isZaboun=true; t1.zaboun=true; t1.fromZaboun=true; t1.hideInKashf=true; t1.excludeFromKashf=true;
+  var t2={}; for(var k2 in base) t2[k2]=base[k2];
+  t2.id=Date.now()+1; t2.client_id=Number(receiverId); t2.clientId=Number(receiverId); t2.clientName=receiverName; t2.wared=a2; t2.sader=0; t2.currency=c2; t2.amount=a2; t2.baseAmount=a2; t2.netAmount=a2; t2.totalAmount=total2; t2.fees=fees2; t2.fee=fees2; t2.ujoor=fees2; t2.feesPct=fees2Pct; t2.feePct=fees2Pct; t2.ujoorPct=fees2Pct; t2.hawalaFees=fees2;
+  all.push(t1); all.push(t2); setTx(all);
+  try{ var m2=JSON.parse(localStorage.getItem('moveNo_map_v4')||'{}')||{}; m2[hawalaId]=moveNo; m2[String(t1.id)]=moveNo; m2[String(t2.id)]=moveNo; localStorage.setItem('moveNo_map_v4', JSON.stringify(m2)); }catch(e){}
+  await showCheck(); clearForm(); loadClients();
+};
+loadCurr(); loadClients(); clearForm();
+})();
+</script>
+</body>
+</html>

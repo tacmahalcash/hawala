@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>صندوق اليومية</title>
+<style>
+body{font-family:system-ui;background:#f1f5f9;margin:0}
+#content{max-width:1150px;margin:0 auto;padding:12px}
+.txt{text-align:center;background:#0f3d3e;color:#fff;padding:14px;border-radius:12px 12px 0 0;font-size:20px;font-weight:800}
+.box{background:#fff;border-radius:12px;padding:12px;margin:12px 0}
+.twoBoxes{display:flex;gap:10px;flex-wrap:wrap}
+.twoBoxes .box{flex:1;min-width:320px;margin:0}
+.twoBoxes .box h3{margin:0 0 8px;font-size:14px}
+.twoBoxes table{margin-top:6px}
+.twoBoxes th{padding:7px 4px;font-size:11px}
+.twoBoxes td{padding:6px 4px;font-size:12px}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;margin-top:12px}
+th{background:#0e7490;color:#fff;padding:10px;font-size:14px}
+td{padding:9px 10px;border-bottom:1px solid #e2e8f0;font-size:14px;text-align:center}
+td.bayan{text-align:right;font-weight:600}
+td.currCell{text-align:right;font-weight:900}
+td.totalCell{font-weight:900;color:#0f766e;background:#f0fdfa}
+.btnSmall{background:none;border:none;font-size:15px;cursor:pointer;padding:4px 6px}
+.btnAdd{background:#0f766e;color:#fff;border:none;padding:10px 18px;border-radius:10px;font-size:16px;font-weight:800;cursor:pointer}
+.cancelled td{opacity:.5;text-decoration:line-through}
+.cancelled td.optionsCell{text-decoration:none;opacity:1}
+.cancelLabel{font-size:11px;color:#dc2626;font-weight:900;display:block;margin-top:2px}
+.small{font-size:13px;color:#64748b;text-align:center}
+.neg{color:#dc2626}
+.field{flex:1;min-width:120px}
+.field label{display:block;font-size:13px;color:#64748b;margin-bottom:4px}
+.field input,.field select{width:100%;box-sizing:border-box;padding:10px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px}
+.field input.err,.field select.err{border:2px solid #dc2626 !important;background:#fef2f2}
+.currBtn{background:#0e7490 !important;border:none !important;color:#fff !important;font-size:14px !important;padding:0 !important;margin:0 !important;width:100% !important;display:block;text-align:center;cursor:pointer;font-family:system-ui;font-weight:700}
+.currMenuFixed{position:fixed;display:none;background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;z-index:99999;box-shadow:0 10px 30px rgba(0,0,0,.2);width:180px}
+.currMenuFixed.show{display:block}
+.currMenuFixed button{display:block !important;width:100% !important;background:#fff !important;color:#111 !important;border:none !important;border-bottom:1px solid #f1f5f9 !important;padding:13px 6px !important;margin:0 !important;font-size:16px !important;text-align:center;cursor:pointer}
+.modalOverlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:99998;padding:12px}
+.modalOverlay.show{display:flex}
+.modalBox{background:#fff;border-radius:14px;padding:16px;width:100%;max-width:420px}
+.modalBox h3{margin:0 0 12px;text-align:center}
+.btnRow{display:flex;gap:8px;margin-top:12px}
+.btnRow .btnCancel{flex:1;background:#fff;color:#111;border:1px solid #cbd5e1;padding:12px;border-radius:10px;font-weight:800;cursor:pointer}
+.btnRow .btnSave{flex:1;background:#0f766e;color:#fff;border:none;padding:12px;border-radius:10px;font-weight:800;cursor:pointer}
+.dailyWarn{display:none;font-size:13px;font-weight:800;color:#dc2626;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:6px 8px;margin-top:6px;text-align:center}
+.dailyWarn.show{display:block}
+</style>
+</head>
+<body>
+  <div id="header"></div>
+  <div class="currMenuFixed" id="currMenu"></div>
+  <main id="content">
+    <div class="txt">صندوق اليومية</div>
+    <div class="box" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:0">
+      <span style="font-size:15px;font-weight:900">رصيد الصندوق حسب التاريخ</span>
+      <input type="date" id="boxDate" onchange="render()" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;font-weight:bold">
+    </div>
+    <div class="twoBoxes" style="margin-top:12px">
+      <div class="box">
+        <h3>رصيد اليوم - <span id="todayDateLabel"></span> - بيجمع كلو</h3>
+        <div style="overflow:auto">
+        <table><thead><tr><th>العملة</th><th>تحويل للتصريف</th><th>رأسمال اليومية</th><th>تصريف</th><th>حوالة زبون</th><th>تسليم</th><th>وارد</th><th>صادر</th><th>مصروف</th><th>النتيجة</th></tr></thead><tbody id="todayRows"></tbody></table>
+        </div>
+      </div>
+      <div class="box">
+        <h3>الرصيد السابق - قبل <span id="prevDateLabel"></span></h3>
+        <div style="overflow:auto">
+        <table><thead><tr><th>العملة</th><th>تحويل للتصريف</th><th>رأسمال اليومية</th><th>تصريف</th><th>حوالة زبون</th><th>تسليم</th><th>وارد</th><th>صادر</th><th>مصروف</th><th>النتيجة</th></tr></thead><tbody id="prevRows"></tbody></table>
+        </div>
+      </div>
+    </div>
+    <div class="box" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <span style="font-size:13px;font-weight:700;color:#64748b">من</span><input type="date" id="fromDate" onchange="render()" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px;font-weight:bold">
+      <span style="font-size:13px;font-weight:700;color:#64748b">إلى</span><input type="date" id="toDate" onchange="render()" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px;font-weight:bold">
+      <input type="text" id="searchText" placeholder="بحث" oninput="render()" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px;flex:1;min-width:110px">
+      <button class="btnAdd" onclick="openDailyModal()">+ إضافة قيد</button>
+    </div>
+    <table><thead><tr><th>#</th><th>البيان</th><th>نوع الحركة</th><th><button class="currBtn" id="currBtn" onclick="toggleCurrMenu(event)">العملة ▼</button></th><th>المبلغ</th><th>خيارات</th></tr></thead><tbody id="list"></tbody></table>
+    <div class="small" style="margin-top:8px">رأس مال التصريف بيطلع من هون، والرجوع بيصير من صفحة التصريف</div>
+  </main>
+  <div id="footer"></div>
+  <div class="modalOverlay" id="dailyModal" onclick="if(event.target===this) closeDailyModal()">
+    <div class="modalBox">
+      <h3 id="dailyModalTitle">إضافة قيد في اليومية</h3>
+      <div class="field" style="margin-bottom:10px"><label>البيان</label><input type="text" id="dailyBayan" placeholder="رأسمال اليومية - تحويل للتصريف ..." oninput="clearDailyWarn('dailyBayan')"></div>
+      <div class="field" style="margin-bottom:10px"><label>نوع الحركة</label><select id="dailyMoveType">
+        <option value="وارد">وارد</option>
+        <option value="صادر">صادر</option>
+        <option value="دين وارد">دين وارد</option>
+        <option value="دين صادر">دين صادر</option>
+        <option value="مصروف">مصروف</option>
+        <option value="رأسمال اليومية">رأسمال اليومية</option>
+        <option value="تحويل لرأس مال التصريف">تحويل لرأس مال التصريف</option>
+      </select></div>
+      <div style="display:flex;gap:10px;margin-bottom:10px">
+        <div class="field"><label>العملة</label><select id="dailyCurr" onchange="clearDailyWarn('dailyCurr')"></select></div>
+        <div class="field"><label>المبلغ</label><input type="number" id="dailyAmt" placeholder="0" oninput="clearDailyWarn('dailyAmt')"></div>
+      </div>
+      <div id="dailyWarn" class="dailyWarn"></div>
+      <div class="btnRow"><button class="btnCancel" onclick="closeDailyModal()">إلغاء</button><button class="btnSave" onclick="saveDailyMove()">💾 سجل</button></div>
+    </div>
+  </div>
+  <script src="supabase.js"></script>
+  <script src="header.js"></script>
+  <script src="footer.js"></script>
+  <script src="common.js"></script>
+  <script src="edit-form.js"></script>
+  <link rel="stylesheet" href="edit-form.css">
+<script>
+(function(){
+function getCurrs(){ try{ var m=getMyCurrencies(); if(m&&m.length) return m; }catch(e){} try{ var my=JSON.parse(localStorage.getItem('my_currencies')||'[]'); if(Array.isArray(my)&&my.length) return my; }catch(e){} return [{name:'دولار أمريكي',code:'USD'},{name:'يورو',code:'EUR'},{name:'ليرة سورية',code:'SYP'},{name:'ليرة تركية',code:'TRY'}]; }
+function getLabel(c){ var m=getCurrs(); for(var i=0;i<m.length;i++) if(m[i].code===c) return m[i].name; return c; }
+function normCurr(c){ var s=String(c||'USD').trim(); if(s==='$'||s.indexOf('دولار')!==-1||s.indexOf('USD')!==-1) return 'USD'; if(s.indexOf('يورو')!==-1||s.indexOf('EUR')!==-1) return 'EUR'; if(s.indexOf('سوري')!==-1||s.indexOf('SYP')!==-1) return 'SYP'; if(s.indexOf('تركي')!==-1||s.indexOf('TRY')!==-1) return 'TRY'; return s||'USD'; }
+function getTx(){ var out=[],seen={}; ['local_transactions','transactions','all_transactions','localTransactions','hawala_transactions'].forEach(function(k){ try{ var a=JSON.parse(localStorage.getItem(k)||'[]'); if(Array.isArray(a)) a.forEach(function(t){ if(t.id&&seen[String(t.id)])return; if(t.id)seen[String(t.id)]=true; out.push(t); }); }catch(e){} }); return out; }
+function todayStr(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function isCancelled(t){ return !!(t&&(t.cancelled===true||t.isCancelled===true||t.status==='cancelled')); }
+function getAmt(t){ return parseAmount(t.amount!=null&&t.amount!==''?t.amount:(Number(t.wared)>0?t.wared:(Number(t.sader)>0?t.sader:(Number(t.incoming)>0?t.incoming:t.outgoing)))); }
+function isInType(t){ if(Number(t.wared)>0||Number(t.incoming)>0)return true; if(Number(t.sader)>0||Number(t.outgoing)>0)return false; var ty=String(t.type||t.kind||t.moveType||'').toLowerCase(); if(ty==='in'||ty==='وارد')return true; if(ty==='out'||ty==='صادر')return false; return true; }
+function isTaslim(t){ return !!(t.fromTaslim||t.isTaslim||t.source==='taslim'||t.formType==='taslim'||t.moveType==='taslim'); }
+function isHawala(t){ var ft=String(t.moveType||t.formType||''); return ft==='hawala'||!!t.hawala||String(t.bayan||'').indexOf('حوالة')!==-1; }
+function isTasrif(t){ var ft=String(t.moveType||t.formType||''); return ft==='exchange'||ft==='tasrif'||ft==='تصريف'||String(t.bayan||'').indexOf('تصريف')!==-1; }
+function isZabounTx(t){ if(!t)return true; if(t.isZaboun===true||t.isCash===true||t.source==='zaboun')return true; var cid=t.client_id!=null?t.client_id:t.clientId; return cid==null||cid===''||cid===0||cid==='0'; }
+function isClientTasrif(t){ return (t.client_id!=null&&Number(t.client_id)>0)||(t.clientId!=null&&Number(t.clientId)>0)||!!(t.clientName||t.client_name); }
+function tasrifSecond(t){ var c2=t.currency2||t.curr2||t.toCurrency||''; var a2=Number(t.wared2||t.sader2||t.amount2||t.toAmount||0); return {curr:c2?normCurr(c2):'',amt:parseAmount(a2)}; }
+function tasrifFirst(t){ return {curr:normCurr(t.currency||'USD'),amt:parseAmount(Number(t.sader||t.wared||t.outgoing||t.incoming||t.amount||0))}; }
+function getDailyCapital(){ var out={}; try{ var caps=JSON.parse(localStorage.getItem('daily_capital')||'{}'); Object.keys(caps).forEach(function(k){ out[normCurr(k)]=(out[normCurr(k)]||0)+Number(caps[k]||0); }); }catch(e){} return out; }
+var currFilter='ALL';
+window.buildCurrMenu=function(){ var m=document.getElementById('currMenu'); m.innerHTML='<button onclick="setCurrFilter(event,\'ALL\')">كل العملات</button>'+getCurrs().map(function(c){return '<button onclick="setCurrFilter(event,\''+c.code+'\')">'+getLabel(c.code)+'</button>';}).join(''); };
+window.toggleCurrMenu=function(e){ e.stopPropagation(); buildCurrMenu(); var b=document.getElementById('currBtn'),m=document.getElementById('currMenu'),r=b.getBoundingClientRect(); m.style.top=(r.bottom+4)+'px'; m.style.right=(window.innerWidth-r.right)+'px'; m.classList.toggle('show'); };
+window.setCurrFilter=function(e,val){ if(e)e.stopPropagation(); currFilter=val; document.getElementById('currMenu').classList.remove('show'); document.getElementById('currBtn').innerText=val==='ALL'?'العملة ▼':getLabel(val)+' ▼'; render(); };
+document.addEventListener('click',function(ev){ if(!ev.target.closest('#currMenu')&&!ev.target.closest('#currBtn'))document.getElementById('currMenu').classList.remove('show'); });
+function moveTypeToKind(mt){ return (mt==='صادر'||mt==='دين صادر'||mt==='مصروف'||mt==='تحويل لرأس مال التصريف')?'out':'in'; }
+function getDailyMovesRaw(){ try{ var a=JSON.parse(localStorage.getItem('daily_box_moves')||'[]'); return Array.isArray(a)?a:[]; }catch(e){return [];} }
+function syncTasrifCapital(){
+  var moves=getDailyMovesRaw(); var caps={}; try{caps=JSON.parse(localStorage.getItem('tasrif_capital')||'{}');}catch(e){}
+  var touched={}, closed={};
+  moves.forEach(function(m){ if(m.cancelled)return; var d=String(m.date||todayStr()).substring(0,10);
+    if(m.moveType==='تحويل لرأس مال التصريف')touched[d]=true;
+    if(m.source==='tasrif_close')closed[d]=true;
+  });
+  Object.keys(touched).forEach(function(d){ caps[d]={}; });
+  moves.forEach(function(m){ if(m.cancelled)return; var d=String(m.date||todayStr()).substring(0,10); if(!touched[d])return;
+    if(m.moveType==='تحويل لرأس مال التصريف'){ var c=normCurr(m.currency); caps[d][c]=(caps[d][c]||0)+Math.abs(m.amount); }
+  });
+  Object.keys(closed).forEach(function(d){ caps[d]={}; });
+  localStorage.setItem('tasrif_capital',JSON.stringify(caps));
+}
+function showDailyWarn(msg,id){ var w=document.getElementById('dailyWarn'); w.textContent='⚠️ '+msg; w.classList.add('show'); if(id){var f=document.getElementById(id);f.classList.add('err');f.focus();} }
+window.clearDailyWarn=function(id){ document.getElementById('dailyWarn').classList.remove('show'); if(id)document.getElementById(id).classList.remove('err'); };
+function hideDailyWarn(){ document.getElementById('dailyWarn').classList.remove('show'); ['dailyBayan','dailyCurr','dailyAmt'].forEach(function(id){document.getElementById(id).classList.remove('err');}); }
+var editingDailyId=null;
+window.openDailyModal=function(id){ editingDailyId=id||null; hideDailyWarn(); document.getElementById('dailyModal').classList.add('show');
+ if(id){ var moves=getDailyMovesRaw(); for(var i=0;i<moves.length;i++)if(String(moves[i].id)===String(id)){ document.getElementById('dailyBayan').value=moves[i].bayan; document.getElementById('dailyAmt').value=moves[i].amount; document.getElementById('dailyCurr').value=moves[i].currency; document.getElementById('dailyMoveType').value=moves[i].moveType||'وارد'; } }
+ else{ document.getElementById('dailyBayan').value=''; document.getElementById('dailyAmt').value=''; document.getElementById('dailyMoveType').value='وارد'; }
+ setTimeout(function(){document.getElementById('dailyBayan').focus();},50); };
+window.closeDailyModal=function(){ document.getElementById('dailyModal').classList.remove('show'); editingDailyId=null; };
+window.saveDailyMove=function(){
+ var bayan=document.getElementById('dailyBayan').value.trim(), amt=parseAmount(document.getElementById('dailyAmt').value), currRaw=document.getElementById('dailyCurr').value, curr=normCurr(currRaw), moveType=document.getElementById('dailyMoveType').value, boxDate=document.getElementById('boxDate').value||todayStr();
+ if(!bayan){showDailyWarn('اكتب البيان','dailyBayan');return;} if(!currRaw){showDailyWarn('اختار العملة','dailyCurr');return;} if(!amt){showDailyWarn('اكتب المبلغ','dailyAmt');return;}
+ var moves=getDailyMovesRaw();
+ if(editingDailyId){ for(var i=0;i<moves.length;i++)if(String(moves[i].id)===String(editingDailyId)){moves[i].bayan=bayan;moves[i].kind=moveTypeToKind(moveType);moves[i].moveType=moveType;moves[i].currency=curr;moves[i].amount=amt;moves[i].date=boxDate;} }
+ else moves.push({id:'d_'+Date.now(),date:boxDate,bayan:bayan,kind:moveTypeToKind(moveType),moveType:moveType,currency:curr,amount:amt,cancelled:false});
+ localStorage.setItem('daily_box_moves',JSON.stringify(moves)); syncTasrifCapital(); closeDailyModal(); render();
+ if(typeof showCheck==='function')showCheck();
+};
+window.editDailyMove=function(id){openDailyModal(id);};
+window.cancelDailyMove=function(id){ var moves=getDailyMovesRaw(); for(var i=0;i<moves.length;i++)if(String(moves[i].id)===String(id))moves[i].cancelled=!moves[i].cancelled; localStorage.setItem('daily_box_moves',JSON.stringify(moves)); syncTasrifCapital(); render(); };
+function buildTopEntries(){
+ var out=[]; var capD=getDailyCapital(); Object.keys(capD).forEach(function(code){ if(capD[code])out.push({date:'2000-01-01',currency:code,signed:capD[code],src:'capitalDaily',cancelled:false}); });
+ getTx().forEach(function(t){
+  if(String(t.source||'')==='taslim_tasrif')return;
+  if(isTaslim(t)){ if(!(t.delivered===true||t.status==='delivered'))return; var a=parseAmount(t.deliveredAmount)||getAmt(t); if(a)out.push({date:String(t.date||'').substring(0,10)||todayStr(),currency:normCurr(t.deliveredCurrency||t.currency),signed:-Math.abs(a),src:'taslim',kind:'out',cancelled:isCancelled(t)}); return; }
+  if(isTasrif(t)){ if(isClientTasrif(t))return; var d=String(t.date||'').substring(0,10)||todayStr(),f=tasrifFirst(t),s=tasrifSecond(t);
+   if(s.curr&&s.amt>0&&s.curr!==f.curr){ if(f.amt>0)out.push({date:d,currency:f.curr,signed:-Math.abs(f.amt),src:'tasrif',kind:'out',cancelled:isCancelled(t)}); out.push({date:d,currency:s.curr,signed:Math.abs(s.amt),src:'tasrif',kind:'in',cancelled:isCancelled(t)}); return; }
+   if(getAmt(t))out.push({date:d,currency:normCurr(t.currency),signed:isInType(t)?Math.abs(getAmt(t)):-Math.abs(getAmt(t)),src:'tasrif',kind:isInType(t)?'in':'out',cancelled:isCancelled(t)}); return; }
+  if(!isZabounTx(t)){ var ft=''; if(typeof window.getFormType==='function'){try{ft=window.getFormType(t);}catch(e){}} if(!ft)ft=String(t.formType||t.moveType||t.type||'').toLowerCase();
+   if(ft==='hawala'||ft==='taslim'||ft==='tasrif')return;
+   if(ft==='in'||ft==='out'||Number(t.wared)>0||Number(t.sader)>0){ var amt=getAmt(t); if(amt)out.push({date:String(t.date||'').substring(0,10)||todayStr(),currency:normCurr(t.currency),signed:isInType(t)?Math.abs(amt):-Math.abs(amt),src:'cash',kind:isInType(t)?'in':'out',cancelled:isCancelled(t)}); } return; }
+  if(!getAmt(t))return;
+  if(isHawala(t))out.push({date:String(t.date||'').substring(0,10)||todayStr(),currency:normCurr(t.currency),signed:Math.abs(getAmt(t)),src:'hawalaZ',kind:'in',cancelled:isCancelled(t)});
+  else out.push({date:String(t.date||'').substring(0,10)||todayStr(),currency:normCurr(t.currency),signed:isInType(t)?Math.abs(getAmt(t)):-Math.abs(getAmt(t)),src:'cash',kind:isInType(t)?'in':'out',cancelled:isCancelled(t)});
+ });
+ getDailyMovesRaw().forEach(function(m){
+  var mt=m.moveType||'وارد', signed=moveTypeToKind(mt)==='in'?Math.abs(m.amount):-Math.abs(m.amount), src='cash', isCap=false;
+  if(mt==='رأسمال اليومية'){src='capitalDaily';isCap=true;}
+  else if(mt==='تحويل لرأس مال التصريف'||mt==='رجوع من رأس مال التصريف'){src='capitalTasrif';isCap=true;}
+  else if(mt==='مصروف')src='daily';
+  out.push({date:String(m.date||'').substring(0,10)||todayStr(),currency:normCurr(m.currency),signed:signed,src:src,kind:moveTypeToKind(mt),cancelled:!!m.cancelled,isCapDaily:isCap});
+ });
+ return out;
+}
+function buildCurrSelect(){ document.getElementById('dailyCurr').innerHTML=getCurrs().map(function(c){return '<option value="'+c.code+'">'+c.name+'</option>';}).join(''); }
+function fmt(n){return (n<0?'-':'')+Math.abs(n).toLocaleString();}
+function emptyBreak(){return {capTasrif:0,capDaily:0,tasrif:0,hawalaZ:0,taslim:0,cashIn:0,cashOut:0,daily:0};}
+function addToBreak(br,e){ if(e.src==='capitalTasrif')br.capTasrif+=e.signed; else if(e.src==='capitalDaily')br.capDaily+=e.signed; else if(e.src==='tasrif')br.tasrif+=e.signed; else if(e.src==='hawalaZ')br.hawalaZ+=e.signed; else if(e.src==='taslim')br.taslim+=e.signed; else if(e.src==='daily')br.daily+=e.signed; else if(e.src==='cash'){if(e.kind==='in')br.cashIn+=e.signed;else br.cashOut+=Math.abs(e.signed);} }
+function totalBreak(br){return br.capTasrif+br.capDaily+br.tasrif+br.hawalaZ+br.taslim+br.cashIn-br.cashOut+br.daily;}
+function rowsHtml(currs,map){return currs.map(function(c){var br=map[c]||emptyBreak();function cell(v){return '<td class="'+(v<0?'neg':'')+'">'+fmt(v)+'</td>';}return '<tr><td class="currCell">'+getLabel(c)+'</td>'+cell(br.capTasrif)+cell(br.capDaily)+cell(br.tasrif)+cell(br.hawalaZ)+cell(br.taslim)+cell(br.cashIn)+cell(-br.cashOut)+cell(br.daily)+'<td class="totalCell">'+fmt(totalBreak(br))+'</td></tr>';}).join('');}
+window.render=function(){
+ buildCurrSelect(); var boxDate=document.getElementById('boxDate').value||todayStr(); document.getElementById('boxDate').value=boxDate;
+ var from=document.getElementById('fromDate').value||boxDate,to=document.getElementById('toDate').value||boxDate;
+ document.getElementById('fromDate').value=from; document.getElementById('toDate').value=to;
+ var q=document.getElementById('searchText').value.trim(),all=buildTopEntries(),map={};
+ getCurrs().forEach(function(c){map[normCurr(c.code)]=true;}); all.forEach(function(e){if(!e.cancelled)map[normCurr(e.currency)]=true;});
+ var currs=Object.keys(map),prev={},today={}; currs.forEach(function(c){prev[c]=emptyBreak();today[c]=emptyBreak();});
+ all.forEach(function(e){ if(e.cancelled)return; var cc=normCurr(e.currency); if(!prev[cc]){prev[cc]=emptyBreak();today[cc]=emptyBreak();}
+  if(e.src==='capitalDaily'&&!e.isCapDaily){addToBreak(today[cc],e);return;}
+  if(e.date<from){addToBreak(prev[cc],e);addToBreak(today[cc],e);}
+  else if(e.date===boxDate)addToBreak(today[cc],e);
+ });
+ document.getElementById('todayDateLabel').innerText=boxDate; document.getElementById('prevDateLabel').innerText=from;
+ document.getElementById('todayRows').innerHTML=rowsHtml(currs,today); document.getElementById('prevRows').innerHTML=rowsHtml(currs,prev);
+ var moves=getDailyMovesRaw().filter(function(m){return m.date>=from&&m.date<=to&&(currFilter==='ALL'||normCurr(m.currency)===normCurr(currFilter))&&(!q||String(m.bayan).indexOf(q)!==-1);});
+ var tbody=document.getElementById('list');
+ tbody.innerHTML=moves.length?moves.map(function(m,i){return '<tr class="'+(m.cancelled?'cancelled':'')+'"><td>'+(i+1)+'</td><td class="bayan">'+m.bayan+'</td><td>'+(m.moveType||'')+'</td><td>'+getLabel(normCurr(m.currency))+'</td><td>'+Number(m.amount).toLocaleString()+'</td><td class="optionsCell"><button class="btnSmall" onclick="editDailyMove(\''+m.id+'\')">✏️</button><button class="btnSmall" onclick="cancelDailyMove(\''+m.id+'\')">🗑️</button>'+(m.cancelled?'<span class="cancelLabel">ملغى</span>':'')+'</td></tr>';}).join(''):'<tr><td colspan="6" style="color:#94a3b8">لا يوجد حركات يومية بعد</td></tr>';
+};
+buildCurrSelect(); buildCurrMenu();
+document.getElementById('boxDate').value=todayStr(); document.getElementById('fromDate').value=todayStr(); document.getElementById('toDate').value=todayStr();
+render();
+})();
+</script>
+</body>
+</html>
