@@ -219,10 +219,10 @@ async function doLogin(){
     await ensureProfile(user, fallback);
     try{ localStorage.removeItem('justLoggedOut'); sessionStorage.setItem('appStarted','1'); }catch(e){}
     if(await needPay(user)){
-      let go = await showPayMsg();
-      if(go) location.replace('admin.html');
-      else { btn.innerText='دخول'; btn.disabled=false; }
+      localStorage.setItem('sb_sub_ok','0');
+      location.replace('admin.html');
     } else {
+      localStorage.setItem('sb_sub_ok','1');
       location.replace('index.html');
     }
   }catch(e){ msg.style.display='block'; msg.innerText='صار خطأ، جرب مرة تانية'; btn.innerText='دخول'; btn.disabled=false; }
