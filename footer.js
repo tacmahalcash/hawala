@@ -36,9 +36,10 @@
       <a href="index.html" class="${isHome?'active':''}"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 L12 3 L21 10.5 V20 a1 1 0 0 1 -1 1 H4 a1 1 0 0 1 -1 -1 Z"/><path d="M9 21 V14 H15 V21"/></svg>الرئيسية</span></a>
       <a href="clients.html" class="${isClients?'active':''}"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 20 c0 -3 3 -4.5 6.5 -4.5 S18.5 17 18.5 20"/></svg>العملاء</span></a>
       <a href="transactions.html" class="${isTrans?'active':''}"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3 H18 V21 H6 Z"/><path d="M9 7 H15 M9 11 H15 M9 15 H12"/></svg>كشف عام</span></a>
+           <a href="tasarif.html" class="${isTasarif?'active':''}"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7 H16 M16 7 L13 4 M16 7 L13 10"/><path d="M20 17 H8 M8 17 L11 14 M8 17 L11 20"/></svg>التصريف</span></a>
+ 
       <a href="box.html" class="${isBox?'active':''}"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7 H4 V20 H20 Z"/><path d="M4 7 L12 12 L20 7"/></svg>اليومية</span></a>
       <a href="profits.html" class="${isProfit?'active':''}"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20 L9 12 L13 15 L21 5"/><path d="M15 5 H21 V11"/></svg>الأرباح</span></a>
-      <a href="tasarif.html" class="${isTasarif?'active':''}"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7 H16 M16 7 L13 4 M16 7 L13 10"/><path d="M20 17 H8 M8 17 L11 14 M8 17 L11 20"/></svg>التصريف</span></a>
     `;
   }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build);
