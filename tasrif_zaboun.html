@@ -34,6 +34,24 @@ button{width:100%;padding:6px;margin:2px 0;border:none;border-radius:6px;font-si
 #saveBtn{background:#0f766e !important;padding:12px;font-size:17px;margin:8px 0 0 0;min-height:46px}
 hr{margin:6px 0;border:none;border-top:1px solid #e2e8f0}
 .spacer{height:30px}
+@media(max-width:700px){
+body{padding:2px 6px 0}
+.title{margin:3px 0 0;font-size:14px}
+input,select{padding:5px 6px;margin:1px 0;font-size:14px}
+.bal{margin:1px 0;padding:1px 6px;line-height:1.3;font-size:12px}
+hr{margin:2px 0}
+.calcWrap{flex-wrap:nowrap;gap:6px}
+.calcBox,.marketMini{flex:1;width:auto;min-width:0;margin:2px 0;padding:4px}
+.calcBtns button,.calcTools button{width:24px;height:24px;font-size:12px}
+.calcResult{font-size:14px;margin:1px 0}
+.marketMini{line-height:1.3}
+.marketMini .m2{font-size:13px}
+.marketMini .m3{font-size:11px}
+.marketMini button{padding:3px 8px;margin-top:2px}
+.marketMini div:last-child{display:none}
+#saveBtn{padding:9px;font-size:16px;margin:4px 0 0;min-height:40px}
+.spacer{height:0}
+}
 </style>
 </head>
 <body>
@@ -250,9 +268,6 @@ window.calcFromTo=function(){
   updateMarketMini();
 };
 window.roundTo=function(m){var v=parseV(document.getElementById('toAmt').value);if(m==='two')v=Math.round(v*100)/100;if(m==='up')v=Math.ceil(v);if(m==='down')v=Math.floor(v);document.getElementById('toAmt').value=v;calcFromTo()};
-// ===== الإصلاح الوحيد - عداد ما بيرجع لورا =====
-// حذفت 35 - الجديدة 36 - اللي بعدا 37 - رقم المحذوف ما بينعطى لحدا
-// العداد محفوظ بـ moveNo_seq_v4 - وبياخد أكبر قيمة بين العداد وبين الحركات الموجودة
 function nextMoveNoForSave(dateStr){
   var mk=String(dateStr||'').substring(5,7);
   var max=0;
