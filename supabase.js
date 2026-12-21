@@ -1,5 +1,5 @@
 // supabase.js
-var SUPABASE_URL = 'https://epiyxiedashqzpitaklc.supabase.co';
+var SUPABASE_URL = 'https://epiyxiedashqzpltaklc.supabase.co';
 var SUPABASE_KEY = 'sb_publishable_H0LgEOQNnPSnVyZaz3PqFA_VXSj4ouQ';
 
 function sbHeaders(){
