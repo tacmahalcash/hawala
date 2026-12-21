@@ -5,34 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>صندوق اليومية</title>
 <style>
-body{font-family:system-ui;background:#f1f5f9;margin:0}
-#content{max-width:1150px;margin:0 auto;padding:12px}
-.txt{text-align:center;background:#0f3d3e;color:#fff;padding:14px;border-radius:12px 12px 0 0;font-size:20px;font-weight:800}
-.box{background:#fff;border-radius:12px;padding:12px;margin:12px 0}
-.twoBoxes{display:flex;gap:10px;flex-wrap:wrap}
-.twoBoxes .box{flex:1;min-width:320px;margin:0}
-.twoBoxes .box h3{margin:0 0 8px;font-size:14px}
-.twoBoxes table{margin-top:6px}
-.twoBoxes th{padding:7px 4px;font-size:11px}
-.twoBoxes td{padding:6px 4px;font-size:12px}
-table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;margin-top:12px}
-th{background:#0e7490;color:#fff;padding:10px;font-size:14px}
-td{padding:9px 10px;border-bottom:1px solid #e2e8f0;font-size:14px;text-align:center}
+*{box-sizing:border-box}
+html,body{overflow-x:hidden;max-width:100%}
+body{font-family:system-ui;background:#f1f5f9;margin:0;direction:rtl;text-align:right}
+#content{max-width:1150px;margin:0 auto;padding:4px}
+.txt{text-align:center;background:#0f3d3e;color:#fff;padding:7px;border-radius:10px 10px 0 0;font-size:17px;font-weight:800}
+.box{background:#fff;border-radius:10px;padding:6px;margin:5px 0}
+#content>.box{padding:6px !important;gap:6px !important}
+#content>.box span{font-size:13px !important}
+#content>.box input{padding:6px !important;font-size:14px !important}
+.twoBoxes{display:flex;gap:5px;flex-wrap:nowrap;margin-top:5px !important}
+.twoBoxes .box{flex:1 1 0;min-width:0;margin:0;padding:5px}
+.twoBoxes .box h3{margin:0 0 4px;font-size:12px;line-height:1.35}
+.twoBoxes .box>div{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.twoBoxes table{margin-top:2px;min-width:560px}
+.twoBoxes th{padding:6px 3px;font-size:11px;white-space:nowrap}
+.twoBoxes td{padding:6px 3px;font-size:12px;white-space:nowrap}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;margin-top:5px}
+th{background:#0e7490;color:#fff;padding:7px 5px;font-size:13px;white-space:nowrap}
+td{padding:7px 5px;border-bottom:1px solid #e2e8f0;font-size:14px;text-align:center}
 td.bayan{text-align:right;font-weight:600}
-td.currCell{text-align:right;font-weight:900}
+td.currCell{text-align:right;font-weight:900;white-space:nowrap}
 td.totalCell{font-weight:900;color:#0f766e;background:#f0fdfa}
-.btnSmall{background:none;border:none;font-size:15px;cursor:pointer;padding:4px 6px}
-.btnAdd{background:#0f766e;color:#fff;border:none;padding:10px 18px;border-radius:10px;font-size:16px;font-weight:800;cursor:pointer}
+.btnSmall{background:none;border:none;font-size:15px;cursor:pointer;padding:3px 4px}
+.btnAdd{background:#0f766e;color:#fff;border:none;padding:7px 10px;border-radius:8px;font-size:14px;font-weight:800;cursor:pointer;white-space:nowrap}
 .cancelled td{opacity:.5;text-decoration:line-through}
 .cancelled td.optionsCell{text-decoration:none;opacity:1}
 .cancelLabel{font-size:11px;color:#dc2626;font-weight:900;display:block;margin-top:2px}
-.small{font-size:13px;color:#64748b;text-align:center}
+.small{font-size:12px;color:#64748b;text-align:center}
 .neg{color:#dc2626}
 .field{flex:1;min-width:120px}
 .field label{display:block;font-size:13px;color:#64748b;margin-bottom:4px}
 .field input,.field select{width:100%;box-sizing:border-box;padding:10px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px}
 .field input.err,.field select.err{border:2px solid #dc2626 !important;background:#fef2f2}
-.currBtn{background:#0e7490 !important;border:none !important;color:#fff !important;font-size:14px !important;padding:0 !important;margin:0 !important;width:100% !important;display:block;text-align:center;cursor:pointer;font-family:system-ui;font-weight:700}
+.currBtn{background:#0e7490 !important;border:none !important;color:#fff !important;font-size:13px !important;padding:0 !important;margin:0 !important;width:100% !important;display:block;text-align:center;cursor:pointer;font-family:system-ui;font-weight:700}
 .currMenuFixed{position:fixed;display:none;background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;z-index:99999;box-shadow:0 10px 30px rgba(0,0,0,.2);width:180px}
 .currMenuFixed.show{display:block}
 .currMenuFixed button{display:block !important;width:100% !important;background:#fff !important;color:#111 !important;border:none !important;border-bottom:1px solid #f1f5f9 !important;padding:13px 6px !important;margin:0 !important;font-size:16px !important;text-align:center;cursor:pointer}
