@@ -78,7 +78,7 @@ function closeAddModal(){document.getElementById('addModal').classList.remove('s
 function openEditModal(id,name){currentEditClientId=id;document.getElementById('editModal').classList.add('show');document.getElementById('editName').value=name;var c=allClients.find(function(x){return Number(x.id)===Number(id);});document.getElementById('editType').value=c?getClientType(c):'عادي';setTimeout(()=>document.getElementById('editName').focus(),50);}
 function closeEditModal(){document.getElementById('editModal').classList.remove('show');currentEditClientId=null;}
 function getClients(){try{var c=JSON.parse(localStorage.getItem('local_clients')||'[]');return Array.isArray(c)?c:[];}catch(e){return[];}}
-function setClients(a){localStorage.setItem('local_clients',JSON.stringify(a));}
+function setClients(a){ if(typeof _set==='function'){ _set('local_clients',a); }else{ localStorage.setItem('local_clients',JSON.stringify(a)); } }
 function loadClients(){allClients=getClients();renderClients();}
 function renderClients(){
   let q=(document.getElementById('search').value||'').trim();
