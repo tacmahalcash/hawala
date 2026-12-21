@@ -1,8 +1,4 @@
-// common.js - مشترك لكل الصفحات - كل الاشارات هون بس
-// ✅ للحفظ - ⭕❗ كبيرة للحذف بدون كلام - ⚠️ كرت أبيض للتنبيه
-// الاشارة مأخوذة من الكشف العام - الاشارة الصغيرة انشالت نهائياً
-// كل الصفحات بتربط من هون - ما في اشارة بأي ملف تاني
-// ===== الجديد: سطر واحد + رقم حركة واحد + حسبة رصيد موحدة =====
+
 const LOCAL_OWNER = 'local-anwar-123';
 
 function _get(key, def){
@@ -15,6 +11,42 @@ function _get(key, def){
 function _set(key, val){ localStorage.setItem(key, JSON.stringify(val)); }
 if(!localStorage.getItem('local_clients')) _set('local_clients', []);
 if(!localStorage.getItem('local_transactions')) _set('local_transactions', []);
+
+// ===== مزامنة Supabase =====
+var SB_URL = 'https://epiyxiedashqzpltaklc.supabase.co';
+var SB_KEY = 'sb_publishable_H0LgEOQNnPSnVyZaz3PqFA_VXSj4ouQ';
+var _origSet = _set;
+var sbReady = false, sbTimer = null, sbPending = false;
+function sbHeaders2(){ return {'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json'}; }
+function sbPushSoon(){ if(!sbReady){ sbPending = true; return; } clearTimeout(sbTimer); sbTimer = setTimeout(sbPush, 600); }
+async function sbPush(){
+  try{
+    var h = sbHeaders2(); h['Prefer'] = 'resolution=merge-duplicates';
+    var body = {id:'main', data:{clients:_get('local_clients',[]), transactions:_get('local_transactions',[]), currencies:_get('my_currencies',null)}, updated_at:new Date().toISOString()};
+    var r = await fetch(SB_URL + '/rest/v1/hawala_data', {method:'POST', headers:h, body:JSON.stringify(body)});
+    console.log('sbPush', r.status);
+  }catch(e){ console.log('sbPush error', e); }
+}
+_set = function(key, val){ _origSet(key, val); if(key==='local_clients' || key==='local_transactions' || key==='my_currencies') sbPushSoon(); };
+(async function sbPull(){
+  try{
+    var r = await fetch(SB_URL + '/rest/v1/hawala_data?id=eq.main&select=data', {headers:sbHeaders2()});
+    var rows = await r.json();
+    console.log('sbPull', r.status, rows);
+    sbReady = true;
+    if(rows && rows[0] && rows[0].data){
+      var d = rows[0].data, changed = false;
+      if(Array.isArray(d.clients) && JSON.stringify(d.clients) !== JSON.stringify(_get('local_clients',[]))){ _origSet('local_clients', d.clients); changed = true; }
+      if(Array.isArray(d.transactions) && JSON.stringify(d.transactions) !== JSON.stringify(_get('local_transactions',[]))){ _origSet('local_transactions', d.transactions); _origSet('transactions', d.transactions); changed = true; }
+      if(d.currencies) _origSet('my_currencies', d.currencies);
+      if(changed && !sessionStorage.getItem('sb_reloaded')){ sessionStorage.setItem('sb_reloaded','1'); location.reload(); return; }
+      if(sbPending) sbPushSoon();
+    }else{
+      sbPush();
+    }
+  }catch(e){ console.log('sbPull error', e); }
+})();
+window.sbPush = sbPush;
 
 // ===== سطر واحد - دوال موحدة =====
 // كل حركة = سطر واحد في local_transactions
@@ -102,9 +134,7 @@ function makeQuery(table){
     rows.forEach(function(r){
       r.id = Date.now() + Math.floor(Math.random()*1000);
       if(!r.owner_id) r.owner_id = LOCAL_OWNER;
-      // رقم حركة واحد لأي سطر جديد - إذا ما عندو رقم
       if(key==='local_transactions' && !r.moveNo && !r.move_no){ var mn = nextMoveNo(); r.moveNo = mn; r.move_no = mn; }
-      // سطر واحد: تصريف / حوالة لازم يكون فيهن currency2 - إذا مو موجود - خليه فاضي مشان ما نخلق سطر تاني
       if(key==='local_transactions'){ if(r.currency2==null) r.currency2=''; if(r.amount2==null) r.amount2=0; }
       arr.push(r);
     });
@@ -269,7 +299,6 @@ function showCheck(){
 }
 function showSuccess(){ return showCheck(); }
 
-// ===== حذف - ⭕❗ بس بدون كلام - من الكشف العام =====
 function askConfirm(msg){
   return new Promise(function(resolve){
     var overlay=document.getElementById('commonOverlay');
@@ -353,7 +382,6 @@ async function getTxForClient(clientId){
 }
 function getBalForList(list, curr){
   var bal = 0;
-  // سطر واحد: وارد/صادر + تصريف + حوالة + تسليم - بلا زوج
   list.forEach(function(t){
     if(isCancelledTx(t)) return;
     var f = getFormType(t);
