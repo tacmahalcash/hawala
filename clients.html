@@ -16,18 +16,18 @@ button{background:#0f766e;color:#fff;border:none;cursor:pointer}
 .addBtn{background:#0f766e !important;color:#fff !important;padding:11px !important;font-size:18px !important;border-radius:10px !important}
 #search{margin:0 !important;background:#f8fafc !important}
 table{width:100%;border-collapse:collapse;table-layout:fixed}
-table th{background:#0f766e !important;color:#fff;padding:8px 2px;font-size:12px;text-align:center;white-space:nowrap}
-table td{padding:8px 2px;border-bottom:1px solid #f1f5f9;font-size:16px;text-align:center;background:#fff;overflow:hidden}
+table th{background:#0f766e !important;color:#fff;padding:8px 2px;font-size:13px;line-height:1.35;text-align:center;vertical-align:middle}
+table td{padding:13px 2px;border-bottom:1px solid #f1f5f9;font-size:16px;text-align:center;background:#fff;overflow:hidden;vertical-align:middle}
 table tbody tr:nth-child(even) td{background:#f8fafc !important}
 table td:first-child{text-align:right;font-weight:700;padding-right:6px;word-break:normal;overflow-wrap:break-word}
-table th:nth-child(1),table td:nth-child(1){width:34%}
+table th:nth-child(1),table td:nth-child(1){width:32%}
 table th:nth-child(2),table td:nth-child(2){width:17%}
-table th:nth-child(3),table td:nth-child(3){width:14%}
-table th:nth-child(4),table td:nth-child(4){width:15%}
-table th:nth-child(5),table td:nth-child(5){width:20%}
+table th:nth-child(3),table td:nth-child(3){width:17%}
+table th:nth-child(4),table td:nth-child(4){width:18%}
+table th:nth-child(5),table td:nth-child(5){width:16%}
 .btnSmall{width:auto !important;padding:4px 2px !important;font-size:18px !important;margin:0 !important;background:none !important;border:none !important;cursor:pointer;white-space:nowrap}
-.btnKashf{font-size:20px !important}
-.optBox{display:flex;gap:2px;justify-content:center;align-items:center;flex-wrap:nowrap}
+.btnKashf{font-size:22px !important}
+.optBox{display:flex;gap:1px;justify-content:center;align-items:center;flex-wrap:nowrap}
 .btnEdit{color:#f59e0b !important}
 .btnDel{color:#dc2626 !important}
 .typeBadge{display:inline-block;padding:2px 7px;border-radius:20px;font-size:13px;font-weight:800;white-space:nowrap}
@@ -49,46 +49,39 @@ table th:nth-child(5),table td:nth-child(5){width:20%}
 <div id="header"></div>
 <script src="header.js"></script>
 <script src="common.js"></script>
-
 <div class="wrap">
 <div class="card">
 <button class="addBtn" onclick="openAddModal()">+ إضافة عميل</button>
 <h3>📋 قائمة العملاء</h3>
 <input id="search" placeholder="🔍 بحث عن عميل" oninput="renderClients()">
 <table>
-<thead><tr><th>الاسم</th><th>النوع</th><th>كشف الحساب</th><th>كشف التسليم</th><th>الخيارات</th></tr></thead>
+<thead><tr><th>الاسم</th><th>نوع<br>العميل</th><th>كشف<br>الحساب</th><th>كشف تسليم<br>الحوالات</th><th>الخيارات</th></tr></thead>
 <tbody id="list"></tbody>
 </table>
 </div>
 </div>
-
 <div id="addModal" class="modal" onclick="if(event.target==this) closeAddModal()"><div class="modalBox"><h3>إضافة عميل جديد</h3><input id="newName" placeholder="اكتب اسم العميل هون" onkeydown="if(event.key=='Enter') addClient()"><label>نوع العميل</label><select id="newType"><option value="يوزر">يوزر</option><option value="عادي">عادي</option></select><div class="modalBtns"><button onclick="addClient()">إضافة العميل</button><button class="cancel" onclick="closeAddModal()">إلغاء</button></div></div></div>
 <div id="editModal" class="modal" onclick="if(event.target==this) closeEditModal()"><div class="modalBox"><h3>تعديل اسم العميل</h3><input id="editName" placeholder="اكتب الاسم الجديد" onkeydown="if(event.key=='Enter') saveEdit()"><label>نوع العميل</label><select id="editType"><option value="يوزر">يوزر</option><option value="عادي">عادي</option></select><div class="modalBtns"><button onclick="saveEdit()" style="background:#f59e0b">حفظ التعديل</button><button class="cancel" onclick="closeEditModal()">إلغاء</button></div></div></div>
-
 <div id="footer"></div>
 <script src="footer.js"></script>
-
 <script>
-let allClients = [];
-let currentEditClientId = null;
-function getClientType(c){ var t=c.clientType || c.type || 'عادي'; if(t==='صراف') t='يوزر'; return t; }
-function isUserType(c){ var t=getClientType(c); return t==='يوزر' || t==='user' || t==='User'; }
-function openAddModal(){ document.getElementById('addModal').classList.add('show'); document.getElementById('newName').value=''; document.getElementById('newType').value='يوزر'; setTimeout(()=>document.getElementById('newName').focus(),50); }
-function closeAddModal(){ document.getElementById('addModal').classList.remove('show'); }
-function openEditModal(id,name){ currentEditClientId=id; document.getElementById('editModal').classList.add('show'); document.getElementById('editName').value=name; var c=allClients.find(function(x){ return Number(x.id)===Number(id); }); document.getElementById('editType').value=c?getClientType(c):'عادي'; setTimeout(()=>document.getElementById('editName').focus(),50); }
-function closeEditModal(){ document.getElementById('editModal').classList.remove('show'); currentEditClientId=null; }
-function getClients(){ try{ var c=JSON.parse(localStorage.getItem('local_clients')||'[]'); return Array.isArray(c)?c:[]; }catch(e){ return []; } }
-function setClients(a){ localStorage.setItem('local_clients', JSON.stringify(a)); }
-function loadClients(){ allClients = getClients(); renderClients(); }
+let allClients=[];let currentEditClientId=null;
+function getClientType(c){var t=c.clientType||c.type||'عادي';if(t==='صراف')t='يوزر';return t;}
+function isUserType(c){var t=getClientType(c);return t==='يوزر'||t==='user'||t==='User';}
+function openAddModal(){document.getElementById('addModal').classList.add('show');document.getElementById('newName').value='';document.getElementById('newType').value='يوزر';setTimeout(()=>document.getElementById('newName').focus(),50);}
+function closeAddModal(){document.getElementById('addModal').classList.remove('show');}
+function openEditModal(id,name){currentEditClientId=id;document.getElementById('editModal').classList.add('show');document.getElementById('editName').value=name;var c=allClients.find(function(x){return Number(x.id)===Number(id);});document.getElementById('editType').value=c?getClientType(c):'عادي';setTimeout(()=>document.getElementById('editName').focus(),50);}
+function closeEditModal(){document.getElementById('editModal').classList.remove('show');currentEditClientId=null;}
+function getClients(){try{var c=JSON.parse(localStorage.getItem('local_clients')||'[]');return Array.isArray(c)?c:[];}catch(e){return[];}}
+function setClients(a){localStorage.setItem('local_clients',JSON.stringify(a));}
+function loadClients(){allClients=getClients();renderClients();}
 function renderClients(){
   let q=(document.getElementById('search').value||'').trim();
   let list=allClients.filter(c=>!q||c.name.includes(q));
   let tbody=document.getElementById('list');
-  if(!list.length){ tbody.innerHTML='<tr><td colspan="5" style="text-align:center;color:#64748b">ما في عملاء</td></tr>'; return; }
+  if(!list.length){tbody.innerHTML='<tr><td colspan="5" style="text-align:center;color:#64748b">ما في عملاء</td></tr>';return;}
   tbody.innerHTML=list.map(c=>{
-    let s=c.name.replace(/'/g,"");
-    let t=getClientType(c);
-    let cls=isUserType(c)?'user':'adi';
+    let s=c.name.replace(/'/g,"");let t=getClientType(c);let cls=isUserType(c)?'user':'adi';
     let kashfHisab='<button class="btnSmall btnKashf" title="كشف الحساب" onclick="goToKashf('+c.id+',\''+s+'\')">📄</button>';
     let kashfTaslim=isUserType(c)?'<button class="btnSmall btnKashf" title="كشف تسليم الحوالات" onclick="goToTaslimKashf('+c.id+',\''+s+'\')">📄</button>':'';
     return '<tr><td>'+c.name+'</td><td><span class="typeBadge '+cls+'">'+t+'</span></td><td>'+kashfHisab+'</td><td>'+kashfTaslim+'</td><td><div class="optBox"><button class="btnSmall btnEdit" onclick="openEditModal('+c.id+',\''+s+'\')">✏️</button><button class="btnSmall btnDel" onclick="deleteClient('+c.id+',\''+s+'\')">🗑️</button></div></td></tr>';
@@ -96,33 +89,25 @@ function renderClients(){
 }
 async function addClient(){
   let name=document.getElementById('newName').value.trim();
-  if(!name){ await showWarnMsg('اكتب اسم العميل بالأول'); return; }
-  let type=document.getElementById('newType').value;
-  let all = getClients();
-  all.push({id: Date.now(), name: name, clientType: type, type: type});
-  setClients(all);
-  closeAddModal(); loadClients(); document.getElementById('search').value=''; renderClients();
-  await showCheck();
+  if(!name){await showWarnMsg('اكتب اسم العميل بالأول');return;}
+  let type=document.getElementById('newType').value;let all=getClients();
+  all.push({id:Date.now(),name:name,clientType:type,type:type});setClients(all);
+  closeAddModal();loadClients();document.getElementById('search').value='';renderClients();await showCheck();
 }
 async function saveEdit(){
   let name=document.getElementById('editName').value.trim();
-  if(!name){ await showWarnMsg('اكتب الاسم بالأول'); return; }
-  if(currentEditClientId===null) return;
-  let type=document.getElementById('editType').value;
-  let all = getClients();
-  for(let i=0;i<all.length;i++){ if(Number(all[i].id)===Number(currentEditClientId)){ all[i].name=name; all[i].clientType=type; all[i].type=type; } }
-  setClients(all); closeEditModal(); loadClients();
-  await showCheck();
+  if(!name){await showWarnMsg('اكتب الاسم بالأول');return;}
+  if(currentEditClientId===null)return;
+  let type=document.getElementById('editType').value;let all=getClients();
+  for(let i=0;i<all.length;i++){if(Number(all[i].id)===Number(currentEditClientId)){all[i].name=name;all[i].clientType=type;all[i].type=type;}}
+  setClients(all);closeEditModal();loadClients();await showCheck();
 }
-function saveCurrent(id, name){ let cleanName = name || ''; localStorage.setItem('currentClient', JSON.stringify({id:id, name:cleanName})); localStorage.setItem('currentClientId', String(id)); localStorage.setItem('currentClientName', cleanName); localStorage.setItem('current', String(id)); }
-function goToKashf(id,name){ saveCurrent(id,name); localStorage.setItem('kashfMode','single'); location.href='client_kashf.html'; }
-function goToTaslimKashf(id,name){ saveCurrent(id,name); localStorage.setItem('kashfMode','taslim'); location.href='client_taslim_kashf.html'; }
+function saveCurrent(id,name){let cleanName=name||'';localStorage.setItem('currentClient',JSON.stringify({id:id,name:cleanName}));localStorage.setItem('currentClientId',String(id));localStorage.setItem('currentClientName',cleanName);localStorage.setItem('current',String(id));}
+function goToKashf(id,name){saveCurrent(id,name);localStorage.setItem('kashfMode','single');location.href='client_kashf.html';}
+function goToTaslimKashf(id,name){saveCurrent(id,name);localStorage.setItem('kashfMode','taslim');location.href='client_taslim_kashf.html';}
 async function deleteClient(id,name){
-  let ok = await askConfirm('بدك تحذف العميل '+name+' ؟');
-  if(!ok) return;
-  let all = getClients().filter(c=>Number(c.id)!==Number(id));
-  setClients(all); loadClients();
-  await showCheck();
+  let ok=await askConfirm('بدك تحذف العميل '+name+' ؟');if(!ok)return;
+  let all=getClients().filter(c=>Number(c.id)!==Number(id));setClients(all);loadClients();await showCheck();
 }
 loadClients();
 </script>
