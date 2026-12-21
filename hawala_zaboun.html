@@ -139,9 +139,48 @@ function loadCurr(){var my=getMyCurrencies(),h='';for(var i=0;i<my.length;i++)h+
 function loadClients(){var all=getClients(),o='<option value="">-- اختار العميل --</option>';for(var i=0;i<all.length;i++)o+='<option value="'+all[i].id+'">'+all[i].name+'</option>';document.getElementById('hawReceiver').innerHTML=o;updateBalances();}
 function getEvalCurr(){try{var s=localStorage.getItem('tasrif_eval_curr');if(s)return s;}catch(e){}return 'USD';}
 function getCurLabel2(code){try{var my=getMyCurrencies();for(var i=0;i<my.length;i++)if(my[i].code===code)return my[i].name;}catch(e){}return code;}
-// ===== رصيد العميل المستقبل قبل وبعد =====
-function clientBal(id,curr){if(!id||!curr)return 0;var bal=0;getTx().forEach(function(t){if(String(t.client_id!=null?t.client_id:t.clientId)===String(id)&&t.currency===curr)bal+=Number(t.wared||0)-Number(t.sader||0)-Number(t.fees||0);if(String(t.client_id2!=null?t.client_id2:t.clientId2)===String(id)&&(t.currency2||t.curr2)===curr)bal+=Number(t.wared2||0)-Number(t.sader2||0)-Number(t.fees2||0);});return Math.round(bal*100)/100;}
-window.updateBalances=function(){var rId=document.getElementById('hawReceiver').value,c2=document.getElementById('hawCurr2').value;var a2=parseAmount(document.getElementById('hawAmt2').value),f2=parseAmount(document.getElementById('hawFees2').value);var rb=clientBal(rId,c2);[['receiverBalBefore',rb],['receiverBalAfter',rb+a2-f2]].forEach(function(p){var el=document.getElementById(p[0]);if(el){el.innerText=p[1].toLocaleString(undefined,{maximumFractionDigits:2})+' '+getCurLabel2(c2);el.style.color=p[1]<0?'#dc2626':'#166534';}});};
+// ===== رصيد المستقبل قبل وبعد - أجورو بتنجمع - لنا / له - بيقرأ التصريف والتركي =====
+function numV(v){if(v==null||v==='')return 0;if(typeof parseAmount==='function'){var p=parseAmount(v);if(p)return p;}var n=Number(String(v).replace(/,/g,'').replace(/[^\d.\-]/g,''));return isNaN(n)?0:n;}
+function normCurr(c){c=String(c||'').trim().toUpperCase();if(c==='TL'||c==='TRY'||c.indexOf('تركي')>-1)return 'TRY';if(c==='SYP'||c.indexOf('سوري')>-1)return 'SYP';if(c==='USD'||c.indexOf('دولار')>-1)return 'USD';if(c==='EUR'||c.indexOf('يورو')>-1)return 'EUR';return c;}
+function sameCurr(a,b){return normCurr(a)===normCurr(b);}
+function clientNameOf(id){var all=getClients();for(var i=0;i<all.length;i++)if(String(all[i].id)===String(id))return all[i].name;return '';}
+function isClient(t,id,name){var ids=[t.client_id,t.clientId,t.clientID,t.customer_id,t.customerId];for(var i=0;i<ids.length;i++)if(ids[i]!=null&&ids[i]!==''&&String(ids[i])===String(id))return true;return !!(name&&(t.clientName===name||t.client_name===name||t.customerName===name));}
+function isClient2(t,id,name){var ids=[t.client_id2,t.clientId2,t.receiver_id,t.receiverId];for(var i=0;i<ids.length;i++)if(ids[i]!=null&&ids[i]!==''&&String(ids[i])===String(id))return true;return !!(name&&(t.clientName2===name||t.receiverClientName===name));}
+function clientBal(id,curr){
+  if(!id||!curr)return 0;
+  var name=clientNameOf(id),bal=0;
+  getTx().forEach(function(t){
+    if(isClient(t,id,name)){
+      var w=numV(t.wared),s=numV(t.sader);
+      if(sameCurr(t.currency||t.curr,curr)&&(w||s)){
+        if(t.fromZaboun||t.isFromZaboun)bal+=w-s+numV(t.fees);
+        else bal+=w-s-numV(t.fees);
+      }else if(!w&&!s){
+        if(sameCurr(t.exTo,curr))bal+=numV(t.exResult)||numV(t.amount2)||numV(t.toAmount);
+        if(sameCurr(t.exFrom,curr))bal-=numV(t.exAmount)||numV(t.amount);
+        if(!t.exFrom&&!t.exTo&&sameCurr(t.currency||t.curr,curr)){
+          var amt=numV(t.amount),kind=String(t.type||t.kind||t.direction||'');
+          if(kind==='out'||kind==='sader'||t.isOut)bal-=amt;else if(amt)bal+=amt;
+        }
+      }
+    }
+    if(isClient2(t,id,name)){
+      var w2=numV(t.wared2),s2=numV(t.sader2);
+      if(sameCurr(t.currency2||t.curr2||t.toCurrency,curr)&&(w2||s2))bal+=w2-s2+numV(t.fees2);
+      else if(!w2&&!s2&&sameCurr(t.currency2||t.curr2,curr))bal+=numV(t.amount2)+numV(t.fees2);
+    }
+  });
+  return Math.round(bal*100)/100;
+}
+window.updateBalances=function(){
+  var rId=document.getElementById('hawReceiver').value,c2=document.getElementById('hawCurr2').value;
+  var a2=parseAmount(document.getElementById('hawAmt2').value),f2=parseAmount(document.getElementById('hawFees2').value);
+  var rb=clientBal(rId,c2);
+  [['receiverBalBefore',rb],['receiverBalAfter',rb+a2+f2]].forEach(function(p){
+    var el=document.getElementById(p[0]);
+    if(el){el.innerText=Math.abs(p[1]).toLocaleString(undefined,{maximumFractionDigits:2})+' '+(p[1]<0?'له':'لنا');el.style.color=p[1]<0?'#dc2626':'#166534';}
+  });
+};
 setInterval(function(){try{updateBalances();}catch(e){}},400);
 function getMarketForPair(fc,tc){try{var rates=JSON.parse(localStorage.getItem('market_rates')||'[]');if(!Array.isArray(rates)||!rates.length)return 0;rates.sort(function(a,b){return String(a.dt).localeCompare(String(b.dt));});var last=rates[rates.length-1],base=last.base||getEvalCurr(),r=last.rates||{};if(fc===tc)return 1;if(fc===base&&r[tc])return Number(r[tc]);if(tc===base&&r[fc])return 1/Number(r[fc]);if(r[fc]&&r[tc])return Number(r[tc])/Number(r[fc]);return 0;}catch(e){return 0;}}
 function usdPerUnit(code){var e=getEvalCurr();if(code===e)return 1;var v=getMarketForPair(e,code);return v?1/v:0;}

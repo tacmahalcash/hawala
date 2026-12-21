@@ -6,62 +6,63 @@
 <title>تسليم حوالة</title>
 <style>
 *{box-sizing:border-box}
-body{font-family:system-ui;background:#f1f5f9;margin:0;direction:rtl;text-align:right}
-.wrap{max-width:1250px;width:98%;margin:0 auto;padding:6px 6px 12px}
-.box{background:#fff;padding:16px;border-radius:12px}
-.secTitle{font-size:16px;font-weight:900;margin:4px 0 6px}
-.row{display:flex;gap:8px;flex-wrap:wrap}
-.f{flex:1;min-width:130px}
-.f label{display:block;font-size:12px;color:#64748b;margin:2px 0;font-weight:700}
-.f input,.f select{width:100%;padding:5px 8px;border:1px solid #e2e8f0;border-radius:6px;font-size:14px;font-weight:bold;font-family:system-ui;height:34px}
-.balRow{display:flex;justify-content:flex-start;gap:18px;margin:6px 0;font-size:13px;font-weight:800;text-align:right}
-.balRow b{font-size:14px}
-.divider{border:none;border-top:1px solid #e2e8f0;margin:12px 0}
-.toggleRow{display:flex;align-items:center;gap:8px;justify-content:flex-start;font-size:14px;font-weight:800;margin:6px 0}
+html,body{overflow-x:hidden;max-width:100%}
+body{font-family:system-ui;background:#fff;margin:0;padding:2px 6px 0;direction:rtl;text-align:right;font-size:13px}
+.wrap{width:100%;max-width:100%;margin:0;padding:0}
+.box{background:#fff;border:2px solid #0f766e;border-radius:12px;padding:6px;margin:6px 0;max-width:100%}
+.secTitle{font-size:14px;font-weight:900;padding:4px 10px;border-radius:8px;margin:-2px -2px 4px;background:#ccfbf1;color:#115e59;text-align:center}
+.row{display:flex;gap:6px;align-items:flex-end;margin:2px 0;width:100%}
+.f{flex:1;min-width:0}
+.f label,.bigLabel{display:block;font-weight:700;margin:4px 0 1px;font-size:13px;color:#000}
+.f input,.f select,.bigInput{width:100%;max-width:100%;padding:5px 6px;margin:1px 0;border:2px solid #ddd;border-radius:6px;font-size:14px;font-weight:bold;background:#fff;min-width:0}
+.bal{border-right:4px solid #000;padding:1px 6px;margin:3px 0;line-height:1.3;font-size:12px}
+.bal span{font-weight:900}
+.divider{border:none;border-top:1px solid #e2e8f0;margin:6px 0}
+.toggleRow{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;margin:6px 0}
 .switch{position:relative;width:44px;height:22px;background:#16a34a;border-radius:20px;cursor:pointer;flex:none}
 .switch.off{background:#94a3b8}
 .switch span{position:absolute;top:2px;right:2px;width:18px;height:18px;background:#fff;border-radius:50%;transition:.2s}
 .switch.off span{right:24px}
-.btnSave{background:#0f766e;color:#fff;border:none;padding:9px;border-radius:8px;font-size:17px;font-weight:900;width:100%;cursor:pointer;margin-top:10px}
-.btn2{background:#e2e8f0;color:#334155;border:none;padding:7px;border-radius:8px;font-size:13px;width:100%;cursor:pointer;margin-top:5px}
-.bigInput{width:100%;padding:5px 8px;border:1px solid #e2e8f0;border-radius:6px;font-size:14px;height:34px}
-.bigLabel{display:block;font-size:12px;color:#64748b;font-weight:700;margin:6px 0 3px}
-.calcWrap{display:none;gap:8px;align-items:flex-start;flex-wrap:wrap}
-.calcBox{background:#e8eef7;border-radius:8px;padding:5px;margin:6px 0;width:180px;max-width:100%;flex-shrink:0}
-.calcBox input{text-align:center}
+.btnSave{background:#0f766e;color:#fff;border:none;padding:9px;border-radius:6px;font-size:16px;font-weight:bold;width:100%;cursor:pointer;margin:4px 0 0;min-height:40px}
+.btn2{background:#e2e8f0;color:#334155;border:none;padding:7px;border-radius:6px;font-size:13px;font-weight:bold;width:100%;cursor:pointer;margin-top:5px}
+.calcWrap{display:none;gap:6px;align-items:flex-start;flex-wrap:nowrap;width:100%}
+.calcBox{background:#e8eef7;border-radius:8px;padding:4px;margin:2px 0;flex:1;min-width:0}
+.calcBox input{width:100%;padding:5px 6px;border:2px solid #ddd;border-radius:6px;font-size:14px;font-weight:bold;text-align:center}
 .calcBtns{display:flex;gap:6px;justify-content:center;margin-top:3px}
-.calcBtns button{width:28px;height:28px;padding:0;border-radius:50%;background:#f97316;font-size:14px;border:none;color:#fff;font-weight:bold;cursor:pointer}
-.calcResult{text-align:center;font-size:15px;font-weight:900;margin:3px 0}
+.calcBtns button{width:24px;height:24px;padding:0;border-radius:50%;background:#f97316;font-size:12px;border:none;color:#fff;font-weight:bold;cursor:pointer}
+.calcResult{text-align:center;font-size:14px;font-weight:900;margin:1px 0}
 .calcTools{display:flex;gap:6px;justify-content:center}
-.calcTools button{width:28px;height:28px;padding:0;border-radius:50%;background:#fff;color:#000;border:2px solid #cbd5e1;font-size:11px;flex:none;margin:0}
-.marketMini{background:#0f3d3e;color:#fff;border-radius:8px;padding:10px;margin:6px 0;width:180px;text-align:center;line-height:1.6;flex-shrink:0}
+.calcTools button{width:24px;height:24px;padding:0;border-radius:50%;background:#fff;color:#000;border:2px solid #cbd5e1;font-size:11px;flex:none;margin:0;cursor:pointer}
+.marketMini{background:#0f3d3e;color:#fff;border-radius:8px;padding:4px;margin:2px 0;flex:1;min-width:0;text-align:center;line-height:1.3}
 .marketMini .m1{font-size:12px;opacity:.85}
-.marketMini .m2{font-size:16px;font-weight:900}
-.marketMini .m3{font-size:12px;font-weight:800;margin-top:2px}
+.marketMini .m2{font-size:13px;font-weight:900}
+.marketMini .m3{font-size:11px;font-weight:800;margin-top:2px}
 .marketMini .m3.good{color:#86efac}
 .marketMini .m3.bad{color:#fca5a5}
 .marketMini .m3.neutral{color:#fde68a}
-.marketMini button{width:auto;padding:6px 12px;font-size:12px;background:#fff;color:#0f3d3e;margin-top:6px}
-table{width:100%;border-collapse:collapse;margin-top:8px}
-th{background:#0e7490;color:#fff;padding:8px;font-size:13px}
-td{padding:8px;border-bottom:1px solid #e2e8f0;font-size:13px;text-align:center}
+.marketMini button{width:auto;padding:3px 8px;font-size:12px;background:#fff;color:#0f3d3e;margin-top:2px;border:none;border-radius:6px;font-weight:bold;cursor:pointer}
+.marketMini .hint{display:none}
+.tableWrap{overflow-x:auto;max-width:100%}
+table{width:100%;border-collapse:collapse;margin-top:6px;min-width:640px}
+th{background:#0e7490;color:#fff;padding:6px;font-size:12px;white-space:nowrap}
+td{padding:6px;border-bottom:1px solid #e2e8f0;font-size:12px;text-align:center;white-space:nowrap}
 td.bayan{font-weight:700;text-align:right}
-/* ===== زر التسليم - بس كلمة تسليم - بدون زر أخضر ===== */
 .btnDeliver{background:none;border:none;color:#0f766e;padding:4px 6px;font-size:14px;font-weight:900;cursor:pointer;text-decoration:underline}
 </style>
 </head>
 <body>
 <div class="wrap">
-<!-- ===== شلنا رأس الفورم - تسليم حوالة - بتباشر فوراً من العميل المرسل ===== -->
 <div class="box">
 <div class="secTitle">العميل المرسل</div>
 <div class="row">
 <div class="f"><label>اسم العميل</label><select id="sender" onchange="onSenderChange()"></select></div>
 <div class="f"><label>العملة</label><select id="curr1" onchange="onCurr1Change()"></select></div>
+</div>
+<div class="row">
 <div class="f"><label>المبلغ</label><input type="text" inputmode="decimal" id="amt1" oninput="onAmt1Change()"></div>
 <div class="f"><label>الأجور لنا</label><input type="text" inputmode="decimal" id="fees1" value="0"></div>
 </div>
-<div class="balRow"><span>الرصيد قبل :<b id="balBefore">0</b></span><span>|</span><span>الرصيد بعد :<b id="balAfter">0</b></span></div>
+<div class="bal"><div>الرصيد قبل <span id="balBefore">0 لنا</span></div><div>الرصيد بعد <span id="balAfter">0 لنا</span></div></div>
 <div class="row">
 <div class="f"><label>المستلم</label><input id="recipient" placeholder="اسم المستلم"></div>
 <div class="f"><label>رقم الإشعار</label><input id="eshar" placeholder="رقم الإشعار"></div>
@@ -82,14 +83,14 @@ td.bayan{font-weight:700;text-align:right}
 <div class="m2" id="marketMiniVal">— اختر العملتين —</div>
 <div class="m3 neutral" id="marketMiniDiff">—</div>
 <button onclick="useMarketPrice()" id="useMarketBtn" style="display:none">استخدم سعر السوق</button>
-<div style="font-size:11px;opacity:.8;margin-top:4px">سعرك انت حر فيه، هاي بس للمشاهدة</div>
+<div class="hint">سعرك انت حر فيه، هاي بس للمشاهدة</div>
 </div>
 </div>
 <div class="row">
 <div class="f"><label>المبلغ</label><input type="text" inputmode="decimal" id="deliveredAmt" oninput="calcFromTo()"></div>
 </div>
 <div class="toggleRow"><span>مسلمة</span><div class="switch" id="deliveredSwitch" onclick="toggleDelivered()"><span></span></div><span>غير مسلمة</span></div>
-<div class="balRow"><span>رصيد الصندوق قبل :<b id="boxBefore">0</b></span><span>|</span><span>رصيد الصندوق بعد :<b id="boxAfter">0</b></span></div>
+<div class="bal"><div>رصيد الصندوق قبل <span id="boxBefore">0</span></div><div>رصيد الصندوق بعد <span id="boxAfter">0</span></div></div>
 <label class="bigLabel">التاريخ - تاريخ التسليم</label>
 <input type="date" id="tasDate" class="bigInput">
 <label class="bigLabel">ملاحظات التسليم</label>
@@ -97,9 +98,9 @@ td.bayan{font-weight:700;text-align:right}
 <button class="btnSave" onclick="saveTaslim()">حفظ</button>
 <button class="btn2" onclick="clearForm()">مسح</button>
 </div>
-<div class="box" style="margin-top:12px;border-radius:12px">
+<div class="box">
 <div class="secTitle">حوالات غير مسلمة - <span id="undeliveredCount">0</span></div>
-<div style="overflow:auto">
+<div class="tableWrap">
 <table><thead><tr><th>التاريخ</th><th>المرسل</th><th>المستلم</th><th>العملة</th><th>المبلغ</th><th>الأجور</th><th>عملة التسليم</th><th>مبلغ التسليم</th><th>ملاحظات</th><th>تسليم</th></tr></thead><tbody id="undeliveredList"></tbody></table>
 </div>
 <div id="undeliveredEmpty" style="text-align:center;color:#94a3b8;font-size:13px;margin-top:8px">ما في حوالات غير مسلمة</div>
@@ -107,286 +108,229 @@ td.bayan{font-weight:700;text-align:right}
 </div>
 <script src="common.js"></script>
 <script>
-function fmt(n){ return Number(n||0).toLocaleString('en-US'); }
-function getAllRaw(){ var keys=['local_transactions','transactions','all_transactions','hawala_transactions']; for(var i=0;i<keys.length;i++){ try{ var v=JSON.parse(localStorage.getItem(keys[i])||'[]'); if(v&&v.length) return v; }catch(e){} } return []; }
-function saveAllRaw(all){ try{ localStorage.setItem('local_transactions',JSON.stringify(all)); }catch(e){} try{ localStorage.setItem('transactions',JSON.stringify(all)); }catch(e){} }
-function getClients(){ try{ var v=JSON.parse(localStorage.getItem('local_clients')||'[]'); if(v&&v.length) return v; }catch(e){} try{ return JSON.parse(localStorage.getItem('clients')||'[]'); }catch(e){ return []; } }
-function getClientNameById(id){ var cs=getClients(); for(var i=0;i<cs.length;i++){ if(String(cs[i].id)===String(id)) return cs[i].name||cs[i].clientName||('عميل '+id); } return 'عميل '+id; }
-function isIn(t){ if(Number(t.wared||t.incoming||0)>0) return true; if(Number(t.sader||t.outgoing||0)>0) return false; var ty=String(t.type||'').toLowerCase(); return ty!=='out' && ty!=='صادر'; }
-function getAmt(t){ var a=t.amount; if(a==null||a===''||Number(a)===0){ if(Number(t.wared)>0)a=t.wared; else if(Number(t.sader)>0)a=t.sader; else if(Number(t.incoming)>0)a=t.incoming; else if(Number(t.outgoing)>0)a=t.outgoing; else a=0; } return parseAmount(a); }
-function getFees(t){ return parseAmount(t.fees!=null?t.fees:(t.fee!=null?t.fee:0)); }
-function getClientTypeById(id){
-  var cs=getClients();
-  for(var i=0;i<cs.length;i++){ if(String(cs[i].id)===String(id)) return String(cs[i].clientType||cs[i].type||''); }
-  return '';
-}
-function isUserClient(id){
-  var t=getClientTypeById(id);
-  return t==='يوزر'||t==='user'||t==='User'||t==='صراف';
-}
-function isTaslimTx(t){
-  if(!t) return false;
-  return t.fromTaslim===true||t.isTaslim===true||t.source==='taslim'||t.formSource==='taslim'||t.moveType==='taslim'||t.formType==='taslim';
-}
-function isTasrifTx(t){
-  if(!t) return false;
-  return !!(t.exchangeId||t.exGroup) || String(t.bayan||'').indexOf('تصريف')!==-1;
-}
-function getFeesForBal(t){
-  if(isTaslimTx(t) && isUserClient(t.client_id!=null?t.client_id:t.clientId)) return 0;
-  return getFees(t);
-}
-var curGroup=''; var deliveredFlag=true; var op='mul'; var currentMarket=0, currentBase='', currentOther='';
-function getCurLabel(code){ var my=getMyCurrencies(); for(var i=0;i<my.length;i++){ if(my[i].code===code) return my[i].name; } return code; }
-function currOptAll(){ var my=getMyCurrencies(),h='<option value="">-- اختر العملة --</option>'; for(var i=0;i<my.length;i++){ h+='<option value="'+my[i].code+'">'+my[i].name+' - '+my[i].code+'</option>'; } return h; }
-function getEvalCurr(){ try{ var s=localStorage.getItem('tasrif_eval_curr'); if(s) return s; }catch(e){} return 'USD'; }
-function getMarketForPair(fromCurr,toCurr){
-  try{
-    var rates=JSON.parse(localStorage.getItem('market_rates')||'[]');
-    if(!Array.isArray(rates)||!rates.length) return 0;
-    rates.sort(function(a,b){ return String(a.dt).localeCompare(String(b.dt)); });
-    var last=rates[rates.length-1]; var base=last.base||getEvalCurr(); var r=last.rates||{};
-    if(fromCurr===toCurr) return 1;
-    if(fromCurr===base && r[toCurr]) return Number(r[toCurr]);
-    if(toCurr===base && r[fromCurr]) return 1/Number(r[fromCurr]);
-    if(r[fromCurr] && r[toCurr]) return Number(r[toCurr])/Number(r[fromCurr]);
-    return 0;
-  }catch(e){ return 0; }
-}
-function usdPerUnit(code){ var evalCurr=getEvalCurr(); if(code===evalCurr) return 1; var v=getMarketForPair(evalCurr,code); if(!v) return 0; return 1/v; }
-function getDisplayPair(fc,tc){
-  var evalCurr=getEvalCurr();
-  if(fc===evalCurr) return {base:evalCurr,other:tc};
-  if(tc===evalCurr) return {base:evalCurr,other:fc};
-  var vFc=usdPerUnit(fc); var vTc=usdPerUnit(tc);
-  if(vFc>=vTc) return {base:fc,other:tc}; else return {base:tc,other:fc};
-}
+function fmt(n){return Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2});}
+function fmtBal(v){return Math.abs(v).toLocaleString(undefined,{maximumFractionDigits:2})+' '+(v<0?'له':'لنا');}
+function getAllRaw(){var keys=['local_transactions','transactions','all_transactions','hawala_transactions'];for(var i=0;i<keys.length;i++){try{var v=JSON.parse(localStorage.getItem(keys[i])||'[]');if(v&&v.length)return v;}catch(e){}}return[];}
+function saveAllRaw(all){try{localStorage.setItem('local_transactions',JSON.stringify(all));}catch(e){}try{localStorage.setItem('transactions',JSON.stringify(all));}catch(e){}}
+function getClients(){try{var v=JSON.parse(localStorage.getItem('local_clients')||'[]');if(v&&v.length)return v;}catch(e){}try{return JSON.parse(localStorage.getItem('clients')||'[]');}catch(e){return[];}}
+function getClientNameById(id){var cs=getClients();for(var i=0;i<cs.length;i++)if(String(cs[i].id)===String(id))return cs[i].name||cs[i].clientName||('عميل '+id);return 'عميل '+id;}
+function numV(v){if(v==null||v==='')return 0;if(typeof parseAmount==='function'){var p=parseAmount(v);if(p)return p;}var n=Number(String(v).replace(/,/g,'').replace(/[^\d.\-]/g,''));return isNaN(n)?0:n;}
+function normCurr(c){c=String(c||'').trim().toUpperCase();if(c==='TL'||c==='TRY'||c.indexOf('تركي')>-1)return 'TRY';if(c==='SYP'||c.indexOf('سوري')>-1)return 'SYP';if(c==='USD'||c.indexOf('دولار')>-1)return 'USD';if(c==='EUR'||c.indexOf('يورو')>-1)return 'EUR';return c;}
+function sameCurr(a,b){return normCurr(a)===normCurr(b);}
+function isIn(t){if(numV(t.wared||t.incoming)>0)return true;if(numV(t.sader||t.outgoing)>0)return false;var ty=String(t.type||'').toLowerCase();return ty!=='out'&&ty!=='صادر';}
+function getAmt(t){var a=t.amount;if(a==null||a===''||Number(a)===0){if(numV(t.wared)>0)a=t.wared;else if(numV(t.sader)>0)a=t.sader;else if(numV(t.incoming)>0)a=t.incoming;else if(numV(t.outgoing)>0)a=t.outgoing;else a=0;}return numV(a);}
+function getFees(t){return numV(t.fees!=null?t.fees:t.fee);}
+function getClientTypeById(id){var cs=getClients();for(var i=0;i<cs.length;i++)if(String(cs[i].id)===String(id))return String(cs[i].clientType||cs[i].type||'');return '';}
+function isUserClient(id){var t=getClientTypeById(id);return t==='يوزر'||t==='user'||t==='User'||t==='صراف';}
+function isTaslimTx(t){return !!(t&&(t.fromTaslim===true||t.isTaslim===true||t.source==='taslim'||t.formSource==='taslim'||t.moveType==='taslim'||t.formType==='taslim'));}
+function isTasrifTx(t){return !!(t&&((t.exchangeId||t.exGroup)||String(t.bayan||'').indexOf('تصريف')!==-1));}
+function getFeesForBal(t){if(isTaslimTx(t)&&isUserClient(t.client_id!=null?t.client_id:t.clientId))return 0;return getFees(t);}
+var curGroup='',deliveredFlag=true,op='mul',currentMarket=0,currentBase='',currentOther='';
+function getCurLabel(code){var my=getMyCurrencies();for(var i=0;i<my.length;i++)if(my[i].code===code)return my[i].name;return code;}
+function currOptAll(){var my=getMyCurrencies(),h='<option value="">-- اختر العملة --</option>';for(var i=0;i<my.length;i++)h+='<option value="'+my[i].code+'">'+my[i].name+' - '+my[i].code+'</option>';return h;}
+function getEvalCurr(){try{var s=localStorage.getItem('tasrif_eval_curr');if(s)return s;}catch(e){}return 'USD';}
+function getMarketForPair(fc,tc){try{var rates=JSON.parse(localStorage.getItem('market_rates')||'[]');if(!Array.isArray(rates)||!rates.length)return 0;rates.sort(function(a,b){return String(a.dt).localeCompare(String(b.dt));});var last=rates[rates.length-1],base=last.base||getEvalCurr(),r=last.rates||{};if(fc===tc)return 1;if(fc===base&&r[tc])return Number(r[tc]);if(tc===base&&r[fc])return 1/Number(r[fc]);if(r[fc]&&r[tc])return Number(r[tc])/Number(r[fc]);return 0;}catch(e){return 0;}}
+function usdPerUnit(code){var e=getEvalCurr();if(code===e)return 1;var v=getMarketForPair(e,code);return v?1/v:0;}
+function getDisplayPair(fc,tc){var e=getEvalCurr();if(fc===e)return{base:e,other:tc};if(tc===e)return{base:e,other:fc};return usdPerUnit(fc)>=usdPerUnit(tc)?{base:fc,other:tc}:{base:tc,other:fc};}
 function updateMarketMini(){
-  var fc=document.getElementById('curr1').value; var tc=document.getElementById('curr2').value;
-  var valEl=document.getElementById('marketMiniVal'); var diffEl=document.getElementById('marketMiniDiff'); var btn=document.getElementById('useMarketBtn');
-  if(!fc||!tc){ valEl.innerText='— اختر العملتين —'; diffEl.innerText='—'; diffEl.className='m3 neutral'; btn.style.display='none'; currentMarket=0; return; }
-  var disp=getDisplayPair(fc,tc); currentBase=disp.base; currentOther=disp.other;
-  var market=getMarketForPair(disp.base,disp.other); currentMarket=market;
-  if(!market){ valEl.innerText='ما فيه سعر سوق بعد'; diffEl.innerText='روح على أسعار السوق وحط سعر'; diffEl.className='m3 neutral'; btn.style.display='none'; return; }
+  var fc=document.getElementById('curr1').value,tc=document.getElementById('curr2').value;
+  var valEl=document.getElementById('marketMiniVal'),diffEl=document.getElementById('marketMiniDiff'),btn=document.getElementById('useMarketBtn');
+  if(!fc||!tc){valEl.innerText='— اختر العملتين —';diffEl.innerText='—';diffEl.className='m3 neutral';btn.style.display='none';currentMarket=0;return;}
+  var disp=getDisplayPair(fc,tc);currentBase=disp.base;currentOther=disp.other;
+  var market=getMarketForPair(disp.base,disp.other);currentMarket=market;
+  if(!market){valEl.innerText='ما فيه سعر سوق بعد';diffEl.innerText='روح على أسعار السوق وحط سعر';diffEl.className='m3 neutral';btn.style.display='none';return;}
   valEl.innerText='1 '+getCurLabel(disp.base)+' = '+market.toLocaleString(undefined,{maximumFractionDigits:4})+' '+getCurLabel(disp.other);
   btn.style.display='inline-block';
   var myRate=parseAmount(document.getElementById('rate').value);
-  if(!myRate){ diffEl.innerText='سعرك: — | الفرق: —'; diffEl.className='m3 neutral'; return; }
-  var effFcToTc=(op==='mul')?myRate:(myRate?1/myRate:0);
-  var effBaseToOther=effFcToTc;
-  if(disp.base===tc) effBaseToOther=effFcToTc?1/effFcToTc:0;
-  if(disp.base===fc) effBaseToOther=effFcToTc;
-  var diff=effBaseToOther-market; var diffPct=market?(diff/market*100):0; var sign=diff>=0?'+':'';
-  diffEl.innerText='سعرك: '+effBaseToOther.toLocaleString(undefined,{maximumFractionDigits:4})+' | فرق: '+sign+diff.toLocaleString(undefined,{maximumFractionDigits:4})+' ('+sign+diffPct.toFixed(2)+'%)';
+  if(!myRate){diffEl.innerText='سعرك: — | الفرق: —';diffEl.className='m3 neutral';return;}
+  var eff=op==='mul'?myRate:1/myRate;
+  if(disp.base===tc)eff=eff?1/eff:0;
+  var diff=eff-market,pct=market?diff/market*100:0,sign=diff>=0?'+':'';
+  diffEl.innerText='سعرك: '+eff.toLocaleString(undefined,{maximumFractionDigits:4})+' | فرق: '+sign+diff.toLocaleString(undefined,{maximumFractionDigits:4})+' ('+sign+pct.toFixed(2)+'%)';
   diffEl.className=diff>0?'m3 good':(diff<0?'m3 bad':'m3 neutral');
 }
-function useMarketPrice(){
-  if(!currentMarket) return;
-  var fc=document.getElementById('curr1').value; var tc=document.getElementById('curr2').value;
-  if(currentBase===fc){ op='mul'; } else if(currentBase===tc){ op='div'; } else { op='mul'; }
-  document.getElementById('rate').value=Math.round(currentMarket*10000)/10000;
-  calcT();
-}
+function useMarketPrice(){if(!currentMarket)return;var fc=document.getElementById('curr1').value,tc=document.getElementById('curr2').value;op=currentBase===tc?'div':'mul';document.getElementById('rate').value=Math.round(currentMarket*10000)/10000;calcT();}
+// ===== رصيد العميل - بيقرأ التصريف والتركي والصادر بلا وارد =====
 function calcClientBal(clientId,curr,excludeGroup){
-  var all=getAllRaw(); var bal=0;
-  all.forEach(function(t){
+  if(!clientId||!curr)return 0;
+  var name=getClientNameById(clientId),bal=0;
+  getAllRaw().forEach(function(t){
     var gk=t.hawalaId||t.hawalaGroup||t.hawGroup||t.groupId||t.linkId||t.pairId||String(t.id);
-    if(excludeGroup && String(gk)===String(excludeGroup)) return;
-    if(String(t.client_id)!==String(clientId)) return;
-    if(String(t.currency||'USD')!==String(curr)) return;
-    var eff=getAmt(t)+getFeesForBal(t);
-    if(isIn(t)) bal+=eff; else bal-=eff;
+    if(excludeGroup&&String(gk)===String(excludeGroup))return;
+    var isC=String(t.client_id!=null?t.client_id:t.clientId)===String(clientId)||t.clientName===name||t.client_name===name;
+    if(isC){
+      var w=numV(t.wared),s=numV(t.sader);
+      if(sameCurr(t.currency||t.curr,curr)&&(w||s)){
+        var eff=getAmt(t)+getFeesForBal(t);
+        if(isIn(t))bal+=eff;else bal-=eff;
+      }else if(!w&&!s){
+        if(sameCurr(t.exTo,curr))bal+=numV(t.exResult)||numV(t.amount2)||numV(t.toAmount);
+        if(sameCurr(t.exFrom,curr))bal-=numV(t.exAmount)||numV(t.amount);
+        if(!t.exFrom&&!t.exTo&&sameCurr(t.currency||t.curr,curr)){
+          var amt=getAmt(t)+getFeesForBal(t);
+          if(isIn(t))bal+=amt;else bal-=amt;
+        }
+      }
+    }
+    var isC2=String(t.client_id2!=null?t.client_id2:t.clientId2)===String(clientId)||t.clientName2===name;
+    if(isC2&&sameCurr(t.currency2||t.curr2||t.toCurrency,curr)){
+      var w2=numV(t.wared2),s2=numV(t.sader2);
+      if(w2||s2)bal+=w2-s2+numV(t.fees2);
+      else bal+=numV(t.amount2)+numV(t.fees2);
+    }
   });
-  return bal;
+  return Math.round(bal*100)/100;
 }
 function calcBoxBal(curr,excludeGroup){
+  if(!curr)return 0;
   if(typeof window.getDailyBoxBalance==='function'){
-    try{
-      var d=document.getElementById('tasDate') ? document.getElementById('tasDate').value : '';
-      var bal=window.getDailyBoxBalance(curr, d);
-      if(typeof bal==='number') return bal;
-    }catch(e){}
+    try{var d=document.getElementById('tasDate')?document.getElementById('tasDate').value:'';var bal=window.getDailyBoxBalance(curr,d);if(typeof bal==='number')return bal;}catch(e){}
   }
-  var cap={}; try{ cap=JSON.parse(localStorage.getItem('tasrif_capital')||'{}'); }catch(e){ cap={}; }
-  var capital=0; Object.keys(cap).forEach(function(dd){ if(cap[dd] && cap[dd][curr]) capital+=Number(cap[dd][curr]||0); });
-  var bought=0, sold=0; var all=getAllRaw();
-  all.forEach(function(t){
+  var cap={};try{cap=JSON.parse(localStorage.getItem('tasrif_capital')||'{}');}catch(e){}
+  var capital=0;Object.keys(cap).forEach(function(dd){if(cap[dd]){Object.keys(cap[dd]).forEach(function(c){if(sameCurr(c,curr))capital+=numV(cap[dd][c]);});}});
+  var bought=0,sold=0;
+  getAllRaw().forEach(function(t){
     var gk=t.hawalaId||t.hawalaGroup||t.hawGroup||t.groupId||t.linkId||t.pairId||String(t.id);
-    if(excludeGroup && String(gk)===String(excludeGroup)) return;
-    if(isTasrifTx(t) && (t.exchangeId||t.exGroup||String(t.source||'')==='taslim_tasrif')){
-      if(String(t.currency)!==String(curr)) return;
-      if(isIn(t)) bought+=getAmt(t); else sold+=getAmt(t);
+    if(excludeGroup&&String(gk)===String(excludeGroup))return;
+    if(isTasrifTx(t)&&(t.exchangeId||t.exGroup||String(t.source||'')==='taslim_tasrif')){
+      if(!sameCurr(t.currency,curr))return;
+      if(isIn(t))bought+=getAmt(t);else sold+=getAmt(t);
       return;
     }
     if(isTaslimTx(t)){
-      if(!t.delivered && t.status!=='delivered') return;
+      if(!t.delivered&&t.status!=='delivered')return;
       var delCurr=t.deliveredCurrency||t.currency;
-      if(String(delCurr)!==String(curr)) return;
-      if(delCurr===(t.currency||'')) sold+=parseAmount(t.deliveredAmount||getAmt(t));
+      if(!sameCurr(delCurr,curr))return;
+      if(sameCurr(delCurr,t.currency))sold+=numV(t.deliveredAmount)||getAmt(t);
       return;
     }
     var isZab=(t.client_id===0||t.client_id==='0'||t.fromZaboun===true||t.isFromZaboun===true);
-    if(!isZab) return;
+    if(!isZab)return;
     var b=String(t.bayan||'');
-    var isHaw=!!(t.hawalaId||t.hawalaGroup||t.hawGroup||b.indexOf('حوالة')!==-1);
-    if(!isHaw) return;
-    if(String(t.currency)!==String(curr)) return;
-    if(isIn(t)) sold+=getAmt(t); else bought+=getAmt(t);
+    if(!(t.hawalaId||t.hawalaGroup||t.hawGroup||b.indexOf('حوالة')!==-1))return;
+    if(!sameCurr(t.currency,curr))return;
+    if(isIn(t))sold+=getAmt(t);else bought+=getAmt(t);
   });
   return capital+bought-sold;
 }
+function setBal(id,v,box,curr){var el=document.getElementById(id);el.textContent=box?fmt(v)+' '+getCurLabel(curr):fmtBal(v);el.style.color=v<0?'#dc2626':'#166534';}
 function updateBals(){
   var clientId=document.getElementById('sender').value;
-  var c1=document.getElementById('curr1').value; var a1=parseAmount(document.getElementById('amt1').value); var f1=parseAmount(document.getElementById('fees1').value);
+  var c1=document.getElementById('curr1').value,a1=parseAmount(document.getElementById('amt1').value),f1=parseAmount(document.getElementById('fees1').value);
   var f1Eff=isUserClient(clientId)?0:f1;
   var before=clientId?calcClientBal(clientId,c1,curGroup):0;
-  document.getElementById('balBefore').textContent=fmt(before);
-  document.getElementById('balAfter').textContent=fmt(before-a1-f1Eff);
-  var c2=document.getElementById('curr2').value; var del=parseAmount(document.getElementById('deliveredAmt').value);
+  setBal('balBefore',before);setBal('balAfter',before-a1-f1Eff);
+  var c2=document.getElementById('curr2').value,del=parseAmount(document.getElementById('deliveredAmt').value);
   var boxBefore=calcBoxBal(c2,curGroup);
-  document.getElementById('boxBefore').textContent=fmt(boxBefore);
-  document.getElementById('boxAfter').textContent=fmt(deliveredFlag?boxBefore-del:boxBefore);
+  setBal('boxBefore',boxBefore,true,c2);setBal('boxAfter',deliveredFlag?boxBefore-del:boxBefore,true,c2);
 }
-function setOp(o){ op=o; calcT(); }
+setInterval(function(){try{updateBals();}catch(e){}},400);
+function setOp(o){op=o;calcT();}
 function calcT(){
-  var f=parseAmount(document.getElementById('amt1').value), r=parseAmount(document.getElementById('rate').value);
-  var c1=document.getElementById('curr1').value, c2=document.getElementById('curr2').value;
-  if(c1 && c2 && c1===c2){ document.getElementById('calcResult').innerText=f; document.getElementById('deliveredAmt').value=f?f:''; updateBals(); updateMarketMini(); return; }
+  var f=parseAmount(document.getElementById('amt1').value),r=parseAmount(document.getElementById('rate').value);
+  var c1=document.getElementById('curr1').value,c2=document.getElementById('curr2').value;
+  if(c1&&c2&&c1===c2){document.getElementById('calcResult').innerText=f;document.getElementById('deliveredAmt').value=f?f:'';updateBals();updateMarketMini();return;}
   var to=op==='mul'?f*r:(r?f/r:0);
   document.getElementById('calcResult').innerText=Math.round(to*100)/100;
-  if(f&&r) document.getElementById('deliveredAmt').value=Math.round(to*100)/100;
-  updateBals(); updateMarketMini();
+  if(f&&r)document.getElementById('deliveredAmt').value=Math.round(to*100)/100;
+  updateBals();updateMarketMini();
 }
-function calcFromTo(){
-  var to=parseAmount(document.getElementById('deliveredAmt').value);
-  document.getElementById('calcResult').innerText=to;
-  updateBals(); updateMarketMini();
-}
-function roundTo(m){ var v=parseAmount(document.getElementById('deliveredAmt').value); if(m==='two')v=Math.round(v*100)/100; if(m==='up')v=Math.ceil(v); if(m==='down')v=Math.floor(v); document.getElementById('deliveredAmt').value=v; calcFromTo(); }
+function calcFromTo(){document.getElementById('calcResult').innerText=parseAmount(document.getElementById('deliveredAmt').value);updateBals();updateMarketMini();}
+function roundTo(m){var v=parseAmount(document.getElementById('deliveredAmt').value);if(m==='two')v=Math.round(v*100)/100;if(m==='up')v=Math.ceil(v);if(m==='down')v=Math.floor(v);document.getElementById('deliveredAmt').value=v;calcFromTo();}
 function onCurr1Change(){
-  var c1=document.getElementById('curr1').value;
-  document.getElementById('curr2').value=c1;
+  document.getElementById('curr2').value=document.getElementById('curr1').value;
   document.getElementById('calcWrap').style.display='none';
   document.getElementById('deliveredAmt').value=document.getElementById('amt1').value;
   document.getElementById('calcResult').innerText=parseAmount(document.getElementById('amt1').value);
-  updateBals(); updateMarketMini();
+  updateBals();updateMarketMini();
 }
 function onAmt1Change(){
-  var c1=document.getElementById('curr1').value, c2=document.getElementById('curr2').value;
-  if(c1 && c2 && c1===c2){
-    document.getElementById('deliveredAmt').value=document.getElementById('amt1').value;
-    document.getElementById('calcResult').innerText=parseAmount(document.getElementById('amt1').value);
-    updateBals(); updateMarketMini();
-  } else { calcT(); }
+  var c1=document.getElementById('curr1').value,c2=document.getElementById('curr2').value;
+  if(c1&&c2&&c1===c2){document.getElementById('deliveredAmt').value=document.getElementById('amt1').value;document.getElementById('calcResult').innerText=parseAmount(document.getElementById('amt1').value);updateBals();updateMarketMini();}
+  else calcT();
 }
 function onCurr2Change(){
-  var c1=document.getElementById('curr1').value, c2=document.getElementById('curr2').value;
-  if(c1 && c2 && c1!==c2){
+  var c1=document.getElementById('curr1').value,c2=document.getElementById('curr2').value;
+  if(c1&&c2&&c1!==c2){
     document.getElementById('calcWrap').style.display='flex';
-    var m=getMarketForPair(c1,c2); if(m) document.getElementById('rate').value=Math.round(m*10000)/10000;
+    var m=getMarketForPair(c1,c2);if(m)document.getElementById('rate').value=Math.round(m*10000)/10000;
     calcT();
-  } else {
+  }else{
     document.getElementById('calcWrap').style.display='none';
     document.getElementById('deliveredAmt').value=document.getElementById('amt1').value;
     document.getElementById('calcResult').innerText=parseAmount(document.getElementById('amt1').value);
   }
-  updateBals(); updateMarketMini();
+  updateBals();updateMarketMini();
 }
-function toggleDelivered(){
-  deliveredFlag=!deliveredFlag;
-  document.getElementById('deliveredSwitch').classList.toggle('off',!deliveredFlag);
-  updateBals();
-}
+function toggleDelivered(){deliveredFlag=!deliveredFlag;document.getElementById('deliveredSwitch').classList.toggle('off',!deliveredFlag);updateBals();}
 function onSenderChange(){
   curGroup='';
-  document.getElementById('amt1').value='';
+  ['amt1','deliveredAmt','recipient','eshar','notes','rate'].forEach(function(id){document.getElementById(id).value='';});
   document.getElementById('fees1').value=0;
-  document.getElementById('deliveredAmt').value='';
-  document.getElementById('recipient').value='';
-  document.getElementById('eshar').value='';
-  document.getElementById('notes').value='';
-  document.getElementById('rate').value='';
   document.getElementById('calcResult').innerText='0';
   document.getElementById('calcWrap').style.display='none';
-  updateBals(); updateMarketMini();
+  updateBals();updateMarketMini();
 }
 function clearForm(){
-  curGroup=''; deliveredFlag=true; op='mul';
+  curGroup='';deliveredFlag=true;op='mul';
   document.getElementById('deliveredSwitch').classList.remove('off');
   document.getElementById('calcWrap').style.display='none';
   document.getElementById('sender').value='';
   document.getElementById('curr1').value='';
   document.getElementById('curr2').value='';
-  ['amt1','fees1','deliveredAmt','recipient','eshar','notes','rate'].forEach(function(id){ document.getElementById(id).value=''; });
+  ['amt1','deliveredAmt','recipient','eshar','notes','rate'].forEach(function(id){document.getElementById(id).value='';});
   document.getElementById('fees1').value=0;
   document.getElementById('calcResult').innerText='0';
   document.getElementById('tasDate').value=new Date().toISOString().substring(0,10);
-  updateBals(); updateMarketMini();
+  updateBals();updateMarketMini();
 }
-function getUndelivered(){
-  return getAllRaw().filter(function(t){
-    if(!isTaslimTx(t)) return false;
-    if(t.delivered===true || t.status==='delivered') return false;
-    return true;
-  });
-}
+function getUndelivered(){return getAllRaw().filter(function(t){return isTaslimTx(t)&&t.delivered!==true&&t.status!=='delivered';});}
 function renderUndelivered(){
   var list=getUndelivered();
-  list.sort(function(a,b){ return String(a.date||'').localeCompare(String(b.date||'')); });
+  list.sort(function(a,b){return String(a.date||'').localeCompare(String(b.date||''));});
   document.getElementById('undeliveredCount').textContent=list.length;
-  var tbody=document.getElementById('undeliveredList');
-  var empty=document.getElementById('undeliveredEmpty');
-  if(!list.length){ tbody.innerHTML=''; if(empty) empty.style.display='block'; return; }
-  if(empty) empty.style.display='none';
+  var tbody=document.getElementById('undeliveredList'),empty=document.getElementById('undeliveredEmpty');
+  if(!list.length){tbody.innerHTML='';empty.style.display='block';return;}
+  empty.style.display='none';
   tbody.innerHTML=list.map(function(t){
-    var pend=parseAmount(t.pendingDeliveredAmount!=null?t.pendingDeliveredAmount:t.deliveredAmount);
+    var pend=numV(t.pendingDeliveredAmount!=null?t.pendingDeliveredAmount:t.deliveredAmount);
     var delCurr=t.deliveredCurrency||t.currency;
     return '<tr><td>'+(t.date||'').substring(0,10)+'</td><td class="bayan">'+getClientNameById(t.client_id)+'</td><td class="bayan">'+(t.recipient||'')+'</td><td>'+getCurLabel(t.currency)+'</td><td>'+fmt(getAmt(t))+'</td><td>'+fmt(getFees(t))+'</td><td>'+getCurLabel(delCurr)+'</td><td>'+(pend?fmt(pend):'—')+'</td><td>'+(t.notes||'')+'</td><td><button class="btnDeliver" onclick="deliverUndelivered(\''+t.id+'\')">تسليم</button></td></tr>';
   }).join('');
 }
 async function deliverUndelivered(id){
-  var all=getAllRaw();
-  var idx=-1; for(var i=0;i<all.length;i++){ if(String(all[i].id)===String(id)){ idx=i; break; } }
-  if(idx===-1) return;
-  var t=all[idx];
-  var curr1=t.currency, curr2=t.deliveredCurrency||curr1;
-  var amt1=getAmt(t);
-  var delAmt=parseAmount(t.pendingDeliveredAmount!=null?t.pendingDeliveredAmount:t.deliveredAmount);
+  var all=getAllRaw(),idx=-1;
+  for(var i=0;i<all.length;i++)if(String(all[i].id)===String(id)){idx=i;break;}
+  if(idx===-1)return;
+  var t=all[idx],curr1=t.currency,curr2=t.deliveredCurrency||curr1,amt1=getAmt(t);
+  var delAmt=numV(t.pendingDeliveredAmount!=null?t.pendingDeliveredAmount:t.deliveredAmount);
   if(!delAmt){
-    if(curr1===curr2) delAmt=amt1;
-    else {
-      var inp=prompt('المبلغ المسلم - '+getCurLabel(curr2), '');
-      if(inp==null) return;
+    if(curr1===curr2)delAmt=amt1;
+    else{
+      var inp=prompt('المبلغ المسلم - '+getCurLabel(curr2),'');
+      if(inp==null)return;
       delAmt=parseAmount(inp);
-      if(!delAmt){ await showWarnMsg('اكتب المبلغ المسلم'); return; }
+      if(!delAmt){await showWarnMsg('اكتب المبلغ المسلم');return;}
     }
   }
-  var ok=true;
-  if(typeof window.askConfirm==='function'){ try{ ok=await window.askConfirm('بدك تسلم هالحوالة لـ '+(t.recipient||'')+' ؟'); }catch(e){ ok=confirm('بدك تسلم هالحوالة لـ '+(t.recipient||'')+' ؟'); } }
-  else { ok=confirm('بدك تسلم هالحوالة لـ '+(t.recipient||'')+' ؟'); }
-  if(!ok) return;
+  var ok=confirm('بدك تسلم هالحوالة لـ '+(t.recipient||'')+' ؟');
+  if(typeof window.askConfirm==='function'){try{ok=await window.askConfirm('بدك تسلم هالحوالة لـ '+(t.recipient||'')+' ؟');}catch(e){}}
+  if(!ok)return;
   var today=new Date().toISOString().substring(0,10);
-  t.delivered=true; t.status='delivered'; t.deliveredDate=today; t.deliveredAmount=delAmt; t.pendingDeliveredAmount=delAmt;
-  if(curr1 && curr2 && curr1!==curr2){
-    var hasEx=false;
-    for(var j=0;j<all.length;j++){ if(all[j].hawalaId===t.hawalaId && all[j].source==='taslim_tasrif') { hasEx=true; break; } }
+  t.delivered=true;t.status='delivered';t.deliveredDate=today;t.deliveredAmount=delAmt;t.pendingDeliveredAmount=delAmt;
+  if(curr1&&curr2&&curr1!==curr2){
+    var hasEx=all.some(function(x){return x.hawalaId===t.hawalaId&&x.source==='taslim_tasrif';});
     if(!hasEx){
-      var exId=(t.hawalaId||t.id)+'_ex';
-      var moveNo=t.moveNo||t.move_no||'';
-      var rate=parseAmount(t.deliveredRate||0);
+      var exId=(t.hawalaId||t.id)+'_ex',moveNo=t.moveNo||t.move_no||'',rate=numV(t.deliveredRate);
       all.push({id:exId+'_out',exchangeId:exId,exGroup:exId,pairId:exId,hawalaId:t.hawalaId,moveNo:moveNo,move_no:moveNo,client_id:0,clientId:0,currency:curr2,type:'out',amount:delAmt,wared:0,sader:delAmt,incoming:0,outgoing:delAmt,fees:0,fee:0,date:today,bayan:'تصريف بيع '+curr2,description:'تصريف بيع '+curr2+' - تسليم حوالة',source:'taslim_tasrif',formType:'exchange',moveType:'exchange',isTasrif:true,tasrif:true,delivered:true,recipient:t.recipient,eshar:t.eshar,notes:t.notes,rate:rate});
       all.push({id:exId+'_in',exchangeId:exId,exGroup:exId,pairId:exId,hawalaId:t.hawalaId,moveNo:moveNo,move_no:moveNo,client_id:0,clientId:0,currency:curr1,type:'in',amount:amt1,wared:amt1,sader:0,incoming:amt1,outgoing:0,fees:0,fee:0,date:today,bayan:'تصريف شراء '+curr1,description:'تصريف شراء '+curr1+' - تسليم حوالة',source:'taslim_tasrif',formType:'exchange',moveType:'exchange',isTasrif:true,tasrif:true,delivered:true,recipient:t.recipient,eshar:t.eshar,notes:t.notes,rate:rate});
     }
   }
-  saveAllRaw(all);
-  renderUndelivered();
-  updateBals();
-  await showCheck();
+  saveAllRaw(all);renderUndelivered();updateBals();await showCheck();
 }
 function buildLists(){
-  var cs=getClients();
   var h='<option value="">-- اختار العميل --</option>';
-  cs.forEach(function(c){ h+='<option value="'+c.id+'">'+(c.name||c.clientName||('عميل '+c.id))+'</option>'; });
+  getClients().forEach(function(c){h+='<option value="'+c.id+'">'+(c.name||c.clientName||('عميل '+c.id))+'</option>';});
   document.getElementById('sender').innerHTML=h;
   document.getElementById('curr1').innerHTML=currOptAll();
   document.getElementById('curr2').innerHTML=currOptAll();
@@ -396,38 +340,32 @@ function buildLists(){
 document.getElementById('fees1').addEventListener('input',updateBals);
 async function saveTaslim(){
   var clientId=document.getElementById('sender').value;
-  if(!clientId){ await showWarnMsg('اختار العميل المرسل بالأول'); return; }
+  if(!clientId){await showWarnMsg('اختار العميل المرسل بالأول');return;}
   var amt1=parseAmount(document.getElementById('amt1').value);
-  if(!amt1){ await showWarnMsg('اكتب المبلغ'); return; }
+  if(!amt1){await showWarnMsg('اكتب المبلغ');return;}
   var curr1=document.getElementById('curr1').value;
-  var curr2=document.getElementById('curr2').value || curr1;
+  var curr2=document.getElementById('curr2').value||curr1;
   var delAmt=parseAmount(document.getElementById('deliveredAmt').value);
-  if(deliveredFlag && !delAmt){ await showWarnMsg('اكتب المبلغ المسلم'); return; }
+  if(deliveredFlag&&!delAmt){await showWarnMsg('اكتب المبلغ المسلم');return;}
   var fees=parseAmount(document.getElementById('fees1').value);
   var rate=parseAmount(document.getElementById('rate').value);
-  var all=getAllRaw(); var date=document.getElementById('tasDate').value; var rec=document.getElementById('recipient').value; var eshar=document.getElementById('eshar').value; var notes=document.getElementById('notes').value;
-  var nid='tas_'+Date.now();
-  var moveNo='';
-  if(typeof window.getNextMoveNo==='function'){
-    try{ moveNo=window.getNextMoveNo(date, all); }catch(e){ moveNo=''; }
-  }
+  var all=getAllRaw(),date=document.getElementById('tasDate').value,rec=document.getElementById('recipient').value,eshar=document.getElementById('eshar').value,notes=document.getElementById('notes').value;
+  var nid='tas_'+Date.now(),moveNo='';
+  if(typeof window.getNextMoveNo==='function'){try{moveNo=window.getNextMoveNo(date,all);}catch(e){}}
   if(!moveNo){
-    var maxN=0; all.forEach(function(t){ var n=parseInt(String(t.moveNo||'').substring(2)||'0',10); if(n>maxN) maxN=n; });
+    var maxN=0;all.forEach(function(t){var n=parseInt(String(t.moveNo||'').substring(2)||'0',10);if(n>maxN)maxN=n;});
     var mk=String(date||'').substring(5,7)||String(new Date().getMonth()+1).padStart(2,'0');
     moveNo=mk+String(maxN+1).padStart(3,'0');
   }
   all.push({id:nid,hawalaId:nid,moveNo:moveNo,move_no:moveNo,client_id:Number(clientId),clientId:Number(clientId),currency:curr1,type:'out',amount:amt1,wared:0,sader:amt1,incoming:0,outgoing:amt1,fees:fees,fee:fees,date:date,bayan:'تسليم حوالة',description:'تسليم حوالة',fromTaslim:true,isTaslim:true,source:'taslim',formSource:'taslim',formType:'taslim',moveType:'taslim',delivered:deliveredFlag,status:deliveredFlag?'delivered':'pending',deliveredDate:date,deliveredAmount:deliveredFlag?delAmt:0,pendingDeliveredAmount:delAmt||0,deliveredCurrency:curr2,deliveredRate:rate,deliveredOp:op,recipient:rec,eshar:eshar,notes:notes});
-  if(deliveredFlag && curr1 && curr2 && curr1!==curr2){
+  if(deliveredFlag&&curr1&&curr2&&curr1!==curr2){
     var exId=nid+'_ex';
     all.push({id:exId+'_out',exchangeId:exId,exGroup:exId,pairId:exId,hawalaId:nid,moveNo:moveNo,move_no:moveNo,client_id:0,clientId:0,currency:curr2,type:'out',amount:delAmt,wared:0,sader:delAmt,incoming:0,outgoing:delAmt,fees:0,fee:0,date:date,bayan:'تصريف بيع '+curr2,description:'تصريف بيع '+curr2+' - تسليم حوالة',source:'taslim_tasrif',formType:'exchange',moveType:'exchange',isTasrif:true,tasrif:true,delivered:true,recipient:rec,eshar:eshar,notes:notes,rate:rate});
     all.push({id:exId+'_in',exchangeId:exId,exGroup:exId,pairId:exId,hawalaId:nid,moveNo:moveNo,move_no:moveNo,client_id:0,clientId:0,currency:curr1,type:'in',amount:amt1,wared:amt1,sader:0,incoming:amt1,outgoing:0,fees:0,fee:0,date:date,bayan:'تصريف شراء '+curr1,description:'تصريف شراء '+curr1+' - تسليم حوالة',source:'taslim_tasrif',formType:'exchange',moveType:'exchange',isTasrif:true,tasrif:true,delivered:true,recipient:rec,eshar:eshar,notes:notes,rate:rate});
   }
-  saveAllRaw(all);
-  await showCheck();
-  clearForm();
-  renderUndelivered();
+  saveAllRaw(all);await showCheck();clearForm();renderUndelivered();
 }
-buildLists(); updateBals(); updateMarketMini();
+buildLists();updateBals();updateMarketMini();
 </script>
 </body>
 </html>
