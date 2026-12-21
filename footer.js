@@ -44,3 +44,4 @@
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build);
   else build();
 })();
+document.addEventListener('click',function(e){var a=e.target.closest('#footer a');if(!a)return;if(localStorage.getItem('sb_sub_ok')==='0'){e.preventDefault();window.top.location.href='admin.html'}},true);
