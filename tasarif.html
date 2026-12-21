@@ -38,6 +38,8 @@ table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;width:100%;
 <div class="modal" id="capModal"><div class="modalBox"><h3 id="capModalTitle"> ترحيل رأس المال</h3><div style="text-align:center;color:#64748b;font-size:13px" id="capModalDate"></div><div id="capCarryNote" style="display:none;background:#fef3c7;padding:8px;border-radius:8px;text-align:center;font-weight:800;color:#92400e;margin-top:10px;font-size:13px"></div><div id="capInputs"></div><div style="display:flex;gap:8px;margin-top:14px"><button class="btn" style="flex:1" onclick="saveCapitalFromModal()">حفظ رأس المال</button><button class="btn2" onclick="closeCapital()">إغلاق</button></div><div style="text-align:center;color:#94a3b8;font-size:12px;margin-top:8px">بتقدر تعدل أي رقم قبل الحفظ - اللي بتحطو صفر بيضل مخفي</div></div></div>
 <div class="modal" id="reportModal"><div class="modalBox" style="max-width:560px"><h3>📊 تقارير</h3><div id="repContent" style="margin-top:12px"></div><div style="display:flex;gap:8px;margin-top:14px"><button class="btn2" style="flex:1" onclick="closeReports()">إغلاق</button></div></div></div>
 <div id="footer"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
 <script src="common.js"></script>
 <script src="header.js"></script>
 <script src="footer.js"></script>
