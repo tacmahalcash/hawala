@@ -20,6 +20,16 @@ body{font-family:system-ui;background:#f1f5f9;margin:0;direction:rtl;text-align:
 .page-box.show{display:block}
 .page-box iframe{width:100%;height:100%;border:none;border-radius:12px;background:#fff;display:block;overflow:auto;-webkit-overflow-scrolling:touch}
 </style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f3d3e">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script>
+if('serviceWorker' in navigator){
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('sw.js').catch(function(){});
+  });
+}
+</script>
 </head>
 <body>
 <div id="header"></div>

@@ -31,6 +31,16 @@ button.main{width:100%;padding:16px;margin:14px 0 5px;border:none;background:#0f
 #confirmYes{background:#16a34a !important}
 #confirmNo{background:#e2e8f0 !important;color:#333 !important}
 </style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f3d3e">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script>
+if('serviceWorker' in navigator){
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('sw.js').catch(function(){});
+  });
+}
+</script>
 </head>
 <body>
 <div id="successOverlay" class="successOverlay"><div class="successBox" id="successBoxContent"></div><div id="confirmBtns"><button id="confirmYes">✓</button><button id="confirmNo">✕</button></div></div>
