@@ -17,7 +17,30 @@ var SB_KEY = 'sb_publishable_H0LgEOQNnPSnVyZaz3PqFA_VXSj4ouQ';
 var _origSet = _set;
 var sbReady = false, sbTimer = null, sbPending = false, sbPulling = false;
 var sbDirty = false, sbPushing = false, sbLastUpdated = '';
-function sbHeaders2(){ return {'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json'}; }
+var sbSession = _get('sb_session', null);
+if(!sbSession || !sbSession.access_token){
+  if(location.pathname.indexOf('login.html') === -1) location.href = 'login.html';
+}
+var SB_UID = sbSession && sbSession.user ? sbSession.user.id : '';
+if(SB_UID && localStorage.getItem('sb_owner') !== SB_UID){
+  localStorage.removeItem('local_clients');
+  localStorage.removeItem('local_transactions');
+  localStorage.removeItem('transactions');
+  localStorage.removeItem('my_currencies');
+  _origSet('local_clients', []); _origSet('local_transactions', []);
+  localStorage.setItem('sb_owner', SB_UID);
+}
+function sbHeaders2(){ return {'apikey':SB_KEY,'Authorization':'Bearer '+(sbSession?sbSession.access_token:SB_KEY),'Content-Type':'application/json'}; }
+async function sbRefresh(){
+  if(!sbSession || !sbSession.refresh_token) return false;
+  try{
+    var r = await fetch(SB_URL + '/auth/v1/token?grant_type=refresh_token', {method:'POST', headers:{'apikey':SB_KEY,'Content-Type':'application/json'}, body:JSON.stringify({refresh_token:sbSession.refresh_token})});
+    if(!r.ok) return false;
+    sbSession = await r.json();
+    localStorage.setItem('sb_session', JSON.stringify(sbSession));
+    return true;
+  }catch(e){ return false; }
+}
 function sbNormCurr(c){
   if(!Array.isArray(c)) return null;
   var out = [];
@@ -30,15 +53,17 @@ function sbNormCurr(c){
   });
   return out.length ? out : null;
 }
-function sbPushSoon(){ if(sbPulling) return; sbDirty = true; if(!sbReady){ sbPending = true; return; } clearTimeout(sbTimer); sbTimer = setTimeout(sbPush, 150); }
+function sbPushSoon(){ if(sbPulling || !SB_UID) return; sbDirty = true; if(!sbReady){ sbPending = true; return; } clearTimeout(sbTimer); sbTimer = setTimeout(sbPush, 150); }
 async function sbPush(){
+  if(!SB_UID) return;
   if(sbPushing){ sbPending = true; return; }
   sbPushing = true;
   try{
     var h = sbHeaders2(); h['Prefer'] = 'resolution=merge-duplicates';
-    var body = {id:'main', data:{clients:_get('local_clients',[]), transactions:_get('local_transactions',[]), currencies:sbNormCurr(_get('my_currencies',null))}, updated_at:new Date().toISOString()};
+    var body = {id:SB_UID, data:{clients:_get('local_clients',[]), transactions:_get('local_transactions',[]), currencies:sbNormCurr(_get('my_currencies',null))}, updated_at:new Date().toISOString()};
     var r = await fetch(SB_URL + '/rest/v1/hawala_data', {method:'POST', headers:h, body:JSON.stringify(body)});
     console.log('sbPush', r.status);
+    if(r.status === 401 && await sbRefresh()){ sbPushing = false; return sbPush(); }
     if(r.ok){ sbDirty = false; sbLastUpdated = body.updated_at; }
     else { sbTimer = setTimeout(sbPush, 3000); }
   }catch(e){ console.log('sbPush error', e); sbTimer = setTimeout(sbPush, 3000); }
@@ -55,14 +80,15 @@ if(!window.__sbHooked){
   };
 }
 async function sbPull(){
-  if(sbDirty || sbPushing) return;
+  if(!SB_UID || sbDirty || sbPushing) return;
   try{
-    var r0 = await fetch(SB_URL + '/rest/v1/hawala_data?id=eq.main&select=updated_at', {headers:sbHeaders2(), cache:'no-store'});
+    var r0 = await fetch(SB_URL + '/rest/v1/hawala_data?id=eq.' + SB_UID + '&select=updated_at', {headers:sbHeaders2(), cache:'no-store'});
+    if(r0.status === 401 && await sbRefresh()) return sbPull();
     var rows0 = await r0.json();
     sbReady = true;
     if(!rows0 || !rows0[0]){ sbPush(); return; }
     if(rows0[0].updated_at === sbLastUpdated){ if(sbPending){ sbPending=false; sbPushSoon(); } return; }
-    var r = await fetch(SB_URL + '/rest/v1/hawala_data?id=eq.main&select=data,updated_at', {headers:sbHeaders2(), cache:'no-store'});
+    var r = await fetch(SB_URL + '/rest/v1/hawala_data?id=eq.' + SB_UID + '&select=data,updated_at', {headers:sbHeaders2(), cache:'no-store'});
     var rows = await r.json();
     if(sbDirty || sbPushing) return;
     if(rows && rows[0] && rows[0].data){
@@ -82,6 +108,7 @@ async function sbPull(){
 sbPull();
 setInterval(function(){ if(!document.hidden) sbPull(); }, 4000);
 window.sbPush = sbPush;
+window.sbLogout = function(){ localStorage.removeItem('sb_session'); location.href = 'login.html'; };
 
 // ===== سطر واحد - دوال موحدة =====
 function getAllLocalTransactions(){ return _get('local_transactions', []); }

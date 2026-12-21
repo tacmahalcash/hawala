@@ -1,269 +1,63 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>تسجيل دخول</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<title>تسجيل الدخول</title>
 <style>
-*{box-sizing:border-box}
-body{font-family:system-ui;background:#0f766e;margin:0;padding:20px;direction:rtl;text-align:right}
-.wrap{max-width:480px;margin:60px auto;background:#fff;padding:30px 24px;border-radius:14px;box-shadow:0 4px 20px rgba(0,0,0,.08);text-align:center}
-h2{color:#0e4a7a;font-size:30px;margin:0 0 20px;line-height:1.4}
-input{width:100%;padding:18px;margin:10px 0;border:none;background:#fbfcfd;border-radius:10px;font-size:20px;font-weight:bold;text-align:right;outline:none}
-button.main{width:100%;padding:16px;margin:14px 0 5px;border:none;background:#0f766e;color:#fff;border-radius:10px;font-size:24px;font-weight:bold;cursor:pointer}
-.link{color:#1a8fb5;font-weight:bold;cursor:pointer;font-size:19px;display:block;margin-top:14px}
-.msg{color:#dc2626;text-align:center;font-weight:bold;display:none;margin-top:10px}
-.ok{color:#16a34a}
-.successOverlay{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:center;justify-content:center;flex-direction:column;gap:16px;z-index:50000}
-.successOverlay.show{display:flex}
-.successBox{background:#fff;border-radius:50%;width:180px;height:180px;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 40px rgba(0,0,0,.3);transform:scale(.5);opacity:0;transition:all .25s ease}
-.successOverlay.show .successBox{transform:scale(1);opacity:1}
-.animCircle{stroke-width:4;fill:none;stroke-dasharray:290;stroke-dashoffset:290;stroke-linecap:round}
-.animLine,.animLine2{stroke-width:6;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60}
-.successOverlay.show .animCircle{animation:drawCircle .6s ease forwards}
-.successOverlay.show .animLine{animation:drawCheck .4s .5s ease forwards}
-.successOverlay.show .animLine2{animation:drawCheck .4s .75s ease forwards}
-@keyframes drawCircle{to{stroke-dashoffset:0}}
-@keyframes drawCheck{to{stroke-dashoffset:0}}
-#confirmBtns{display:none;gap:14px}
-#confirmBtns button{width:64px;height:64px;border-radius:50%;font-size:28px;padding:0;display:flex;align-items:center;justify-content:center}
-#confirmYes{background:#16a34a !important}
-#confirmNo{background:#e2e8f0 !important;color:#333 !important}
+body{font-family:sans-serif;background:#f1f5f9;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0}
+.box{background:#fff;padding:28px;border-radius:16px;width:320px;max-width:90vw;box-shadow:0 4px 20px rgba(0,0,0,.08)}
+h2{text-align:center;margin:0 0 18px}
+input{width:100%;padding:12px;margin:6px 0;border:1px solid #cbd5e1;border-radius:10px;box-sizing:border-box;font-size:16px}
+button{width:100%;padding:13px;margin-top:10px;border:none;border-radius:10px;font-size:17px;font-weight:700;cursor:pointer}
+#loginBtn{background:#16a34a;color:#fff}
+#signupBtn{background:#e2e8f0;color:#111}
+#msg{text-align:center;margin-top:14px;font-weight:700;line-height:1.6}
 </style>
 </head>
 <body>
-<div id="successOverlay" class="successOverlay"><div class="successBox" id="successBoxContent"></div><div id="confirmBtns"><button id="confirmYes">✓</button><button id="confirmNo">✕</button></div></div>
-<div class="wrap">
-<h2>🔐  HAWALAT</h2>
-<div id="loginBox">
-<input id="email" type="email" placeholder="E.mail">
-<input id="pass" type="password" placeholder="........">
-<button class="main" onclick="doLogin()" id="btnLogin">دخول</button>
-<span class="link" onclick="showSignup()">➕ إنشاء حساب جديد</span>
-<span class="link" style="color:#666;font-size:16px" onclick="forgot()">هل نسيت كلمة السر؟</span>
+<div class="box">
+<h2>تسجيل الدخول</h2>
+<input id="email" type="email" placeholder="الإيميل">
+<input id="pass" type="password" placeholder="كلمة السر">
+<button id="loginBtn">دخول</button>
+<button id="signupBtn">إنشاء حساب جديد</button>
+<div id="msg"></div>
 </div>
-<div id="signupBox" style="display:none">
-<h2 style="font-size:24px">✨ إنشاء حساب جديد</h2>
-<input type="text" id="signupUsername" placeholder="اسم المستخدم" required>
-<input id="newEmail" type="email" placeholder="الايميل الجديد">
-<input id="newPass" type="password" placeholder="كلمة سر جديدة">
-<input id="newPass2" type="password" placeholder="أعد كلمة السر">
-<button class="main" onclick="doSignup()" id="btnSignup">إنشاء الحساب</button>
-<span class="link" onclick="showLogin()">← رجوع لتسجيل الدخول</span>
-</div>
-<p id="msg" class="msg"></p>
-</div>
-<script src="config.js"></script>
 <script>
-function buildSvg(type){
-  var color='#16a34a'; var inner='';
-  if(type==='success'){ color='#16a34a'; inner='<path class="animLine" d="M30 52 L45 66 L72 34" stroke="'+color+'"/>'; }
-  else if(type==='error'){ color='#dc2626'; inner='<path class="animLine" d="M35 35 L65 65" stroke="'+color+'"/><path class="animLine2" d="M65 35 L35 65" stroke="'+color+'"/>'; }
-  else if(type==='warning'){ color='#f59e0b'; inner='<path class="animLine" d="M50 32 L50 58" stroke="'+color+'"/><path class="animLine2" d="M50 68 L50 70" stroke="'+color+'"/>'; }
-  return '<svg width="120" height="120" viewBox="0 0 100 100"><circle class="animCircle" cx="50" cy="50" r="46" stroke="'+color+'"/>'+inner+'</svg>';
+var SB_URL='https://epiyxiedashqzpltaklc.supabase.co';
+var SB_KEY='sb_publishable_H0LgEOQNnPSnVyZaz3PqFA_VXSj4ouQ';
+function msg(t,c){var m=document.getElementById('msg');m.textContent=t;m.style.color=c||'#111';}
+async function authFetch(path,body){
+  var r=await fetch(SB_URL+path,{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  var d=await r.json().catch(function(){return{};});
+  return {ok:r.ok,data:d};
 }
-function showIcon(type){
-  return new Promise(function(resolve){
-    var overlay=document.getElementById('successOverlay');
-    var box=document.getElementById('successBoxContent');
-    var btns=document.getElementById('confirmBtns');
-    btns.style.display='none';
-    overlay.classList.remove('show'); void overlay.offsetWidth;
-    box.innerHTML=buildSvg(type||'success');
-    overlay.classList.add('show');
-    setTimeout(function(){ overlay.classList.remove('show'); resolve(true); },1300);
-    overlay.onclick=function(e){ if(e.target===overlay){ overlay.classList.remove('show'); overlay.onclick=null; resolve(true); } };
-  });
-}
-function askConfirm(msg, title){
-  return new Promise(function(resolve){
-    var overlay=document.getElementById('successOverlay');
-    var box=document.getElementById('successBoxContent');
-    var btns=document.getElementById('confirmBtns');
-    var yes=document.getElementById('confirmYes');
-    var no=document.getElementById('confirmNo');
-    overlay.classList.remove('show'); void overlay.offsetWidth;
-    box.innerHTML=buildSvg('warning');
-    btns.style.display='flex';
-    overlay.classList.add('show');
-    var done=function(v){ overlay.classList.remove('show'); btns.style.display='none'; yes.onclick=null; no.onclick=null; overlay.onclick=null; resolve(v); };
-    yes.onclick=function(){done(true)};
-    no.onclick=function(){done(false)};
-    overlay.onclick=function(e){ if(e.target===overlay) done(false); };
-  });
-}
-function showSignup(){ document.getElementById('loginBox').style.display='none'; document.getElementById('signupBox').style.display='block'; document.getElementById('msg').style.display='none'; }
-function showLogin(){ document.getElementById('signupBox').style.display='none'; document.getElementById('loginBox').style.display='block'; document.getElementById('msg').style.display='none'; }
-function saveUsername(name, email){
-  if(name){
-    localStorage.setItem('currentUser', name);
-    if(email) localStorage.setItem('username_' + email, name);
-  }
-}
-// FIX: اذا ما الو profile - نعملو واحد مع رقم جديد اتوماتيك
-async function ensureProfile(user, fallbackName){
-  if(!user) return null;
-  try{
-    var email = user.email;
-    var username = user.user_metadata?.username || user.user_metadata?.display_name || fallbackName || localStorage.getItem('username_' + email) || email.split('@')[0];
-    const { data } = await supabaseClient.from('profiles').select('username, user_number').eq('id', user.id).maybeSingle();
-    if(data){
-      if(data.username) saveUsername(data.username, email);
-      if(data.user_number) localStorage.setItem('currentUserNumber', data.user_number);
-      return data;
-    }
-    // ما الو profile - نجيب اكبر رقم ونزيد 1
-    const { data: maxRow } = await supabaseClient.from('profiles').select('user_number').order('user_number',{ascending:false}).limit(1).maybeSingle();
-    var nextNum = (maxRow && maxRow.user_number ? maxRow.user_number : 0) + 1;
-    const { data: created } = await supabaseClient.from('profiles').insert({ id: user.id, email: email, username: username, user_number: nextNum }).select().single();
-    if(created){
-      saveUsername(created.username, email);
-      localStorage.setItem('currentUserNumber', created.user_number);
-      return created;
-    }
-    // اذا فشل الـ insert بسبب RLS - جرب بالايميل
-    if(username) saveUsername(username, email);
-  }catch(e){}
-  if(fallbackName) saveUsername(fallbackName, user.email);
-  return null;
-}
-async function loadProfile(email, fallbackName){
-  try{
-    const { data } = await supabaseClient.from('profiles').select('username, user_number').eq('email', email).single();
-    if(data){
-      if(data.username) saveUsername(data.username, email);
-      if(data.user_number) localStorage.setItem('currentUserNumber', data.user_number);
-      return data;
-    }
-  }catch(e){}
-  if(fallbackName) saveUsername(fallbackName, email);
-  return null;
-}
-async function needPay(user){
-  if(!user) return false;
-  if((user.email||'').toLowerCase().trim() === ADMIN_EMAIL) return false;
-  try{
-    let { data: sub, error } = await supabaseClient.from('subscriptions').select('*').eq('user_id', user.id).order('created_at',{ascending:false}).limit(1).maybeSingle();
-    if(error) return true;
-    if(!sub) return true;
-    if(sub.status !== 'active') return true;
-    if(sub.plan && !String(sub.plan).includes('lifetime') && sub.end_date && sub.end_date <= new Date().toISOString().substring(0,10)) return true;
-    return false;
-  }catch(e){ return true; }
-}
-function showPayMsg(){
-  return askConfirm('اشتراكك منتهي - بدك تروح عالدفع؟', 'دفع');
-}
-// تأكيد الايميل - لما يرجع من الرابط - FIX: دعم code + token_hash + access_token
-(async function handleEmailLink(){
-  try{
-    var params = new URLSearchParams(window.location.search);
-    var hashParams = new URLSearchParams((window.location.hash||'').replace('#',''));
-    var code = params.get('code') || hashParams.get('code');
-    var token_hash = params.get('token_hash') || hashParams.get('token_hash');
-    var type = params.get('type') || hashParams.get('type');
-    var access_token = hashParams.get('access_token');
-    if(window.supabaseClient && (code || token_hash || access_token)){
-      var res = { error: null };
-      if(token_hash && type){
-        res = await supabaseClient.auth.verifyOtp({ token_hash: token_hash, type: type });
-      } else if(code){
-        res = await supabaseClient.auth.exchangeCodeForSession(code);
-      } else if(access_token){
-        // الرابط جاي بـ access_token جاهز - supabase بيحفظو لحالو
-      }
-      if(!res.error){
-        window.history.replaceState({}, '', 'login.html');
-        var m = document.getElementById('msg');
-        m.style.display='block'; m.className='msg ok'; m.innerText='تم تأكيد الايميل ✅ سجل دخول هلا';
-        // بعد التأكيد - اذا في جلسة - اعمل profile
-        try{
-          const { data } = await supabaseClient.auth.getSession();
-          if(data.session?.user) await ensureProfile(data.session.user, '');
-        }catch(e){}
-      }
-    }
-  }catch(e){}
-})();
-async function checkAlreadyLogged(){
-  try{
-    if(localStorage.getItem('justLoggedOut')){ localStorage.removeItem('justLoggedOut'); return; }
-    if(window.supabaseClient){
-      const { data } = await supabaseClient.auth.getSession();
-      if(data.session){
-        const u = data.session.user;
-        const fallback = u?.user_metadata?.username || u?.user_metadata?.display_name || localStorage.getItem('username_' + u.email) || '';
-        await ensureProfile(u, fallback);
-        if(await needPay(u)){
-          location.replace('admin.html');
-        } else {
-          location.replace('index.html');
-        }
-      }
-    }
-  }catch(e){}
-}
-window.addEventListener('pageshow', checkAlreadyLogged);
-checkAlreadyLogged();
-async function doLogin(){
+document.getElementById('signupBtn').onclick=async function(){
   var email=document.getElementById('email').value.trim();
   var pass=document.getElementById('pass').value;
-  var msg=document.getElementById('msg'); var btn=document.getElementById('btnLogin');
-  if(!email||!pass){ msg.style.display='block'; msg.innerText='اكتب الايميل وكلمة السر'; return; }
-  btn.innerText='جاري الدخول...'; btn.disabled=true;
-  try{
-    const { data, error } = await supabaseClient.auth.signInWithPassword({ email: email, password: pass });
-    if(error){ msg.style.display='block'; msg.innerText='خطأ: '+error.message; btn.innerText='دخول'; btn.disabled=false; return; }
-    const user = data.user || data.session?.user;
-    const fallback = user?.user_metadata?.username || user?.user_metadata?.display_name || localStorage.getItem('username_' + email) || email.split('@')[0];
-    await ensureProfile(user, fallback);
-    try{ localStorage.removeItem('justLoggedOut'); sessionStorage.setItem('appStarted','1'); }catch(e){}
-    if(await needPay(user)){
-      let go = await showPayMsg();
-      if(go) location.replace('admin.html');
-      else { btn.innerText='دخول'; btn.disabled=false; }
-    } else {
-      location.replace('index.html');
-    }
-  }catch(e){ msg.style.display='block'; msg.innerText='صار خطأ، جرب مرة تانية'; btn.innerText='دخول'; btn.disabled=false; }
-}
-async function doSignup(){
-  var username=document.getElementById('signupUsername').value.trim();
-  var email=document.getElementById('newEmail').value.trim();
-  var p1=document.getElementById('newPass').value;
-  var p2=document.getElementById('newPass2').value;
-  var msg=document.getElementById('msg'); var btn=document.getElementById('btnSignup');
-  if(!username){ msg.style.display='block'; msg.innerText='اكتب اسم المستخدم أولاً'; return; }
-  if(!email||!p1){ msg.style.display='block'; msg.innerText='اكتب الايميل وكلمة السر'; return; }
-  if(p1!==p2){ msg.style.display='block'; msg.innerText='كلمتا السر مو متطابقين'; return; }
-  if(p1.length<6){ msg.style.display='block'; msg.innerText='كلمة السر لازم 6 أحرف على الأقل'; return; }
-  btn.innerText='جاري إنشاء الحساب...'; btn.disabled=true;
-  try{
-    const { error } = await supabaseClient.auth.signUp({ 
-      email: email, 
-      password: p1,
-      options: { 
-        data: { username: username, display_name: username },
-        emailRedirectTo: 'https://tacmahalcash.github.io/mohasaba/login.html'
-      }
-    });
-    if(error){ msg.style.display='block'; msg.innerText='خطأ: '+error.message; btn.innerText='إنشاء الحساب'; btn.disabled=false; return; }
-    saveUsername(username, email);
-    msg.style.display='block'; msg.className='msg ok'; msg.innerText='تم إنشاء الحساب بنجاح ✅ افتح ايميلك واضغط رابط التأكيد - بعدين سجل دخول';
-    btn.innerText='إنشاء الحساب'; btn.disabled=false;
-    setTimeout(showLogin, 2000);
-  }catch(e){ msg.style.display='block'; msg.innerText='صار خطأ، جرب مرة تانية'; btn.innerText='إنشاء الحساب'; btn.disabled=false; }
-}
-async function forgot(){
+  if(!email||pass.length<6){msg('حط إيميل وكلمة سر 6 أحرف على الأقل','#dc2626');return;}
+  msg('جاري إنشاء الحساب...');
+  var r=await authFetch('/auth/v1/signup',{email:email,password:pass});
+  if(!r.ok){msg(r.data.msg||r.data.message||'صار خطأ','#dc2626');return;}
+  msg('تم إنشاء الحساب. افتح إيميلك واضغط رابط التأكيد، وبعدا انتظر تفعيل الإدارة ثم سجل دخول.','#16a34a');
+};
+document.getElementById('loginBtn').onclick=async function(){
   var email=document.getElementById('email').value.trim();
-  var msg=document.getElementById('msg');
-  if(!email){ msg.style.display='block'; msg.innerText='اكتب ايميلك أولاً فوق'; return; }
-  const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
-    redirectTo: 'https://tacmahalcash.github.io/mohasaba/reset-password.html'
-  });
-  if(error){ msg.style.display='block'; msg.innerText=error.message; } else { msg.style.display='block'; msg.className='msg ok'; msg.innerText='بعتنا رابط على ايميلك ✅ افتحو وكتب كلمة جديدة'; }
-}
+  var pass=document.getElementById('pass').value;
+  msg('جاري الدخول...');
+  var r=await authFetch('/auth/v1/token?grant_type=password',{email:email,password:pass});
+  if(!r.ok){msg('الإيميل أو كلمة السر غلط، أو لسا ما أكدت الإيميل','#dc2626');return;}
+  var s=r.data;
+  var pr=await fetch(SB_URL+'/rest/v1/profiles?id=eq.'+s.user.id+'&select=status,expires_at',{
+    headers:{'apikey':SB_KEY,'Authorization':'Bearer '+s.access_token}});
+  var rows=await pr.json();
+  var p=rows&&rows[0];
+  if(!p||p.status!=='active'){msg('حسابك لسا بانتظار تفعيل الإدارة','#f59e0b');return;}
+  if(p.expires_at&&new Date(p.expires_at)<new Date()){msg('انتهى اشتراكك، تواصل مع الإدارة','#dc2626');return;}
+  localStorage.setItem('sb_session',JSON.stringify(s));
+  location.href='index.html';
+};
 </script>
 </body>
 </html>
