@@ -8,60 +8,41 @@
 <script src="config.js"></script>
 <style>
 *{box-sizing:border-box}
-body{font-family:system-ui;background:#fff;margin:0;padding:0;padding-top:48px;padding-bottom:58px;direction:rtl;text-align:right;font-size:18px;overflow-x:hidden;min-height:100dvh}
-.wrap{width:100%;max-width:820px;margin:0 auto;padding:4px 10px;min-height:calc(100dvh - 48px - 58px);display:flex;flex-direction:column}
-.card{background:#fff;border-radius:10px;padding:8px 10px;margin-bottom:8px;overflow:hidden;display:flex;flex-direction:column;gap:6px}
-input,select,button{width:100%;padding:8px 10px;margin:4px 0;border:2px solid #ddd;border-radius:8px;font-size:18px;box-sizing:border-box;max-width:100%;font-weight:bold}
-button{background:#0f766e;color:#fff;border:none;font-weight:bold;font-size:18px}
+html,body{overflow-x:hidden;max-width:100%}
+body{font-family:system-ui;background:#fff;margin:0;padding:0;padding-top:48px;padding-bottom:58px;direction:rtl;text-align:right;font-size:16px;min-height:100dvh}
+.wrap{width:100%;max-width:820px;margin:0 auto;padding:2px 4px;min-height:calc(100dvh - 48px - 58px);display:flex;flex-direction:column}
+.card{background:#fff;border-radius:10px;padding:6px;margin-bottom:5px;overflow:hidden;display:flex;flex-direction:column;gap:4px}
+input,select,button{width:100%;padding:8px;margin:3px 0;border:2px solid #ddd;border-radius:8px;font-size:16px;box-sizing:border-box;max-width:100%;font-weight:bold}
+button{background:#0f766e;color:#fff;border:none;font-weight:bold;font-size:16px}
 button.cancel{background:#64748b}
 button.btn-green{background:#0f766e}
-h2{font-size:20px;margin:4px 0}
-h3{font-size:20px;margin:4px 0}
-p{font-size:17px;font-weight:bold;margin:6px 0 2px}
-.table-wrap{overflow:hidden;width:100%}
-table{width:100%;border-collapse:collapse;table-layout:fixed}
-th{background:#0f766e;color:#fff;padding:10px 4px;font-size:16px;text-align:center;vertical-align:middle}
-td{padding:10px 4px;border-bottom:1px solid #eee;font-size:16px;text-align:center;vertical-align:middle;font-weight:bold;word-break:break-word}
+h2{font-size:17px;margin:2px 0}
+h3{font-size:17px;margin:2px 0}
+p{font-size:15px;font-weight:bold;margin:4px 0 2px}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;width:100%}
+table{width:100%;min-width:520px;border-collapse:collapse;table-layout:fixed}
+th{background:#0f766e;color:#fff;padding:8px 4px;font-size:14px;text-align:center;vertical-align:middle;white-space:nowrap}
+td{padding:8px 4px;border-bottom:1px solid #eee;font-size:14px;text-align:center;vertical-align:middle;font-weight:bold;word-break:break-word}
 th:nth-child(1),td:nth-child(1){width:22%}
 th:nth-child(2),td:nth-child(2){width:38%}
 th:nth-child(3),td:nth-child(3){width:20%}
 th:nth-child(4),td:nth-child(4){width:20%}
 td:nth-child(2){direction:ltr;text-align:center}
-.icon-btn{width:auto;background:none;border:0;font-size:20px;cursor:pointer;padding:2px 6px;color:#000}
+.icon-btn{width:auto;background:none;border:0;font-size:18px;cursor:pointer;padding:2px 4px;color:#000}
 .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99;align-items:center;justify-content:center;padding:16px}
 .modal.open{display:flex}
-.modal-box{background:#fff;width:100%;max-width:420px;border-radius:16px;padding:20px}
-label{font-weight:bold;font-size:17px;display:block;margin-top:10px}
-.btn-row{display:flex;gap:10px;margin-top:16px}
+.modal-box{background:#fff;width:100%;max-width:420px;border-radius:14px;padding:14px}
+label{font-weight:bold;font-size:15px;display:block;margin-top:8px}
+.btn-row{display:flex;gap:8px;margin-top:12px}
 .btn-row button{flex:1}
 .btn-save{background:#0f766e;color:#fff}
 .btn-cancel{background:#64748b;color:#fff}
-.subBox{background:#f8fafc;border-radius:10px;padding:10px;font-size:17px;font-weight:bold;line-height:1.7}
-
-/* ===== منسوخ من index.html بالضبط - نفس الاشارة ===== */
-.successOverlay{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:center;justify-content:center;flex-direction:column;gap:16px;z-index:20000}
-.successOverlay.show{display:flex}
-.successBox{background:#fff;border-radius:50%;width:180px;height:180px;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 40px rgba(0,0,0,.3);transform:scale(.5);opacity:0;transition:all .25s ease}
-.successOverlay.show .successBox{transform:scale(1);opacity:1}
-.animCircle{stroke-width:4;fill:none;stroke-dasharray:290;stroke-dashoffset:290;stroke-linecap:round}
-.animLine,.animLine2{stroke-width:6;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60}
-.successOverlay.show .animCircle{animation:drawCircle .6s ease forwards}
-.successOverlay.show .animLine{animation:drawCheck .4s .5s ease forwards}
-.successOverlay.show .animLine2{animation:drawCheck .4s .75s ease forwards}
-@keyframes drawCircle{to{stroke-dashoffset:0}}
-@keyframes drawCheck{to{stroke-dashoffset:0}}
-#confirmBtns{display:none;gap:14px}
-#confirmBtns button{width:64px;height:64px;border-radius:50%;font-size:28px;padding:0;display:flex;align-items:center;justify-content:center}
-#confirmYes{background:#16a34a !important}
-#confirmNo{background:#e2e8f0 !important;color:#333 !important}
+.subBox{background:#f8fafc;border-radius:8px;padding:8px;font-size:15px;font-weight:bold;line-height:1.6}
 </style>
 </head>
 <body>
 <div id="header"></div>
 <script src="header.js"></script>
-
-<!-- نفس اشارة index.html -->
-<div id="successOverlay" class="successOverlay"><div class="successBox" id="successBoxContent"></div><div id="confirmBtns"><button id="confirmYes">✓</button><button id="confirmNo">✕</button></div></div>
 
 <div class="wrap">
 <div class="card">
@@ -84,6 +65,7 @@ label{font-weight:bold;font-size:17px;display:block;margin-top:10px}
 
 <div id="footer"></div>
 <script src="footer.js"></script>
+<script src="common.js"></script>
 
 <div class="modal" id="modal">
 <div class="modal-box">
@@ -110,51 +92,6 @@ label{font-weight:bold;font-size:17px;display:block;margin-top:10px}
 var editingId = null;
 async function getOwner(){ var r = await supabaseClient.auth.getUser(); return r.data && r.data.user ? r.data.user.id : null; }
 
-// ===== نفس اشارة index.html - SVG دائرة + صح بتنرسم =====
-function buildSvg(type){
-  var color = '#16a34a'; var inner = '';
-  if(type==='success'){ color='#16a34a'; inner='<path class="animLine" d="M30 52 L45 66 L72 34" stroke="'+color+'"/>'; }
-  else if(type==='error'){ color='#dc2626'; inner='<path class="animLine" d="M35 35 L65 65" stroke="'+color+'"/><path class="animLine2" d="M65 35 L35 65" stroke="'+color+'"/>'; }
-  else if(type==='warning'){ color='#f59e0b'; inner='<path class="animLine" d="M50 32 L50 58" stroke="'+color+'"/><path class="animLine2" d="M50 68 L50 70" stroke="'+color+'"/>'; }
-  return '<svg width="120" height="120" viewBox="0 0 100 100"><circle class="animCircle" cx="50" cy="50" r="46" stroke="'+color+'"/>'+inner+'</svg>';
-}
-function showIcon(type){
-  return new Promise(function(resolve){
-    var overlay=document.getElementById('successOverlay');
-    var box=document.getElementById('successBoxContent');
-    var btns=document.getElementById('confirmBtns');
-    btns.style.display='none';
-    // اعادة تشغيل الانيميشن - متل index
-    overlay.classList.remove('show');
-    void overlay.offsetWidth;
-    box.innerHTML = buildSvg(type||'success');
-    overlay.classList.add('show');
-    setTimeout(function(){ overlay.classList.remove('show'); resolve(true); },1300);
-    overlay.onclick=function(e){ if(e.target===overlay){ overlay.classList.remove('show'); overlay.onclick=null; resolve(true); } };
-  });
-}
-function showSuccess(){ return showIcon('success'); }
-function showCancel(){ return showIcon('error'); }
-function showAlertMsg(msg,title,type){ return showIcon(type||'error'); }
-
-function askConfirmIcon(){
-  return new Promise(function(resolve){
-    var overlay=document.getElementById('successOverlay');
-    var box=document.getElementById('successBoxContent');
-    var btns=document.getElementById('confirmBtns');
-    var yes=document.getElementById('confirmYes');
-    var no=document.getElementById('confirmNo');
-    overlay.classList.remove('show'); void overlay.offsetWidth;
-    box.innerHTML = buildSvg('warning');
-    btns.style.display='flex';
-    overlay.classList.add('show');
-    var done=function(v){ overlay.classList.remove('show'); btns.style.display='none'; yes.onclick=null; no.onclick=null; overlay.onclick=null; resolve(v); };
-    yes.onclick=function(){done(true)};
-    no.onclick=function(){done(false)};
-    overlay.onclick=function(e){ if(e.target===overlay) done(false); };
-  });
-}
-
 async function getLimitInfo(ownerId){
   var countRes = await supabaseClient.from('team_members').select('id').eq('owner_id',ownerId).eq('is_active',true);
   var current = countRes.data ? countRes.data.length : 0;
@@ -164,9 +101,9 @@ async function getLimitInfo(ownerId){
   return {current:current, maxTotal:maxTotal, allowed:allowed};
 }
 async function openModal(){
-  var ownerId = await getOwner(); if(!ownerId){ await showIcon('error'); return; }
+  var ownerId = await getOwner(); if(!ownerId){ await showWarnMsg('سجل دخول بالأول'); return; }
   var info = await getLimitInfo(ownerId);
-  if(info.current >= info.allowed){ await showIcon('error'); return; }
+  if(info.current >= info.allowed){ await showWarnMsg('وصلت لحد الموظفين بحزمة اشتراكك'); return; }
   editingId=null; document.getElementById('modalTitle').innerText='➕ اضافة موظف'; document.getElementById('empName').value=''; document.getElementById('empEmail').value=''; document.getElementById('empPass').value=''; document.getElementById('empPass').placeholder='كلمة السر'; document.getElementById('empRole').value='employee'; document.getElementById('mainBtn').innerText='حفظ'; document.getElementById('modal').classList.add('open');
 }
 function closeModal(){ document.getElementById('modal').classList.remove('open'); editingId=null; }
@@ -190,32 +127,32 @@ async function load(){
 }
 function editEmp(id,name,email,role){ editingId=id; document.getElementById('modalTitle').innerText='✏️ تعديل موظف'; document.getElementById('empName').value=name; document.getElementById('empEmail').value=email; document.getElementById('empRole').value=role||'employee'; document.getElementById('empPass').value=''; document.getElementById('empPass').placeholder='اتركها فاضية اذا ما بدك تغيرها'; document.getElementById('mainBtn').innerText='💾 حفظ التعديل'; document.getElementById('modal').classList.add('open'); }
 async function saveEmployee(){
-  var ownerId = await getOwner(); if(!ownerId){ await showIcon('error'); return; }
+  var ownerId = await getOwner(); if(!ownerId){ await showWarnMsg('سجل دخول بالأول'); return; }
   var name=document.getElementById('empName').value.trim(); var email=document.getElementById('empEmail').value.trim().toLowerCase(); var pass=document.getElementById('empPass').value.trim(); var role=document.getElementById('empRole').value;
-  if(!name||!email){ await showIcon('error'); return; }
+  if(!name||!email){ await showWarnMsg('اكتب اسم الموظف وايميلو'); return; }
   if(editingId){
     var upd={name:name,email:email,role:role}; if(pass) upd.password=pass;
     var u=await supabaseClient.from('team_members').update(upd).eq('id',editingId);
-    if(u.error){ await showIcon('error'); return; }
+    if(u.error){ await showWarnMsg('ما انحفظ التعديل'); return; }
     closeModal(); load();
-    await showIcon('success');
+    await showCheck();
     return;
   }
-  if(!pass){ await showIcon('error'); return; }
+  if(!pass){ await showWarnMsg('اكتب كلمة سر الموظف'); return; }
   var info = await getLimitInfo(ownerId);
-  if(info.current>=info.allowed){ await showIcon('error'); return; }
+  if(info.current>=info.allowed){ await showWarnMsg('وصلت لحد الموظفين بحزمة اشتراكك'); return; }
   var ins = await supabaseClient.from('team_members').insert([{owner_id:ownerId,name:name,email:email,password:pass,role:role,is_active:true}]);
-  if(ins.error){ await showIcon('error'); return; }
+  if(ins.error){ await showWarnMsg('ما انضاف الموظف'); return; }
   closeModal(); load();
-  await showIcon('success');
+  await showCheck();
 }
 async function delEmp(id){
-  var ok = await askConfirmIcon();
-  if(!ok){ await showIcon('error'); return; }
+  var ok = await askConfirm('بدك تحذف هالموظف؟');
+  if(!ok) return;
   var d = await supabaseClient.from('team_members').update({is_active:false}).eq('id',id);
-  if(d.error){ await showIcon('error'); return; }
+  if(d.error){ await showWarnMsg('ما انحذف الموظف'); return; }
   load();
-  await showIcon('success');
+  await showCheck();
 }
 document.getElementById('modal').addEventListener('click',function(e){ if(e.target.id==='modal') closeModal(); });
 load();

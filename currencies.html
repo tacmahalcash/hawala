@@ -7,48 +7,31 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{font-family:system-ui;background:#fff;margin:0;padding:0;padding-top:48px;padding-bottom:58px;direction:rtl;text-align:right;font-size:18px;overflow-x:hidden;min-height:100dvh}
-.wrap{width:100%;max-width:820px;margin:0 auto;padding:4px 10px;min-height:calc(100dvh - 48px - 58px);display:flex;flex-direction:column;padding-bottom:110px}
-.card{background:#fff;border-radius:10px;padding:8px 10px;margin-bottom:8px;overflow:hidden;display:flex;flex-direction:column;gap:6px}
-.top{padding:8px 2px 10px;flex-shrink:0;background:#fff}
-h2{color:#0f766e;font-size:22px;text-align:center;margin:0 0 4px}
-.sub{text-align:center;color:#64748b;font-weight:bold;margin-bottom:10px;font-size:15px}
-.search{width:100%;padding:13px 14px;background:#eaf2fa;border:2px solid #ddd;border-radius:10px;font-size:17px;font-weight:bold;outline:none;box-sizing:border-box}
+html,body{overflow-x:hidden;max-width:100%}
+body{font-family:system-ui;background:#fff;margin:0;padding:0;padding-top:48px;padding-bottom:58px;direction:rtl;text-align:right;font-size:16px;min-height:100dvh}
+.wrap{width:100%;max-width:820px;margin:0 auto;padding:2px 4px;min-height:calc(100dvh - 48px - 58px);display:flex;flex-direction:column;padding-bottom:86px}
+.card{background:#fff;border-radius:10px;padding:4px;margin-bottom:5px;overflow:hidden;display:flex;flex-direction:column;gap:4px}
+.top{padding:4px 2px 6px;flex-shrink:0;background:#fff}
+h2{color:#0f766e;font-size:18px;text-align:center;margin:0 0 2px}
+.sub{text-align:center;color:#64748b;font-weight:bold;margin-bottom:6px;font-size:13px}
+.search{width:100%;padding:8px 10px;background:#eaf2fa;border:2px solid #ddd;border-radius:8px;font-size:15px;font-weight:bold;outline:none;box-sizing:border-box}
 table{width:100%;border-collapse:collapse}
-th{background:#0f766e;color:#fff;padding:12px 10px;font-size:17px;position:sticky;top:48px;z-index:5;text-align:center}
-td{padding:12px 10px;border-bottom:1px solid #e2e8f0;font-size:17px;font-weight:bold;text-align:center}
+th{background:#0f766e;color:#fff;padding:8px 6px;font-size:14px;position:sticky;top:48px;z-index:5;text-align:center;white-space:nowrap}
+td{padding:8px 6px;border-bottom:1px solid #e2e8f0;font-size:15px;font-weight:bold;text-align:center}
 td:first-child{text-align:right}
 tr.curr-row{cursor:pointer}
 tr.curr-row.selected td{background:#dcfce7 !important}
 tr:nth-child(even) td{background:#f8fafc}
-.group td{background:#eaf2fa !important;color:#0f766e;text-align:right}
-.group-mine td{background:#dcfce7 !important;color:#166534;text-align:right;font-size:18px}
-input[type=checkbox]{width:26px;height:26px;accent-color:#0f766e;cursor:pointer;pointer-events:none}
+.group td{background:#eaf2fa !important;color:#0f766e;text-align:right;font-size:14px}
+.group-mine td{background:#dcfce7 !important;color:#166534;text-align:right;font-size:15px}
+input[type=checkbox]{width:22px;height:22px;accent-color:#0f766e;cursor:pointer;pointer-events:none}
 .scroll{flex:1;overflow-y:visible;padding:0 2px}
-.saveBar{position:fixed;bottom:58px;left:0;right:0;max-width:820px;margin:0 auto;padding:10px 10px 8px;background:#fff;border-top:1px solid #e2e8f0;z-index:90;box-shadow:0 -4px 16px rgba(0,0,0,.08)}
-.saveBar button{width:100%;padding:15px;border:none;background:#0f766e;color:#fff;border-radius:10px;font-size:19px;font-weight:bold;cursor:pointer}
-.note{text-align:center;color:#64748b;font-size:13px;margin-top:6px;font-weight:bold}
-/* ===== بس الاشارات - منسوخ من index.html بالضبط ===== */
-.successOverlay{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:center;justify-content:center;flex-direction:column;gap:16px;z-index:50000}
-.successOverlay.show{display:flex}
-.successBox{background:#fff;border-radius:50%;width:180px;height:180px;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 40px rgba(0,0,0,.3);transform:scale(.5);opacity:0;transition:all .25s ease}
-.successOverlay.show .successBox{transform:scale(1);opacity:1}
-.animCircle{stroke-width:4;fill:none;stroke-dasharray:290;stroke-dashoffset:290;stroke-linecap:round}
-.animLine,.animLine2{stroke-width:6;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60}
-.successOverlay.show .animCircle{animation:drawCircle .6s ease forwards}
-.successOverlay.show .animLine{animation:drawCheck .4s .5s ease forwards}
-.successOverlay.show .animLine2{animation:drawCheck .4s .75s ease forwards}
-@keyframes drawCircle{to{stroke-dashoffset:0}}
-@keyframes drawCheck{to{stroke-dashoffset:0}}
-#confirmBtns{display:none;gap:14px}
-#confirmBtns button{width:64px;height:64px;border-radius:50%;font-size:28px;padding:0;display:flex;align-items:center;justify-content:center}
-#confirmYes{background:#16a34a !important}
-#confirmNo{background:#e2e8f0 !important;color:#333 !important}
+.saveBar{position:fixed;bottom:58px;left:0;right:0;max-width:820px;margin:0 auto;padding:6px;background:#fff;border-top:1px solid #e2e8f0;z-index:90;box-shadow:0 -4px 16px rgba(0,0,0,.08)}
+.saveBar button{width:100%;padding:10px;border:none;background:#0f766e;color:#fff;border-radius:8px;font-size:17px;font-weight:bold;cursor:pointer}
+.note{text-align:center;color:#64748b;font-size:12px;margin-top:4px;font-weight:bold}
 </style>
 </head>
 <body>
-<!-- بس الاشارات - نفس index.html -->
-<div id="successOverlay" class="successOverlay"><div class="successBox" id="successBoxContent"></div><div id="confirmBtns"><button id="confirmYes">✓</button><button id="confirmNo">✕</button></div></div>
 <div id="header"></div>
 <script src="header.js"></script>
 
@@ -63,33 +46,9 @@ input[type=checkbox]{width:26px;height:26px;accent-color:#0f766e;cursor:pointer;
 
 <div id="footer"></div>
 <script src="footer.js"></script>
+<script src="common.js"></script>
 
 <script>
-// ===== بس الاشارات - نفس index.html - بدون كتابة =====
-function buildSvg(type){
-  var color='#16a34a'; var inner='';
-  if(type==='success'){ color='#16a34a'; inner='<path class="animLine" d="M30 52 L45 66 L72 34" stroke="'+color+'"/>'; }
-  else if(type==='error'){ color='#dc2626'; inner='<path class="animLine" d="M35 35 L65 65" stroke="'+color+'"/><path class="animLine2" d="M65 35 L35 65" stroke="'+color+'"/>'; }
-  else if(type==='warning'){ color='#f59e0b'; inner='<path class="animLine" d="M50 32 L50 58" stroke="'+color+'"/><path class="animLine2" d="M50 68 L50 70" stroke="'+color+'"/>'; }
-  return '<svg width="120" height="120" viewBox="0 0 100 100"><circle class="animCircle" cx="50" cy="50" r="46" stroke="'+color+'"/>'+inner+'</svg>';
-}
-function showIcon(type){
-  return new Promise(function(resolve){
-    var overlay=document.getElementById('successOverlay');
-    var box=document.getElementById('successBoxContent');
-    var btns=document.getElementById('confirmBtns');
-    btns.style.display='none';
-    overlay.classList.remove('show'); void overlay.offsetWidth;
-    box.innerHTML=buildSvg(type||'success');
-    overlay.classList.add('show');
-    setTimeout(function(){ overlay.classList.remove('show'); resolve(true); },1300);
-    overlay.onclick=function(e){ if(e.target===overlay){ overlay.classList.remove('show'); overlay.onclick=null; resolve(true); } };
-  });
-}
-function showCheck(){ return showIcon('success'); }
-function showSuccess(){ return showIcon('success'); }
-function showAlertMsg(msg, title){ return showIcon('error'); }
-
 var supabaseClient = supabase.createClient('https://gocewbarhwxkfhlahycg.supabase.co','sb_publishable_hVgnRgyBE9w1918CLcg5DQ_7v5ceTyG');
 var ALL = [
   {group:'عملات عربية', name:'ليرة سورية', code:'SYP'},
@@ -138,9 +97,9 @@ var ALL = [
 var checkedMap = {};
 var myOwnerId = null;
 async function getOwner(){
-  try{ 
-    var r = await supabaseClient.auth.getUser(); 
-    if(r.data && r.data.user) myOwnerId = r.data.user.id; 
+  try{
+    var r = await supabaseClient.auth.getUser();
+    if(r.data && r.data.user) myOwnerId = r.data.user.id;
   }catch(e){}
   if(!myOwnerId){
     var keys = ['owner_id','user_id','ownerId','userId','current_owner','current_user_id'];
@@ -193,12 +152,12 @@ function render(keepScroll){
 }
 async function saveCurrencies(){
   var selected=ALL.filter(function(c){ return checkedMap[c.code]; });
-  if(selected.length===0){ await showIcon('error'); return; }
+  if(selected.length===0){ await showWarnMsg('اختار عملة وحدة عالأقل'); return; }
   localStorage.setItem('my_currencies', JSON.stringify(selected));
   await getOwner();
-  if(!myOwnerId){ 
-    await showIcon('error');
-    return; 
+  if(!myOwnerId){
+    await showWarnMsg('ما لقينا الحساب، سجل دخول بالأول');
+    return;
   }
   try{
     var del = await supabaseClient.from('currencies').delete().eq('owner_id', myOwnerId);
@@ -206,10 +165,10 @@ async function saveCurrencies(){
     var rows=selected.map(function(c){ return {owner_id:myOwnerId,code:c.code,name:c.name,symbol:c.code,is_active:true}; });
     var res=await supabaseClient.from('currencies').insert(rows);
     if(res.error) throw res.error;
-    await showIcon('success');
-  }catch(e){ 
-    await showIcon('error');
-    return; 
+    await showCheck();
+  }catch(e){
+    await showWarnMsg('ما انحفظت العملات، جرّب مرة تانية');
+    return;
   }
   location.href='index.html';
 }
