@@ -21,7 +21,15 @@
     .currMenuFixed{position:fixed;display:none;background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;z-index:99999;box-shadow:0 10px 30px rgba(0,0,0,.2);width:180px}
     .currMenuFixed.show{display:block}
     .currMenuFixed button{display:block !important;width:100% !important;background:#fff !important;color:#111 !important;border:none !important;border-bottom:1px solid #f1f5f9 !important;padding:13px 6px !important;margin:0 !important;font-size:18px !important;text-align:center;cursor:pointer}
-  </style>
+ </style>
+<script>
+(function(){
+  var _orig = Number.prototype.toLocaleString;
+  Number.prototype.toLocaleString = function(locales, options){
+    return _orig.call(this, 'en-US', options);
+  };
+})();
+</script>
 </head>
 <body>
   <div id="header"></div>
