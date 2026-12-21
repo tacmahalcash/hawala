@@ -35,19 +35,22 @@ button{width:100%;padding:6px;margin:2px 0;border:none;border-radius:6px;font-si
 hr{margin:6px 0;border:none;border-top:1px solid #e2e8f0}
 .spacer{height:30px}
 @media(max-width:700px){
-body{padding:4px 6px 0}
-.title{margin:4px 0 1px;font-size:14px}
-input,select{padding:6px;margin:1px 0}
-.bal{margin:2px 0;line-height:1.3}
-hr{margin:3px 0}
+body{padding:2px 6px 0}
+.title{margin:3px 0 0;font-size:14px}
+input,select{padding:5px 6px;margin:1px 0;font-size:14px}
+.bal{margin:1px 0;padding:1px 6px;line-height:1.3;font-size:12px}
+hr{margin:2px 0}
 .calcWrap{flex-wrap:nowrap;gap:6px}
-.calcBox,.marketMini{flex:1;width:auto;min-width:0;margin:3px 0;padding:5px}
-.marketMini{line-height:1.35}
+.calcBox,.marketMini{flex:1;width:auto;min-width:0;margin:2px 0;padding:4px}
+.calcBtns button,.calcTools button{width:24px;height:24px;font-size:12px}
+.calcResult{font-size:14px;margin:1px 0}
+.marketMini{line-height:1.3}
 .marketMini .m2{font-size:13px}
 .marketMini .m3{font-size:11px}
-.marketMini button{padding:4px 8px;margin-top:3px}
+.marketMini button{padding:3px 8px;margin-top:2px}
+.marketMini div:last-child{display:none}
 #saveBtn{padding:9px;font-size:16px;margin:4px 0 0;min-height:40px}
-.spacer{height:90px}
+.spacer{height:0}
 }
 </style>
 </head>
@@ -99,8 +102,6 @@ function loadTx(){if(!current){lastTx=[];calcT();return}var all=getTx();lastTx=[
 function parseV(v){return parseAmount(v)}
 function fmt(v){return fmtBal(v)}
 function setBal(id,v){var el=document.getElementById(id);if(!el)return;el.innerText=fmt(v);if(v>0)el.style.color='#dc2626';else if(v<0)el.style.color='#16a34a';else el.style.color='#666';}
-// ===== رصيد العميل - بيقرا السطر الواحد - الطرفين =====
-// السطر الواحد فيه currency/wared/sader + currency2/wared2/sader2
 function balFor(c){if(!c)return 0;var b=0;for(var i=0;i<lastTx.length;i++){var t=lastTx[i];if(t.currency==c)b+=Number(t.wared||0)-Number(t.sader||0);if(t.currency2==c)b+=Number(t.wared2||0)-Number(t.sader2||0);}return b}
 function nowDateTimeStr(){
   var d = new Date();
@@ -234,7 +235,6 @@ window.saveT=async function(){
     marketRateAtTx: snap.marketAtTx,
     _isSnapshot: true
   };
-  // ===== سطر واحد - رقم واحد - من نفس الجدول - +1 =====
   var moveNo='';
   if(typeof window.getNextMoveNo==='function'){ try{ moveNo=window.getNextMoveNo(d, all); }catch(e){ moveNo=''; } }
   if(!moveNo){
@@ -242,7 +242,6 @@ window.saveT=async function(){
     var mk=String(d||'').substring(5,7)||String(new Date().getMonth()+1).padStart(2,'0');
     moveNo=mk+String(maxN+1).padStart(3,'0');
   }
-  // سطر واحد: بعنا = currency/sader + اشترينا = currency2/wared2
   all.push(Object.assign({id:base,moveNo:moveNo,move_no:moveNo,exchangeId:String(base),groupId:String(base),pairId:String(base),client_id:current,bayan:'تصريف بيع '+fc+' - شراء '+tc,date:d,wared:0,sader:f,currency:fc,amount:f,currency2:tc,amount2:to,wared2:to,sader2:0,note:n,notes:n,type:'out',kind:'out',moveType:'exchange',formType:'exchange',exFrom:fc,exTo:tc,exAmount:f,exRate:r,exResult:to}, snapshotFields));
   setTx(all);
   await showCheck();
