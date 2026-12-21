@@ -42,7 +42,7 @@ input{padding:9px 10px}
    <div style="flex:1"><label>العملة</label><select id="waredCurr" onfocus="loadCurrWared()" onchange="calcWared()"></select></div>
     <div style="flex:1.4"><label>المبلغ</label><input id="waredAmt" type="text" inputmode="decimal" value="0" oninput="calcWared()"></div>
   </div>
-  <div class="bal"><div>الرصيد قبل <span id="waredBalBefore">0 خالص</span></div><div>الرصيد بعد <span id="waredBalAfter">0 خالص</span></div></div>
+  <div class="bal"><div>الرصيد قبل : <span id="waredBalBefore">0 خالص</span></div><div>الرصيد بعد : <span id="waredBalAfter">0 خالص</span></div></div>
   <label>ملاحظات</label>
   <input id="waredNotes" type="text" placeholder="اكتب ملاحظة...">
   <button class="btn" onclick="saveWared()">حفظ</button>

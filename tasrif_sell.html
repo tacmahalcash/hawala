@@ -40,7 +40,7 @@ hr{margin:6px 0;border:none;border-top:1px solid #e2e8f0}
 <div class="title">شراء</div>
 <select id="tasrifClient"><option value="">-- اختار العميل --</option></select>
 <div class="row"><span class="lbl">العملة</span><select id="fromCurr"></select><span class="lbl">المبلغ</span><input id="fromAmt" type="text" placeholder="0" oninput="calcT()"></div>
-<div class="bal"><div>الرصيد قبل <span id="fromBalBefore">0 خالص</span></div><div>الرصيد بعد <span id="fromBalAfter">0 خالص</span></div></div>
+<div class="bal"><div>الرصيد قبل : <span id="fromBalBefore">0 خالص</span></div><div>الرصيد بعد : <span id="fromBalAfter">0 خالص</span></div></div>
 <hr>
 <div class="title">بيع</div>
 <div class="row"><span class="lbl">العملة</span><select id="toCurr"></select></div>
@@ -60,7 +60,7 @@ hr{margin:6px 0;border:none;border-top:1px solid #e2e8f0}
 </div>
 </div>
 <div class="row"><span class="lbl">المبلغ</span><input id="toAmt" type="text" placeholder="0" oninput="calcFromTo()"></div>
-<div class="bal"><div>الرصيد قبل <span id="toBalBefore">0 خالص</span></div><div>الرصيد بعد <span id="toBalAfter">0 خالص</span></div></div>
+<div class="bal"><div>الرصيد قبل : <span id="toBalBefore">0 خالص</span></div><div>الرصيد بعد : <span id="toBalAfter">0 خالص</span></div></div>
 <p style="font-size:12px;font-weight:bold;margin:6px 0 1px">ملاحظات التصريف</p>
 <input id="tasrifNotes" placeholder="اكتب ملاحظة التصريف...">
 <button id="saveBtn" onclick="saveT()">حفظ</button>
