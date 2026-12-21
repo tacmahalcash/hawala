@@ -118,16 +118,21 @@ async function ensureProfile(user, fallbackName){
   if(!user) return null;
   try{
     var email = user.email;
+    var isAdm = email.toLowerCase().trim() === ADMIN_EMAIL;
     var username = user.user_metadata?.username || user.user_metadata?.display_name || fallbackName || localStorage.getItem('username_' + email) || email.split('@')[0];
     const { data } = await supabaseClient.from('profiles').select('username, user_number').eq('id', user.id).maybeSingle();
     if(data){
+      if(isAdm && data.user_number !== 1){
+        await supabaseClient.from('profiles').update({user_number:1}).eq('id', user.id);
+        data.user_number = 1;
+      }
       if(data.username) saveUsername(data.username, email);
       if(data.user_number) localStorage.setItem('currentUserNumber', data.user_number);
       return data;
     }
-    const { data: maxRow } = await supabaseClient.from('profiles').select('user_number').order('user_number',{ascending:false}).limit(1).maybeSingle();
-    var nextNum = (maxRow && maxRow.user_number ? maxRow.user_number : 0) + 1;
-    const { data: created } = await supabaseClient.from('profiles').insert({ id: user.id, email: email, username: username, user_number: nextNum }).select().single();
+    var payload = { id: user.id, email: email, username: username };
+    if(isAdm) payload.user_number = 1;
+    const { data: created } = await supabaseClient.from('profiles').insert(payload).select().single();
     if(created){
       saveUsername(created.username, email);
       localStorage.setItem('currentUserNumber', created.user_number);
@@ -249,10 +254,10 @@ async function doSignup(){
   if(p1.length<6){ msg.style.display='block'; msg.innerText='كلمة السر لازم 6 أحرف على الأقل'; return; }
   btn.innerText='جاري إنشاء الحساب...'; btn.disabled=true;
   try{
-    const { error } = await supabaseClient.auth.signUp({ 
-      email: email, 
+    const { error } = await supabaseClient.auth.signUp({
+      email: email,
       password: p1,
-      options: { 
+      options: {
         data: { username: username, display_name: username },
         emailRedirectTo: 'https://tacmahalcash.github.io/hawala/login.html'
       }
