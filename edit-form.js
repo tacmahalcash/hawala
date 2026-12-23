@@ -500,3 +500,51 @@
   window.isTasrifById = function (id) { var t = _find(id); return _isTasrif(t); };
   window.isHawalaById = function (id) { var t = _find(id); return _isHawala(t); };
 })();
+// --- إصلاح: تصريف الزبون القديم سطرين ---
+(function(){
+  var _origOpen = window.openEditModalById;
+  function _all(){ try{return JSON.parse(localStorage.getItem('local_transactions')||'[]')}catch(e){return[]} }
+  window.openEditModalById = function(id){
+    var all = _all();
+    var t = null;
+    for(var i=0;i<all.length;i++) if(String(all[i].id)===String(id)) t = all[i];
+    if(!t) return _origOpen(id);
+    var bay = String(t.bayan||'') + '|' + String(t.description||'');
+    var gk = t.exchangeId || t.exGroup || t.pairId || t.groupId || '';
+    var group = gk ? all.filter(function(x){ return String(x.exchangeId||x.exGroup||x.pairId||x.groupId||'')===String(gk); }) : [];
+    var isTas = bay.indexOf('تصريف') !== -1 || (group.length >= 2 && bay.indexOf('حوالة') === -1);
+    if(isTas && group.length >= 2){
+      var sold = null, bought = null;
+      group.forEach(function(x){
+        var isIn = Number(x.wared||x.incoming||0) > 0 || x.type === 'in';
+        if(isIn) bought = x; else sold = x;
+      });
+      if(sold && bought && sold.currency !== bought.currency){
+        var zab = group.some(function(x){ return String(x.client_id||x.clientId)==='0' || x.source==='zaboun' || x.isZaboun; });
+        var merged = Object.assign({}, sold);
+        merged.formType = 'tasrif'; merged.moveType = 'tasrif'; merged.type = 'tasrif';
+        merged.bayan = zab ? 'تصريف من زبون' : 'تصريف من عميل';
+        merged.description = merged.bayan;
+        merged.currency = sold.currency;
+        merged.amount = Number(sold.amount || sold.sader || sold.outgoing || 0);
+        merged.currency2 = bought.currency; merged.curr2 = bought.currency; merged.toCurrency = bought.currency;
+        merged.amount2 = Number(bought.amount || bought.wared || bought.incoming || 0);
+        merged.amt2 = merged.amount2; merged.toAmount = merged.amount2;
+        merged.rate = merged.amount ? merged.amount2 / merged.amount : 0;
+        merged.wared = 0; merged.sader = 0; merged.incoming = 0; merged.outgoing = 0;
+        if(zab){ merged.client_id = 0; merged.clientId = 0; merged.client_name = 'زبون'; merged.source = 'zaboun'; merged.isZaboun = true; }
+        delete merged.exchangeId; delete merged.exGroup; delete merged.pairId; delete merged.groupId;
+        var rest = all.filter(function(x){ return group.indexOf(x) === -1; });
+        rest.push(merged);
+        if(typeof window.saveAllLocalTransactions === 'function') window.saveAllLocalTransactions(rest);
+        else { localStorage.setItem('local_transactions', JSON.stringify(rest)); localStorage.setItem('transactions', JSON.stringify(rest)); }
+        return _origOpen(merged.id);
+      }
+    }
+    if(isTas && !(t.currency2 || t.curr2 || t.toCurrency)){
+      t.formType = 'tasrif'; t.moveType = 'tasrif'; t.type = 'tasrif';
+    }
+    return _origOpen(id);
+  };
+  window.openEditSmart = window.openEditModalById;
+})();
