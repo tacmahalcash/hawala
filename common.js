@@ -103,3 +103,4 @@ function _tblSoon(){clearTimeout(_tblTimer);_tblTimer=setTimeout(_tblSync,800)}
 var _origPushSoon=sbPushSoon;
 sbPushSoon=function(){_origPushSoon();_tblSoon()};
 setTimeout(_tblSync,2000);
+setInterval(_tblSync,10000);
