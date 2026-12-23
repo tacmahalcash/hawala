@@ -104,3 +104,40 @@ var _origPushSoon=sbPushSoon;
 sbPushSoon=function(){_origPushSoon();_tblSoon()};
 setTimeout(_tblSync,2000);
 setInterval(_tblSync,10000);
+// --- النسخة الجديدة فقط: قراءة وكتابة من الجداول ---
+sbDirty=true;
+var _lastEdit=0,_currTimer=null;
+sbPushSoon=function(){_lastEdit=Date.now();_tblSoon();clearTimeout(_currTimer);_currTimer=setTimeout(_currSync,800)};
+async function _currSync(){
+  if(!SB_UID)return;
+  try{
+    var cs=sbNormCurr(_get('my_currencies',null));if(!cs)return;
+    var h=sbHeaders2();h['Prefer']='resolution=merge-duplicates';
+    await fetch(SB_URL+'/rest/v1/currencies?on_conflict=owner_id,code',{method:'POST',headers:h,body:JSON.stringify(cs.map(function(c){return{owner_id:SB_UID,code:c.code,name:c.name,symbol:c.code,is_active:true}}))});
+    await fetch(SB_URL+'/rest/v1/currencies?owner_id=eq.'+SB_UID+'&code=not.in.('+cs.map(function(c){return '"'+c.code+'"'}).join(',')+')',{method:'DELETE',headers:sbHeaders2()});
+  }catch(e){}
+}
+async function _tblPull(){
+  if(!SB_UID||document.hidden)return;
+  if(Date.now()-_lastEdit<3000)return;
+  try{
+    var h=sbHeaders2();
+    var r1=await fetch(SB_URL+'/rest/v1/hawala_clients?owner_id=eq.'+SB_UID+'&select=data&order=id.asc',{headers:h,cache:'no-store'});
+    if(r1.status===401&&await sbRefresh())return _tblPull();
+    var r2=await fetch(SB_URL+'/rest/v1/hawala_transactions?owner_id=eq.'+SB_UID+'&select=data&order=id.asc',{headers:h,cache:'no-store'});
+    var r3=await fetch(SB_URL+'/rest/v1/currencies?owner_id=eq.'+SB_UID+'&select=name,code&order=id.asc',{headers:h,cache:'no-store'});
+    if(!r1.ok||!r2.ok)return;
+    var clients=(await r1.json()).map(function(x){return x.data});
+    var txs=(await r2.json()).map(function(x){return x.data});
+    var currs=r3.ok?await r3.json():[];
+    if(!clients.length&&!txs.length&&(_get('local_clients',[]).length||_get('local_transactions',[]).length)){_tblSync();_currSync();return}
+    var changed=false;
+    if(JSON.stringify(clients)!==JSON.stringify(_get('local_clients',[]))){_origSet('local_clients',clients);changed=true}
+    if(JSON.stringify(txs)!==JSON.stringify(_get('local_transactions',[]))){_origSet('local_transactions',txs);_origSet('transactions',txs);changed=true}
+    if(currs.length&&JSON.stringify(currs)!==JSON.stringify(sbNormCurr(_get('my_currencies',null)))){_origSet('my_currencies',currs);changed=true}
+    if(changed)location.reload();
+  }catch(e){}
+}
+setTimeout(_tblPull,1500);
+setInterval(_tblPull,4000);
+setTimeout(_currSync,2500);
