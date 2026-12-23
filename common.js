@@ -82,32 +82,28 @@ function getBalForList(list,curr){var bal=0;list.forEach(function(t){if(isCancel
     return _orig.call(this, 'en-US', options);
   };
 })();
-// --- مزامنة الجداول الحقيقية ---
-var _tblTimer=null,_tblBusy=false;
+// --- النسخة الجديدة فقط ---
+var _tblTimer=null,_tblBusy=false,_tblPending=false,_currTimer=null;
+sbDirty=true;
+function _markEdit(){try{localStorage.setItem('tbl_last_edit',String(Date.now()))}catch(e){}}
+function _recentEdit(){return Date.now()-Number(localStorage.getItem('tbl_last_edit')||0)<6000}
 async function _tblSync(){
-  if(!SB_UID||_tblBusy)return;_tblBusy=true;
+  if(!SB_UID)return;
+  if(_tblBusy){_tblPending=true;return}
+  _tblBusy=true;
   try{
     var h=sbHeaders2();h['Prefer']='resolution=merge-duplicates';
     var cs=_get('local_clients',[]).filter(function(c){return /^[0-9]+$/.test(String(c.id))});
     var ts=_get('local_transactions',[]).filter(function(t){return /^[0-9]+$/.test(String(t.id))});
     if(cs.length)await fetch(SB_URL+'/rest/v1/hawala_clients?on_conflict=owner_id,id',{method:'POST',headers:h,body:JSON.stringify(cs.map(function(c){return{owner_id:SB_UID,id:Number(c.id),data:c,updated_at:new Date().toISOString()}}))});
     if(ts.length)await fetch(SB_URL+'/rest/v1/hawala_transactions?on_conflict=owner_id,id',{method:'POST',headers:h,body:JSON.stringify(ts.map(function(t){return{owner_id:SB_UID,id:Number(t.id),client_id:/^[0-9]+$/.test(String(t.client_id))?Number(t.client_id):null,move_no:String(t.moveNo||t.move_no||''),data:t,updated_at:new Date().toISOString()}}))});
-    var dc=SB_URL+'/rest/v1/hawala_clients?owner_id=eq.'+SB_UID+(cs.length?'&id=not.in.('+cs.map(function(c){return c.id}).join(',')+')':'');
-    var dt=SB_URL+'/rest/v1/hawala_transactions?owner_id=eq.'+SB_UID+(ts.length?'&id=not.in.('+ts.map(function(t){return t.id}).join(',')+')':'');
-    await fetch(dc,{method:'DELETE',headers:sbHeaders2()});
-    await fetch(dt,{method:'DELETE',headers:sbHeaders2()});
+    await fetch(SB_URL+'/rest/v1/hawala_clients?owner_id=eq.'+SB_UID+(cs.length?'&id=not.in.('+cs.map(function(c){return c.id}).join(',')+')':''),{method:'DELETE',headers:sbHeaders2()});
+    await fetch(SB_URL+'/rest/v1/hawala_transactions?owner_id=eq.'+SB_UID+(ts.length?'&id=not.in.('+ts.map(function(t){return t.id}).join(',')+')':''),{method:'DELETE',headers:sbHeaders2()});
   }catch(e){}
   _tblBusy=false;
+  if(_tblPending){_tblPending=false;_tblSync()}
 }
 function _tblSoon(){clearTimeout(_tblTimer);_tblTimer=setTimeout(_tblSync,800)}
-var _origPushSoon=sbPushSoon;
-sbPushSoon=function(){_origPushSoon();_tblSoon()};
-setTimeout(_tblSync,2000);
-setInterval(_tblSync,10000);
-// --- النسخة الجديدة فقط: قراءة وكتابة من الجداول ---
-sbDirty=true;
-var _lastEdit=0,_currTimer=null;
-sbPushSoon=function(){_lastEdit=Date.now();_tblSoon();clearTimeout(_currTimer);_currTimer=setTimeout(_currSync,800)};
 async function _currSync(){
   if(!SB_UID)return;
   try{
@@ -117,20 +113,21 @@ async function _currSync(){
     await fetch(SB_URL+'/rest/v1/currencies?owner_id=eq.'+SB_UID+'&code=not.in.('+cs.map(function(c){return '"'+c.code+'"'}).join(',')+')',{method:'DELETE',headers:sbHeaders2()});
   }catch(e){}
 }
+sbPushSoon=function(){_markEdit();_tblSoon();clearTimeout(_currTimer);_currTimer=setTimeout(_currSync,800)};
 async function _tblPull(){
-  if(!SB_UID||document.hidden)return;
-  if(Date.now()-_lastEdit<3000)return;
+  if(!SB_UID||document.hidden||_recentEdit())return;
   try{
     var h=sbHeaders2();
     var r1=await fetch(SB_URL+'/rest/v1/hawala_clients?owner_id=eq.'+SB_UID+'&select=data&order=id.asc',{headers:h,cache:'no-store'});
     if(r1.status===401&&await sbRefresh())return _tblPull();
     var r2=await fetch(SB_URL+'/rest/v1/hawala_transactions?owner_id=eq.'+SB_UID+'&select=data&order=id.asc',{headers:h,cache:'no-store'});
     var r3=await fetch(SB_URL+'/rest/v1/currencies?owner_id=eq.'+SB_UID+'&select=name,code&order=id.asc',{headers:h,cache:'no-store'});
-    if(!r1.ok||!r2.ok)return;
+    if(!r1.ok||!r2.ok||_recentEdit())return;
     var clients=(await r1.json()).map(function(x){return x.data});
     var txs=(await r2.json()).map(function(x){return x.data});
     var currs=r3.ok?await r3.json():[];
     if(!clients.length&&!txs.length&&(_get('local_clients',[]).length||_get('local_transactions',[]).length)){_tblSync();_currSync();return}
+    if(!currs.length&&sbNormCurr(_get('my_currencies',null)))_currSync();
     var changed=false;
     if(JSON.stringify(clients)!==JSON.stringify(_get('local_clients',[]))){_origSet('local_clients',clients);changed=true}
     if(JSON.stringify(txs)!==JSON.stringify(_get('local_transactions',[]))){_origSet('local_transactions',txs);_origSet('transactions',txs);changed=true}
@@ -140,4 +137,3 @@ async function _tblPull(){
 }
 setTimeout(_tblPull,1500);
 setInterval(_tblPull,4000);
-setTimeout(_currSync,2500);
