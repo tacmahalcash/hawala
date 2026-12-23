@@ -82,3 +82,24 @@ function getBalForList(list,curr){var bal=0;list.forEach(function(t){if(isCancel
     return _orig.call(this, 'en-US', options);
   };
 })();
+// --- مزامنة الجداول الحقيقية ---
+var _tblTimer=null,_tblBusy=false;
+async function _tblSync(){
+  if(!SB_UID||_tblBusy)return;_tblBusy=true;
+  try{
+    var h=sbHeaders2();h['Prefer']='resolution=merge-duplicates';
+    var cs=_get('local_clients',[]).filter(function(c){return /^[0-9]+$/.test(String(c.id))});
+    var ts=_get('local_transactions',[]).filter(function(t){return /^[0-9]+$/.test(String(t.id))});
+    if(cs.length)await fetch(SB_URL+'/rest/v1/hawala_clients?on_conflict=owner_id,id',{method:'POST',headers:h,body:JSON.stringify(cs.map(function(c){return{owner_id:SB_UID,id:Number(c.id),data:c,updated_at:new Date().toISOString()}}))});
+    if(ts.length)await fetch(SB_URL+'/rest/v1/hawala_transactions?on_conflict=owner_id,id',{method:'POST',headers:h,body:JSON.stringify(ts.map(function(t){return{owner_id:SB_UID,id:Number(t.id),client_id:/^[0-9]+$/.test(String(t.client_id))?Number(t.client_id):null,move_no:String(t.moveNo||t.move_no||''),data:t,updated_at:new Date().toISOString()}}))});
+    var dc=SB_URL+'/rest/v1/hawala_clients?owner_id=eq.'+SB_UID+(cs.length?'&id=not.in.('+cs.map(function(c){return c.id}).join(',')+')':'');
+    var dt=SB_URL+'/rest/v1/hawala_transactions?owner_id=eq.'+SB_UID+(ts.length?'&id=not.in.('+ts.map(function(t){return t.id}).join(',')+')':'');
+    await fetch(dc,{method:'DELETE',headers:sbHeaders2()});
+    await fetch(dt,{method:'DELETE',headers:sbHeaders2()});
+  }catch(e){}
+  _tblBusy=false;
+}
+function _tblSoon(){clearTimeout(_tblTimer);_tblTimer=setTimeout(_tblSync,800)}
+var _origPushSoon=sbPushSoon;
+sbPushSoon=function(){_origPushSoon();_tblSoon()};
+setTimeout(_tblSync,2000);
