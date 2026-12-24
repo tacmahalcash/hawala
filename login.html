@@ -235,7 +235,7 @@ async function doLogin(){
   btn.innerText='جاري الدخول...'; btn.disabled=true;
   try{
     const { data, error } = await supabaseClient.auth.signInWithPassword({ email: email, password: pass });
-    if(error){ msg.style.display='block'; msg.innerText='خطأ: '+error.message; btn.innerText='دخول'; btn.disabled=false; return; }
+    if(error){ msg.style.display='block'; msg.innerText='الإيميل أو كلمة السر غلط'; btn.innerText='دخول'; btn.disabled=false; return; }
     saveSession(data.session);
     const user = data.user || data.session?.user;
     const fallback = user?.user_metadata?.username || user?.user_metadata?.display_name || localStorage.getItem('username_' + email) || email.split('@')[0];
