@@ -17,7 +17,7 @@ button.main{width:100%;padding:16px;margin:14px 0 5px;border:none;background:#0f
 .ok{color:#16a34a}
 .passWrap{position:relative}
 .passWrap input{padding-left:55px}
-.eye{position:absolute;left:14px;top:50%;transform:translateY(-50%);cursor:pointer;font-size:24px;user-select:none}
+.eye{position:absolute;left:14px;top:50%;transform:translateY(-50%);cursor:pointer;user-select:none}.eye svg{width:26px;height:26px;stroke:#9aa3ab;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
 .successOverlay{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:center;justify-content:center;flex-direction:column;gap:16px;z-index:50000}
 .successOverlay.show{display:flex}
 .successBox{background:#fff;border-radius:50%;width:180px;height:180px;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 40px rgba(0,0,0,.3);transform:scale(.5);opacity:0;transition:all .25s ease}
@@ -52,7 +52,7 @@ if('serviceWorker' in navigator){
 <h2>HAWALAT</h2>
 <div id="loginBox">
 <input id="email" type="email" placeholder="E.mail">
-<div class="passWrap"><input id="pass" type="password" placeholder="........"><span class="eye" onclick="togglePass('pass',this)">👁️</span></div>
+<div class="passWrap"><input id="pass" type="password" placeholder="........"><span class="eye" onclick="togglePass('pass',this)"></span></div>
 <button class="main" onclick="doLogin()" id="btnLogin">دخول</button>
 <span class="link" onclick="showSignup()">➕ إنشاء حساب جديد</span>
 <span class="link" style="color:#666;font-size:16px" onclick="forgot()">هل نسيت كلمة السر؟</span>
@@ -61,8 +61,8 @@ if('serviceWorker' in navigator){
 <h2 style="font-size:24px">✨ إنشاء حساب جديد</h2>
 <input type="text" id="signupUsername" placeholder="اسم المستخدم" required>
 <input id="newEmail" type="email" placeholder="الايميل الجديد">
-<div class="passWrap"><input id="newPass" type="password" placeholder="كلمة سر جديدة"><span class="eye" onclick="togglePass('newPass',this)">👁️</span></div>
-<div class="passWrap"><input id="newPass2" type="password" placeholder="أعد كلمة السر"><span class="eye" onclick="togglePass('newPass2',this)">👁️</span></div>
+<div class="passWrap"><input id="newPass" type="password" placeholder="كلمة سر جديدة"><span class="eye" onclick="togglePass('newPass',this)"></span></div>
+<div class="passWrap"><input id="newPass2" type="password" placeholder="أعد كلمة السر"><span class="eye" onclick="togglePass('newPass2',this)"></span></div>
 <button class="main" onclick="doSignup()" id="btnSignup">إنشاء الحساب</button>
 <span class="link" onclick="showLogin()">← رجوع لتسجيل الدخول</span>
 </div>
@@ -70,12 +70,10 @@ if('serviceWorker' in navigator){
 </div>
 <script src="config.js"></script>
 <script>
-function togglePass(id, el){
-  var inp = document.getElementById(id);
-  if(inp.type === 'password'){ inp.type = 'text'; el.innerText = '🙈'; }
-  else { inp.type = 'password'; el.innerText = '👁️'; }
-  inp.focus();
-}
+var EYE_CLOSED='<svg viewBox="0 0 24 24"><path d="M3 10 Q12 17 21 10"/><path d="M6 13.5 L5 16.5"/><path d="M12 15 L12 18"/><path d="M18 13.5 L19 16.5"/></svg>';
+var EYE_OPEN='<svg viewBox="0 0 24 24"><path d="M2 12 Q12 4 22 12 Q12 20 2 12"/><circle cx="12" cy="12" r="3"/></svg>';
+document.querySelectorAll('.eye').forEach(function(e){e.innerHTML=EYE_CLOSED});
+function togglePass(id,el){var i=document.getElementById(id);if(i.type==='password'){i.type='text';el.innerHTML=EYE_OPEN}else{i.type='password';el.innerHTML=EYE_CLOSED}i.focus()}
 function buildSvg(type){
   var color='#16a34a'; var inner='';
   if(type==='success'){ color='#16a34a'; inner='<path class="animLine" d="M30 52 L45 66 L72 34" stroke="'+color+'"/>'; }
