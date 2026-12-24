@@ -105,8 +105,8 @@ th:last-child,td:last-child{min-width:210px}
 <div class="card">
 <h3>📋 كل المشتركين</h3>
 <div style="overflow:auto;-webkit-overflow-scrolling:touch">
-<table><thead><tr><th>ID</th><th>اسم المستخدم</th><th>الايميل</th><th>الحزمة / الانتهاء / السعر</th><th>تحكم</th></tr></thead>
-<tbody id="list"><tr><td colspan="5">جاري التحميل...</td></tr></tbody></table>
+<table><thead><tr><th>ID</th><th>اسم المستخدم</th><th>الايميل</th><th>عدد القيود</th><th>الحزمة / الانتهاء / السعر</th><th>تحكم</th></tr></thead>
+<tbody id="list"><tr><td colspan="6">جاري التحميل...</td></tr></tbody></table>
 </div>
 </div>
 </div>
@@ -120,7 +120,7 @@ th:last-child,td:last-child{min-width:210px}
 <script>
 var SHAM_CASH_CODE="350f3b6ed545582ca3398939aa8a65bf";
 var allProfiles=[];var selectedPkg=1;
-var PKG_PRICE={1:10,2:17,3:20};
+var PKG_PRICE={1:15,2:20,3:25};
 var PKG_LABEL={1:"مشترك واحد",2:"مشتركين",3:"3 مشتركين"};
 function isStillActive(s){
   if(!s) return false;
@@ -186,14 +186,15 @@ var profRes=await supabaseClient.from('profiles').select('*').order('created_at'
 var profiles=profRes.data; var pErr=profRes.error;
 var subRes2=await supabaseClient.from('subscriptions').select('*').order('created_at',{ascending:false});
 var subs=subRes2.data;
-if(pErr){document.getElementById('list').innerHTML='<tr><td colspan="5">'+pErr.message+'</td></tr>';return;}
+if(pErr){document.getElementById('list').innerHTML='<tr><td colspan="6">'+pErr.message+'</td></tr>';return;}
 allProfiles=(profiles||[]).filter(function(p){return (p.email||'').toLowerCase().trim()!==ADMIN_EMAIL});
 subs=(subs||[]).filter(function(s){return (s.email||'').toLowerCase().trim()!==ADMIN_EMAIL});
+var txCounts={};try{var tc=await supabaseClient.rpc('admin_tx_counts');(tc.data||[]).forEach(function(r){txCounts[r.owner_id]=r.cnt});}catch(e){}
 document.getElementById('countActive').innerText=subs.filter(isStillActive).length;
 document.getElementById('countExpired').innerText=allProfiles.length-subs.filter(isStillActive).length;
 var sel=document.getElementById('userSelect');
 if(sel){sel.innerHTML='<option value="">-- اختار مشترك --</option>'+allProfiles.map(function(p){var s=subs.find(function(x){return x.user_id===p.id});var st=!s?'⚪ مو مفعل':(isStillActive(s)?'🟢 شغال':'🔴 واقف');return '<option value="'+p.id+'">ID '+(p.user_number||'')+' - '+(p.username||'')+' - '+st+'</option>';}).join('');}
-if(!allProfiles.length){document.getElementById('list').innerHTML='<tr><td colspan="5">لسا ما في حدا مسجل</td></tr>';return;}
+if(!allProfiles.length){document.getElementById('list').innerHTML='<tr><td colspan="6">لسا ما في حدا مسجل</td></tr>';return;}
 document.getElementById('list').innerHTML=allProfiles.map(function(p){
 var s=subs.find(function(x){return x.user_id===p.id});
 var end=!s?'مو مفعل':(s.plan&&s.plan.indexOf('lifetime')>-1?'♾️ مدى الحياة':(s.end_date||'-'));
@@ -201,13 +202,13 @@ var pkgTxt=s?PKG_LABEL[getUsersFromSub(s)]:'-';
 var pkgCell=!s?'مو مفعل':(pkgTxt+'<span class="sep">|</span>'+end+'<span class="sep">|</span>'+(s.price||'-')+' $');
 var btns='';
 if(!s){
-  btns='<button class="smallBtn" style="background:#0f766e" onclick="quickActivate(\''+p.id+'\')">✅ تفعيل</button>';
+  btns='<button class="smallBtn" style="background:#0f766e" onclick="quickActivate(\''+p.id+'\')">✅ تفعيل</button> <button class="smallBtn delBtn" onclick="deletePerson(\''+p.id+'\')">🗑️</button>';
 } else {
   var on=isStillActive(s);
-  btns='<div class="ctlRow"><label class="switch"><input type="checkbox" '+(on?'checked':'')+' onchange="toggleSub(\''+s.id+'\',this.checked)"><span class="slider"></span></label><span style="font-size:12px;font-weight:bold">'+(on?'🟢':'🔴')+'</span><div class="monthCtl"><button class="gray" onclick="subtractById(\''+s.id+'\')">➖</button><span>شهر</span><button class="orange" onclick="extendById(\''+s.id+'\')">➕</button></div><span class="delSep">|</span><button class="smallBtn delBtn" onclick="deleteSub(\''+s.id+'\')">🗑️</button></div>';
+  btns='<div class="ctlRow"><label class="switch"><input type="checkbox" '+(on?'checked':'')+' onchange="toggleSub(\''+s.id+'\',this.checked)"><span class="slider"></span></label><span style="font-size:12px;font-weight:bold">'+(on?'🟢':'🔴')+'</span><div class="monthCtl"><button class="gray" onclick="subtractById(\''+s.id+'\')">➖</button><span>شهر</span><button class="orange" onclick="extendById(\''+s.id+'\')">➕</button></div><span class="delSep">|</span><button class="smallBtn delBtn" onclick="deletePerson(\''+p.id+'\')">🗑️</button></div>';
 }
-return '<tr><td class="idCell">ID '+(p.user_number||'')+' <button class="smallBtn gray" onclick="copyId(\''+p.id+'\')">📋</button></td><td><b>'+(p.username||'')+'</b></td><td class="emailCell">'+(p.email||'')+'</td><td class="pkgCell">'+pkgCell+'</td><td>'+btns+'</td></tr>';}).join('');
-}catch(e){ document.getElementById('list').innerHTML='<tr><td colspan="5">خطأ تحميل المشتركين</td></tr>'; }
+return '<tr><td class="idCell">ID '+(p.user_number||'')+' <button class="smallBtn gray" onclick="copyId(\''+p.id+'\')">📋</button></td><td><b>'+(p.username||'')+'</b></td><td class="emailCell">'+(p.email||'')+'</td><td><b>'+(txCounts[p.id]||0)+'</b></td><td class="pkgCell">'+pkgCell+'</td><td>'+btns+'</td></tr>';}).join('');
+}catch(e){ document.getElementById('list').innerHTML='<tr><td colspan="6">خطأ تحميل المشتركين</td></tr>'; }
 }
 function copyId(id){navigator.clipboard.writeText(id);toast('تم نسخ الـ ID ✅');}
 async function activateUser(){
@@ -248,7 +249,14 @@ async function toggleSub(id,checked){
 async function extendById(id){var r=await supabaseClient.from('subscriptions').select('*').eq('id',id).maybeSingle();var data=r.data;if(!data)return;if(data.plan&&data.plan.indexOf('lifetime')>-1){toast('هاد بيع قطعة - مدى الحياة ♾️');return;}var base=data.end_date?new Date(data.end_date):new Date();if(base<new Date())base=new Date();base.setMonth(base.getMonth()+1);await supabaseClient.from('subscriptions').update({end_date:base.toISOString().substring(0,10),status:'active'}).eq('id',id);toast('تم التمديد شهر ✅');loadSubs();}
 async function subtractById(id){var r=await supabaseClient.from('subscriptions').select('*').eq('id',id).maybeSingle();var data=r.data;if(!data)return;if(data.plan&&data.plan.indexOf('lifetime')>-1){toast('هاد بيع قطعة - مدى الحياة ♾️');return;}if(!data.end_date){toast('ما عندو تاريخ انتهاء');return;}var ok=await askConfirm('متأكد بدك تنقص شهر؟');if(!ok)return;var base=new Date(data.end_date);base.setMonth(base.getMonth()-1);var newEnd=base.toISOString().substring(0,10);await supabaseClient.from('subscriptions').update({end_date:newEnd}).eq('id',id);toast('تم تنقيص شهر ➖ - الجديد: '+newEnd);loadSubs();}
 async function setStatus(id,status){await supabaseClient.from('subscriptions').update({status:status}).eq('id',id);toast(status==='expired'?'تم ايقاف الحساب ⏸🔴':'تم تشغيل الحساب ✅🟢');loadSubs();}
-async function deleteSub(id){var ok=await askConfirm('متأكد بدك تحذف هاد الاشتراك؟');if(!ok)return;await supabaseClient.from('subscriptions').delete().eq('id',id);toast('تم الحذف 🗑️');loadSubs();}
+async function deletePerson(id){
+var p=allProfiles.find(function(x){return x.id===id});
+var ok=await askConfirm('حذف نهائي لـ '+(p?p.username:'')+'؟ قيوده وعملاؤه واشتراكه بينحذفوا وما بيرجعوا');
+if(!ok)return;
+var r=await supabaseClient.rpc('admin_delete_person',{target:id});
+if(r.error)return toast('ما انحذف: '+r.error.message);
+toast('انحذف نهائياً 🗑️');loadSubs();
+}
 loadPage();
 </script>
 </body>
