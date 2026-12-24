@@ -104,10 +104,14 @@ async function loadAllBayan(){
     var user = res.data ? res.data.user : null;
     if(!user){ location.replace('login.html'); return; }
     var em = (user.email||'').toLowerCase().trim();
-    var stored = (localStorage.getItem('currentUser')||'').toLowerCase().trim();
-    if(em===ADMIN_EMAIL || stored==='anwar.abrash' || stored==='انور ابو مالك'){
+
+
+        if(em===ADMIN_EMAIL){
       document.documentElement.style.visibility='visible'; return;
     }
+
+
+
     var r = await supabaseClient.from('subscriptions').select('*').eq('user_id', user.id).order('created_at',{ascending:false}).limit(1).maybeSingle();
     if(r.error){ location.replace('admin.html'); return; }
     var s = r.data;
@@ -121,3 +125,6 @@ async function loadAllBayan(){
     location.replace('admin.html');
   }
 })();
+window.addEventListener('pageshow', function(e){
+  if(e.persisted){ location.reload(); }
+});
