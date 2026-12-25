@@ -1,4 +1,4 @@
-// header.js?v=6 - مركزي - غير اللون هون بس - بتتغير كل الصفحات
+// header.js - مركزي - غير اللون هون بس - بتتغير كل الصفحات
 var HEADER_COLOR = '#0F766E';
 var DAFTAR_URL = '../daftar/';
 var HAWALAT_URL = '../hawala/';
@@ -64,6 +64,12 @@ var HAWALAT_URL = '../hawala/';
       if((user.email||'').toLowerCase().trim()==='anwar.abrash@gmail.com'){
         localStorage.setItem('isAdminApp','1');
         showSwitchBtn();
+      } else {
+        var sr=await supabaseClient.from('subscriptions').select('*').eq('user_id',user.id).eq('app','daftar').order('created_at',{ascending:false}).limit(1).maybeSingle();
+        var s=sr&&sr.data;
+        if(s && s.status==='active' && (String(s.plan||'').includes('lifetime') || !s.end_date || s.end_date>=new Date().toISOString().substring(0,10))){
+          showSwitchBtn();
+        }
       }
       var res=await supabaseClient.from('profiles').select('username,user_number,email').eq('id',user.id).maybeSingle();
       var data=res&&res.data;
