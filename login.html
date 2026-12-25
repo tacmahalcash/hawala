@@ -122,9 +122,9 @@ function saveUsername(name, email){
 function saveSession(session){
   if(session) localStorage.setItem('sb_session', JSON.stringify(session));
 }
-async function ensureProfile(user, fallbackName){
+async function ensureProfile(user, fallbackName, register){
   if(!user) return null;
-  try{ await supabaseClient.from('app_users').insert({user_id:user.id,app:APP}); }catch(e){}
+  if(register){ try{ await supabaseClient.from('app_users').insert({user_id:user.id,app:APP}); }catch(e){} }
   try{
     var email = user.email;
     var isAdm = email.toLowerCase().trim() === ADMIN_EMAIL;
@@ -201,7 +201,7 @@ function showPayMsg(){
         m.style.display='block'; m.className='msg ok'; m.innerText='تم تأكيد الايميل ✅ سجل دخول هلا';
         try{
           const { data } = await supabaseClient.auth.getSession();
-          if(data.session?.user) await ensureProfile(data.session.user, '');
+          if(data.session?.user) await ensureProfile(data.session.user, '', true);
         }catch(e){}
       }
     }
@@ -216,7 +216,7 @@ async function checkAlreadyLogged(){
         saveSession(data.session);
         const u = data.session.user;
         const fallback = u?.user_metadata?.username || u?.user_metadata?.display_name || localStorage.getItem('username_' + u.email) || '';
-        await ensureProfile(u, fallback);
+        await ensureProfile(u, fallback, false);
         if(await needPay(u)){
           location.replace('admin.html?app='+APP);
         } else {
@@ -240,7 +240,7 @@ async function doLogin(){
     saveSession(data.session);
     const user = data.user || data.session?.user;
     const fallback = user?.user_metadata?.username || user?.user_metadata?.display_name || localStorage.getItem('username_' + email) || email.split('@')[0];
-    await ensureProfile(user, fallback);
+    await ensureProfile(user, fallback, true);
     try{ localStorage.removeItem('justLoggedOut'); sessionStorage.setItem('appStarted','1'); }catch(e){}
     if(await needPay(user)){
       localStorage.setItem('sb_sub_ok','0');
