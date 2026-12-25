@@ -167,11 +167,11 @@ async function needPay(user){
   if(!user) return false;
   if((user.email||'').toLowerCase().trim() === ADMIN_EMAIL) return false;
   try{
-    let { data: sub, error } = await supabaseClient.from('subscriptions').select('*').eq('user_id', user.id).order('created_at',{ascending:false}).limit(1).maybeSingle();
+    let { data: sub, error } = await supabaseClient.from('subscriptions').select('*').eq('user_id', user.id).eq('app', APP).order('created_at',{ascending:false}).limit(1).maybeSingle();
     if(error) return true;
     if(!sub) return true;
     if(sub.status !== 'active') return true;
-    if(sub.plan && !String(sub.plan).includes('lifetime') && sub.end_date && sub.end_date <= new Date().toISOString().substring(0,10)) return true;
+    if(sub.plan && !String(sub.plan).includes('lifetime') && sub.end_date && sub.end_date < new Date().toISOString().substring(0,10)) return true;
     return false;
   }catch(e){ return true; }
 }
@@ -217,7 +217,7 @@ async function checkAlreadyLogged(){
         const fallback = u?.user_metadata?.username || u?.user_metadata?.display_name || localStorage.getItem('username_' + u.email) || '';
         await ensureProfile(u, fallback);
         if(await needPay(u)){
-          location.replace('admin.html');
+          location.replace('admin.html?app='+APP);
         } else {
           location.replace('index.html');
         }
@@ -243,7 +243,7 @@ async function doLogin(){
     try{ localStorage.removeItem('justLoggedOut'); sessionStorage.setItem('appStarted','1'); }catch(e){}
     if(await needPay(user)){
       localStorage.setItem('sb_sub_ok','0');
-      location.replace('admin.html');
+      location.replace('admin.html?app='+APP);
     } else {
       localStorage.setItem('sb_sub_ok','1');
       location.replace('index.html');
