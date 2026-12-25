@@ -124,6 +124,7 @@ function saveSession(session){
 }
 async function ensureProfile(user, fallbackName){
   if(!user) return null;
+  try{ await supabaseClient.from('app_users').insert({user_id:user.id,app:APP}); }catch(e){}
   try{
     var email = user.email;
     var isAdm = email.toLowerCase().trim() === ADMIN_EMAIL;

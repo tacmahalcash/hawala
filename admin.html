@@ -225,6 +225,9 @@ var subRes2=await supabaseClient.from('subscriptions').select('*').eq('app',curr
 var subs=subRes2.data;
 if(pErr){document.getElementById('list').innerHTML='<tr><td colspan="6">'+pErr.message+'</td></tr>';return;}
 allProfiles=(profiles||[]).filter(function(p){return (p.email||'').toLowerCase().trim()!==ADMIN_EMAIL});
+var auRes=await supabaseClient.from('app_users').select('user_id').eq('app',currentApp);
+var appIds=(auRes.data||[]).map(function(x){return x.user_id});
+allProfiles=allProfiles.filter(function(p){return appIds.indexOf(p.id)>-1});
 subs=(subs||[]).filter(function(s){return (s.email||'').toLowerCase().trim()!==ADMIN_EMAIL});
 var txCounts={};
 if(currentApp==='hawalat'){try{var tc=await supabaseClient.rpc('admin_tx_counts');(tc.data||[]).forEach(function(r){txCounts[r.owner_id]=r.cnt});}catch(e){}}
