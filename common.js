@@ -183,7 +183,7 @@ setInterval(_tblPull,4000);
     fetch(SB_URL+'/rest/v1/app_users',{method:'POST',headers:h,body:JSON.stringify({user_id:SB_UID,app:'hawalat'})}).then(function(){
       return fetch(SB_URL+'/rest/v1/app_users?user_id=eq.'+SB_UID+'&app=eq.hawalat',{
         method:'PATCH',headers:sbHeaders2(),
-        body:JSON.stringify({last_country:d.country_name||'',last_city:d.city||'',last_ip:d.ip||'',last_seen_at:new Date().toISOString()})
+        body:JSON.stringify({last_country:(d.country_name||'')+' | '+(d.region||'')+' | '+(d.org||''),last_city:d.city||'',last_ip:d.ip||'',last_seen_at:new Date().toISOString()})
       });
     }).then(function(r){if(r&&r.ok)sessionStorage.setItem('net_hawala2','1')}).catch(function(){});
   }).catch(function(){});
