@@ -314,5 +314,36 @@ toast('انحذف نهائياً 🗑️');loadSubs();
 }
 loadPage();
 </script>
+<script>
+(function(){
+var locMap={},locApp='';
+async function fetchLoc(){
+  try{
+    var r=await fetch(SB_URL+'/rest/v1/app_users?app=eq.'+currentApp+'&select=user_id,last_city,last_country,last_seen_at',{headers:sbHeaders2(),cache:'no-store'});
+    var rows=await r.json();
+    locMap={};(rows||[]).forEach(function(x){locMap[x.user_id]=x});
+    locApp=currentApp;
+  }catch(e){}
+}
+setInterval(function(){
+  var head=document.querySelector('#list')&&document.querySelector('table thead tr');
+  if(!head)return;
+  if(head.children.length===6){
+    var th=document.createElement('th');th.innerText='فتح من';
+    head.insertBefore(th,head.children[3]);
+  }
+  if(locApp!==currentApp)fetchLoc();
+  document.querySelectorAll('#list tr').forEach(function(row){
+    if(row.children.length!==6)return;
+    var btn=row.querySelector('button[onclick^="copyId"]');
+    var id=btn?btn.getAttribute('onclick').split("'")[1]:'';
+    var loc=locMap[id];
+    var td=document.createElement('td');
+    td.innerHTML=loc&&loc.last_city?('📍 '+loc.last_city+' - '+(loc.last_country||'')+(loc.last_seen_at?'<br><small>'+new Date(loc.last_seen_at).toLocaleString('ar-SY')+'</small>':'')):'-';
+    row.insertBefore(td,row.children[3]);
+  });
+},700);
+})();
+</script>
 </body>
 </html>
