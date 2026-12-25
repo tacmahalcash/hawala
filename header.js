@@ -10,7 +10,7 @@ var HAWALAT_URL = '../hawala/';
     + ".topBar #topDate{flex:none!important;white-space:nowrap!important;font-size:14px!important}"
     + ".logoutBtn{width:38px!important;height:38px!important;min-width:38px!important;flex:none!important;background:"+HEADER_COLOR+"!important;border:none!important;cursor:pointer!important;padding:0!important;margin:0!important;border-radius:50%!important;display:flex!important;align-items:center!important;justify-content:center!important}"
     + ".logoutBtn svg{width:28px!important;height:40px!important}"
-    + ".switchBtn{width:42px!important;height:42px!important;min-width:42px!important;flex:none!important;background:#fff!important;border:none!important;cursor:pointer!important;padding:0!important;margin:0!important;border-radius:50%!important;font-size:22px!important;align-items:center!important;justify-content:center!important}"
+    + "#daftarGoBtn{width:42px!important;height:42px!important;min-width:42px!important;flex:none!important;background:#fff!important;border:none!important;cursor:pointer!important;padding:0!important;margin:0!important;border-radius:50%!important;font-size:22px!important;align-items:center!important;justify-content:center!important;visibility:visible!important;opacity:1!important}"
     + ".userName{white-space:nowrap!important;font-size:15px!important;background:#fff!important;color:"+HEADER_COLOR+"!important;padding:5px 8px!important;border-radius:20px!important;display:flex!important;gap:6px!important;align-items:center!important;direction:ltr!important;position:relative!important;flex:0 1 auto!important;min-width:0!important;max-width:62vw!important;overflow:visible!important;box-sizing:border-box!important}"
     + "#headerUserName{overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;max-width:140px!important}"
     + ".userIdBadge{background:"+HEADER_COLOR+"!important;color:#fff!important;font-size:12px!important;padding:3px 8px!important;border-radius:20px!important;font-weight:900!important;flex:none!important;white-space:nowrap!important}"
@@ -29,10 +29,13 @@ var HAWALAT_URL = '../hawala/';
   }catch(e){}
 
   function showSwitchBtn(){
-    var sw=document.getElementById('switchAppBtn');
-    if(sw) sw.style.display='flex';
-    var sw2=document.getElementById('switchAppMenu');
-    if(sw2) sw2.style.display='block';
+    var sw=document.getElementById('daftarGoBtn');
+    if(sw) sw.style.setProperty('display','flex','important');
+    var sw2=document.getElementById('daftarGoMenu');
+    if(sw2) sw2.style.setProperty('display','block','important');
+  }
+  function keepSwitchBtn(){
+    if(localStorage.getItem('isAdminApp')==='1') showSwitchBtn();
   }
   function showName(n,num){
     try{
@@ -78,11 +81,12 @@ var HAWALAT_URL = '../hawala/';
       if(!holder) return false;
       if(holder.getAttribute('data-built')==='1' && document.getElementById('adminLinkBtn')) return true;
       holder.setAttribute('data-built','1');
-      holder.innerHTML='<div class="topBar"><span class="userName"><span id="headerUserName">...</span><span class="userIdBadge" id="headerUserId"></span><button id="adminLinkBtn" class="adminBtn">⋮</button></span><div id="menuBox" class="menuBox"><div id="switchAppMenu" style="display:none" onclick="location.href=DAFTAR_URL">📒 الانتقال للدفتر</div><div onclick="location.href=\'currencies.html\'">العملات</div><div onclick="location.href=\'add-employee.html\'"> اضافة موظف</div><div onclick="location.href=\'reset-password.html\'">تغيير كلمة السر</div><div onclick="location.href=\'admin.html\'">حزمة الاشتراك</div></div><span id="topDate"></span><button id="switchAppBtn" class="switchBtn" style="display:none" title="الانتقال للدفتر" onclick="location.href=DAFTAR_URL">📒</button><button class="logoutBtn" onclick="logout()"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round"><path d="M12 2.5 L12 9.5" stroke="#1e293b" stroke-width="2.6"/><path d="M18.2 6.2 A8 8 0 1 1 5.8 6.2" stroke="#dc2626" stroke-width="2.6"/></svg></button></div>';
+      holder.innerHTML='<div class="topBar"><span class="userName"><span id="headerUserName">...</span><span class="userIdBadge" id="headerUserId"></span><button id="adminLinkBtn" class="adminBtn">⋮</button></span><div id="menuBox" class="menuBox"><div id="daftarGoMenu" style="display:none" onclick="location.href=DAFTAR_URL">📒 الانتقال للدفتر</div><div onclick="location.href=\'currencies.html\'">العملات</div><div onclick="location.href=\'add-employee.html\'"> اضافة موظف</div><div onclick="location.href=\'reset-password.html\'">تغيير كلمة السر</div><div onclick="location.href=\'admin.html\'">حزمة الاشتراك</div></div><span id="topDate"></span><button id="daftarGoBtn" style="display:none" title="الانتقال للدفتر" onclick="location.href=DAFTAR_URL">📒</button><button class="logoutBtn" onclick="logout()"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round"><path d="M12 2.5 L12 9.5" stroke="#1e293b" stroke-width="2.6"/><path d="M18.2 6.2 A8 8 0 1 1 5.8 6.2" stroke="#dc2626" stroke-width="2.6"/></svg></button></div>';
       showName();
-      if(localStorage.getItem('isAdminApp')==='1') showSwitchBtn();
+      keepSwitchBtn();
       loadFromDB();
       [600,1500,3000].forEach(function(ms){ setTimeout(loadFromDB,ms); });
+      setInterval(keepSwitchBtn,1000);
       var d=new Date();
       var td=document.getElementById('topDate');
       if(td) td.innerText=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
