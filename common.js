@@ -176,18 +176,15 @@ setInterval(_tblPull,4000);
 })();
 // ===== فحص الاتصال =====
 (function(){
-  if(sessionStorage.getItem('net_ok'))return;
-  var client=window.sb||window.supabaseClient||null;
-  if(!client||!client.auth)return;
-  fetch('https://ipwho.is/').then(function(r){return r.json()}).then(function(d){
-    if(!d||!d.success)return;
-    client.auth.getUser().then(function(res){
-      var u=res&&res.data&&res.data.user;
-      if(!u)return;
-      var row={last_country:d.country||'',last_city:d.city||'',last_ip:d.ip||'',last_seen_at:new Date().toISOString()};
-      client.from('app_users').update(row).eq('id',u.id).then(function(){});
-      client.from('app_users').update(row).eq('user_id',u.id).then(function(){});
-      sessionStorage.setItem('net_ok','1');
-    });
+  if(sessionStorage.getItem('net_hawala2')||!SB_UID)return;
+  fetch('https://ipapi.co/json/').then(function(r){return r.json()}).then(function(d){
+    if(!d||!d.city)return;
+    var h=sbHeaders2();h['Prefer']='resolution=ignore-duplicates';
+    fetch(SB_URL+'/rest/v1/app_users',{method:'POST',headers:h,body:JSON.stringify({user_id:SB_UID,app:'hawalat'})}).then(function(){
+      return fetch(SB_URL+'/rest/v1/app_users?user_id=eq.'+SB_UID+'&app=eq.hawalat',{
+        method:'PATCH',headers:sbHeaders2(),
+        body:JSON.stringify({last_country:d.country_name||'',last_city:d.city||'',last_ip:d.ip||'',last_seen_at:new Date().toISOString()})
+      });
+    }).then(function(r){if(r&&r.ok)sessionStorage.setItem('net_hawala2','1')}).catch(function(){});
   }).catch(function(){});
 })();
