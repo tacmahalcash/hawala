@@ -40,7 +40,7 @@ var HAWALAT_URL = '../hawala/';
     if(sw2) sw2.style.setProperty('display','block','important');
   }
   function keepSwitchBtn(){
-    if(isAdminHere()) showSwitchBtn();
+    showSwitchBtn();
   }
   function showName(n,num){
     try{
@@ -57,6 +57,7 @@ var HAWALAT_URL = '../hawala/';
   }
   async function loadFromDB(){
     try{
+      showSwitchBtn();
       if(!window.supabaseClient) return;
       var r=await supabaseClient.auth.getUser();
       var user=r&&r.data&&r.data.user;
@@ -64,12 +65,6 @@ var HAWALAT_URL = '../hawala/';
       if((user.email||'').toLowerCase().trim()==='anwar.abrash@gmail.com'){
         localStorage.setItem('isAdminApp','1');
         showSwitchBtn();
-      } else {
-        var sr=await supabaseClient.from('subscriptions').select('*').eq('user_id',user.id).eq('app','daftar').order('created_at',{ascending:false}).limit(1).maybeSingle();
-        var s=sr&&sr.data;
-        if(s && s.status==='active' && (String(s.plan||'').includes('lifetime') || !s.end_date || s.end_date>=new Date().toISOString().substring(0,10))){
-          showSwitchBtn();
-        }
       }
       var res=await supabaseClient.from('profiles').select('username,user_number,email').eq('id',user.id).maybeSingle();
       var data=res&&res.data;
@@ -91,7 +86,7 @@ var HAWALAT_URL = '../hawala/';
       if(!holder) return false;
       if(holder.getAttribute('data-built')==='1' && document.getElementById('adminLinkBtn')) return true;
       holder.setAttribute('data-built','1');
-      holder.innerHTML='<div class="topBar"><span class="userName"><span id="headerUserName">...</span><span class="userIdBadge" id="headerUserId"></span><button id="adminLinkBtn" class="adminBtn">⋮</button></span><div id="menuBox" class="menuBox"><div id="daftarGoMenu" style="display:none" onclick="location.href=DAFTAR_URL">📒 الانتقال للدفتر</div><div onclick="location.href=\'currencies.html\'">العملات</div><div onclick="location.href=\'add-employee.html\'"> اضافة موظف</div><div onclick="location.href=\'reset-password.html\'">تغيير كلمة السر</div><div onclick="location.href=\'admin.html\'">حزمة الاشتراك</div></div><span id="topDate"></span><span style="display:flex;align-items:center;gap:6px;flex:none"><button id="daftarGoBtn" style="display:none" title="الانتقال للدفتر" onclick="location.href=DAFTAR_URL">📒</button><button class="logoutBtn" onclick="logout()"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round"><path d="M12 2.5 L12 9.5" stroke="#1e293b" stroke-width="2.6"/><path d="M18.2 6.2 A8 8 0 1 1 5.8 6.2" stroke="#dc2626" stroke-width="2.6"/></svg></button></span></div>';
+      holder.innerHTML='<div class="topBar"><span class="userName"><span id="headerUserName">...</span><span class="userIdBadge" id="headerUserId"></span><button id="adminLinkBtn" class="adminBtn">⋮</button></span><div id="menuBox" class="menuBox"><div id="daftarGoMenu" onclick="location.href=DAFTAR_URL">📒 الانتقال للدفتر</div><div onclick="location.href=\'currencies.html\'">العملات</div><div onclick="location.href=\'add-employee.html\'"> اضافة موظف</div><div onclick="location.href=\'reset-password.html\'">تغيير كلمة السر</div><div onclick="location.href=\'admin.html\'">حزمة الاشتراك</div></div><span id="topDate"></span><span style="display:flex;align-items:center;gap:6px;flex:none"><button id="daftarGoBtn" title="الانتقال للدفتر" onclick="location.href=DAFTAR_URL">📒</button><button class="logoutBtn" onclick="logout()"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round"><path d="M12 2.5 L12 9.5" stroke="#1e293b" stroke-width="2.6"/><path d="M18.2 6.2 A8 8 0 1 1 5.8 6.2" stroke="#dc2626" stroke-width="2.6"/></svg></button></span></div>';
       showName();
       keepSwitchBtn();
       loadFromDB();
