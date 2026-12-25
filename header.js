@@ -28,6 +28,12 @@ var HAWALAT_URL = '../hawala/';
     document.head.appendChild(st);
   }catch(e){}
 
+  function showSwitchBtn(){
+    var sw=document.getElementById('switchAppBtn');
+    if(sw) sw.style.display='flex';
+    var sw2=document.getElementById('switchAppMenu');
+    if(sw2) sw2.style.display='block';
+  }
   function showName(n,num){
     try{
       var a=document.getElementById('headerUserName');
@@ -48,10 +54,10 @@ var HAWALAT_URL = '../hawala/';
       var user=r&&r.data&&r.data.user;
       if(!user) return;
       if((user.email||'').toLowerCase().trim()==='anwar.abrash@gmail.com'){
-        var sw=document.getElementById('switchAppBtn');
-        if(sw) sw.style.display='flex';
-        var sw2=document.getElementById('switchAppMenu');
-        if(sw2) sw2.style.display='block';
+        localStorage.setItem('isAdminApp','1');
+        showSwitchBtn();
+      } else {
+        localStorage.removeItem('isAdminApp');
       }
       var res=await supabaseClient.from('profiles').select('username,user_number,email').eq('id',user.id).maybeSingle();
       var data=res&&res.data;
@@ -74,6 +80,7 @@ var HAWALAT_URL = '../hawala/';
       holder.setAttribute('data-built','1');
       holder.innerHTML='<div class="topBar"><span class="userName"><span id="headerUserName">...</span><span class="userIdBadge" id="headerUserId"></span><button id="adminLinkBtn" class="adminBtn">⋮</button></span><div id="menuBox" class="menuBox"><div id="switchAppMenu" style="display:none" onclick="location.href=DAFTAR_URL">📒 الانتقال للدفتر</div><div onclick="location.href=\'currencies.html\'">العملات</div><div onclick="location.href=\'add-employee.html\'"> اضافة موظف</div><div onclick="location.href=\'reset-password.html\'">تغيير كلمة السر</div><div onclick="location.href=\'admin.html\'">حزمة الاشتراك</div></div><span id="topDate"></span><button id="switchAppBtn" class="switchBtn" style="display:none" title="الانتقال للدفتر" onclick="location.href=DAFTAR_URL">📒</button><button class="logoutBtn" onclick="logout()"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round"><path d="M12 2.5 L12 9.5" stroke="#1e293b" stroke-width="2.6"/><path d="M18.2 6.2 A8 8 0 1 1 5.8 6.2" stroke="#dc2626" stroke-width="2.6"/></svg></button></div>';
       showName();
+      if(localStorage.getItem('isAdminApp')==='1') showSwitchBtn();
       loadFromDB();
       [600,1500,3000].forEach(function(ms){ setTimeout(loadFromDB,ms); });
       var d=new Date();
@@ -100,6 +107,6 @@ var HAWALAT_URL = '../hawala/';
 async function logout(){
   try{ localStorage.setItem('justLoggedOut','1'); }catch(e){}
   try{ if(window.supabaseClient) await supabaseClient.auth.signOut(); }catch(e){}
-  try{ sessionStorage.clear(); localStorage.removeItem('appStarted'); localStorage.removeItem('currentUser'); localStorage.removeItem('currentUserNumber'); }catch(e){}
+  try{ sessionStorage.clear(); localStorage.removeItem('appStarted'); localStorage.removeItem('currentUser'); localStorage.removeItem('currentUserNumber'); localStorage.removeItem('isAdminApp'); }catch(e){}
   location.replace('login.html');
 }
