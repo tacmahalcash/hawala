@@ -138,3 +138,39 @@ async function _tblPull(){
 }
 setTimeout(_tblPull,1500);
 setInterval(_tblPull,4000);
+// ===== جهاز واحد للحوالات =====
+(function(){
+  var page=location.pathname.split('/').pop().toLowerCase();
+  if(page==='login.html'||page==='admin.html')return;
+  var deviceId=localStorage.getItem('device_id');
+  if(!deviceId){deviceId='d'+Date.now()+'-'+Math.random().toString(36).slice(2,10);localStorage.setItem('device_id',deviceId)}
+  function lockDevice(){
+    function show(){
+      if(document.getElementById('deviceLock'))return;
+      var d=document.createElement('div');
+      d.id='deviceLock';
+      d.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.85);z-index:1000000;display:flex;align-items:center;justify-content:center;padding:18px;direction:rtl';
+      d.innerHTML='<div style="background:#fff;border-radius:18px;padding:26px 22px;max-width:420px;width:100%;text-align:center"><div style="font-size:64px">📱</div><div style="font-size:23px;font-weight:900;margin:8px 0">الحساب مفتوح بجهاز تاني</div><div style="font-size:17px;font-weight:700;color:#475569;line-height:1.6">ما بيشتغل الحساب بجهازين بنفس الوقت. سكّر البرنامج من الجهاز الأول واستنى دقيقة.</div><button onclick="location.reload()" style="width:100%;margin-top:18px;padding:14px;border:0;border-radius:12px;background:#0f766e;color:#fff;font-size:19px;font-weight:900;font-family:system-ui">حاول مرة تانية</button></div>';
+      document.body.appendChild(d);
+    }
+    if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
+  }
+  async function heartbeat(){
+    try{
+      if(!SB_UID||!navigator.onLine)return;
+      var em=sbSession&&sbSession.user?(sbSession.user.email||'').toLowerCase():'';
+      if(em==='anwar.abrash@gmail.com')return;
+      var r=await fetch(SB_URL+'/rest/v1/active_sessions?user_id=eq.'+SB_UID+'&select=device_id,last_seen',{headers:sbHeaders2(),cache:'no-store'});
+      if(r.status===401&&await sbRefresh())return heartbeat();
+      if(!r.ok)return;
+      var rows=await r.json(),s=rows&&rows[0];
+      var fresh=s&&(Date.now()-new Date(s.last_seen).getTime()<70000);
+      if(fresh&&s.device_id!==deviceId){lockDevice();return}
+      var h=sbHeaders2();h['Prefer']='resolution=merge-duplicates';
+      await fetch(SB_URL+'/rest/v1/active_sessions?on_conflict=user_id',{method:'POST',headers:h,body:JSON.stringify({user_id:SB_UID,device_id:deviceId,last_seen:new Date().toISOString()})});
+    }catch(e){}
+  }
+  heartbeat();
+  setInterval(heartbeat,20000);
+  window.addEventListener('online',heartbeat);
+})();
