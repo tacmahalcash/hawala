@@ -48,7 +48,7 @@
   </main>
   <div id="footer"></div>
   <script src="supabase.js"></script>
-  <script src="header.js"></script>
+  <script src="header.js?v=6"></script>
   <script src="footer.js"></script>
   <script>
     function parseAmount(v){ if(v==null||v==='') return 0; var s=String(v).trim(); var a='٠١٢٣٤٥٦٧٨٩',pe='۰۱۲۳۴۵۶۷۸۹',out=''; for(var i=0;i<s.length;i++){ var ch=s[i],ai=a.indexOf(ch),pi=pe.indexOf(ch); if(ai>=0) out+=ai; else if(pi>=0) out+=pi; else out+=ch; } out=out.replace(/,/g,'').replace(/،/g,'').replace(/\s/g,''); var p=out.split('.'); if(p.length>2) out=p.slice(0,-1).join('')+'.'+p[p.length-1]; var n=Number(out); return isNaN(n)?0:n; }

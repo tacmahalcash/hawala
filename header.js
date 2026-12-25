@@ -1,4 +1,4 @@
-// header.js - مركزي - غير اللون هون بس - بتتغير كل الصفحات
+// header.js?v=6 - مركزي - غير اللون هون بس - بتتغير كل الصفحات
 var HEADER_COLOR = '#0F766E';
 var DAFTAR_URL = '../daftar/';
 var HAWALAT_URL = '../hawala/';
