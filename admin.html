@@ -178,6 +178,10 @@ function setApp(a){
  document.getElementById('actTitle').innerText='➕ تفعيل مشترك '+APPS[a].label;
  document.getElementById('listTitle').innerText='📋 مشتركين '+APPS[a].label;
  document.getElementById('cntHead').innerText=a==='hawalat'?'عدد القيود':'عدد المشاريع';
+ document.getElementById('countActive').innerText='0';
+ document.getElementById('countExpired').innerText='0';
+ document.getElementById('userSelect').innerHTML='<option value="">⏳ جاري تحميل المشتركين...</option>';
+ document.getElementById('list').innerHTML='<tr><td colspan="6">جاري التحميل...</td></tr>';
  fillPrices();
  loadSubs();
 }
@@ -218,19 +222,23 @@ else{document.getElementById('payBox').style.display='block';document.getElement
 }catch(err){ location.href='login.html'; }
 }
 async function loadSubs(){
+var myApp=currentApp;
 try{
 var profRes=await supabaseClient.from('profiles').select('*').order('created_at',{ascending:false});
+if(myApp!==currentApp)return;
 var profiles=profRes.data; var pErr=profRes.error;
-var subRes2=await supabaseClient.from('subscriptions').select('*').eq('app',currentApp).order('created_at',{ascending:false});
+var subRes2=await supabaseClient.from('subscriptions').select('*').eq('app',myApp).order('created_at',{ascending:false});
+if(myApp!==currentApp)return;
 var subs=subRes2.data;
 if(pErr){document.getElementById('list').innerHTML='<tr><td colspan="6">'+pErr.message+'</td></tr>';return;}
 allProfiles=(profiles||[]).filter(function(p){return (p.email||'').toLowerCase().trim()!==ADMIN_EMAIL});
-var auRes=await supabaseClient.from('app_users').select('user_id').eq('app',currentApp);
+var auRes=await supabaseClient.from('app_users').select('user_id').eq('app',myApp);
+if(myApp!==currentApp)return;
 var appIds=(auRes.data||[]).map(function(x){return x.user_id});
 allProfiles=allProfiles.filter(function(p){return appIds.indexOf(p.id)>-1});
 subs=(subs||[]).filter(function(s){return (s.email||'').toLowerCase().trim()!==ADMIN_EMAIL});
 var txCounts={};
-if(currentApp==='hawalat'){try{var tc=await supabaseClient.rpc('admin_tx_counts');(tc.data||[]).forEach(function(r){txCounts[r.owner_id]=r.cnt});}catch(e){}}
+if(myApp==='hawalat'){try{var tc=await supabaseClient.rpc('admin_tx_counts');if(myApp!==currentApp)return;(tc.data||[]).forEach(function(r){txCounts[r.owner_id]=r.cnt});}catch(e){}}
 document.getElementById('countActive').innerText=subs.filter(isStillActive).length;
 document.getElementById('countExpired').innerText=allProfiles.length-subs.filter(isStillActive).length;
 var sel=document.getElementById('userSelect');
@@ -246,10 +254,10 @@ if(!s){
   btns='<button class="smallBtn" style="background:#0f766e" onclick="quickActivate(\''+p.id+'\')">✅ تفعيل</button> <button class="smallBtn delBtn" title="حذف الشخص نهائياً من البرنامجين" onclick="deletePerson(\''+p.id+'\')">🗑️👤</button>';
 } else {
   var on=isStillActive(s);
-  btns='<div class="ctlRow"><label class="switch"><input type="checkbox" '+(on?'checked':'')+' onchange="toggleSub(\''+s.id+'\',this.checked)"><span class="slider"></span></label><span style="font-size:12px;font-weight:bold">'+(on?'🟢':'🔴')+'</span><div class="monthCtl"><button class="gray" onclick="subtractById(\''+s.id+'\')">➖</button><span>شهر</span><button class="orange" onclick="extendById(\''+s.id+'\')">➕</button></div><span class="delSep">|</span><button class="smallBtn delBtn" title="حذف اشتراك '+APPS[currentApp].label+' بس" onclick="deleteSub(\''+s.id+'\')">🗑️</button><button class="smallBtn delBtn" title="حذف الشخص نهائياً من البرنامجين" onclick="deletePerson(\''+p.id+'\')">🗑️👤</button></div>';
+  btns='<div class="ctlRow"><label class="switch"><input type="checkbox" '+(on?'checked':'')+' onchange="toggleSub(\''+s.id+'\',this.checked)"><span class="slider"></span></label><span style="font-size:12px;font-weight:bold">'+(on?'🟢':'🔴')+'</span><div class="monthCtl"><button class="gray" onclick="subtractById(\''+s.id+'\')">➖</button><span>شهر</span><button class="orange" onclick="extendById(\''+s.id+'\')">➕</button></div><span class="delSep">|</span><button class="smallBtn delBtn" title="حذف اشتراك '+APPS[myApp].label+' بس" onclick="deleteSub(\''+s.id+'\')">🗑️</button><button class="smallBtn delBtn" title="حذف الشخص نهائياً من البرنامجين" onclick="deletePerson(\''+p.id+'\')">🗑️👤</button></div>';
 }
 return '<tr><td class="idCell">ID '+(p.user_number||'')+' <button class="smallBtn gray" onclick="copyId(\''+p.id+'\')">📋</button></td><td><b>'+(p.username||'')+'</b></td><td class="emailCell">'+(p.email||'')+'</td><td><b>'+(txCounts[p.id]||0)+'</b></td><td class="pkgCell">'+pkgCell+'</td><td>'+btns+'</td></tr>';}).join('');
-}catch(e){ document.getElementById('list').innerHTML='<tr><td colspan="6">خطأ تحميل المشتركين</td></tr>'; }
+}catch(e){ if(myApp===currentApp)document.getElementById('list').innerHTML='<tr><td colspan="6">خطأ تحميل المشتركين</td></tr>'; }
 }
 function copyId(id){navigator.clipboard.writeText(id);toast('تم نسخ الـ ID ✅');}
 async function activateUser(){
