@@ -164,13 +164,13 @@ setInterval(_tblPull,4000);
       if(r.status===401&&await sbRefresh())return heartbeat();
       if(!r.ok)return;
       var rows=await r.json(),s=rows&&rows[0];
-      var fresh=s&&(Date.now()-new Date(s.last_seen).getTime()<70000);
+      var fresh=s&&(Date.now()-new Date(s.last_seen).getTime()<20000);
       if(fresh&&s.device_id!==deviceId){lockDevice();return}
       var h=sbHeaders2();h['Prefer']='resolution=merge-duplicates';
       await fetch(SB_URL+'/rest/v1/active_sessions?on_conflict=user_id',{method:'POST',headers:h,body:JSON.stringify({user_id:SB_UID,device_id:deviceId,last_seen:new Date().toISOString()})});
     }catch(e){}
   }
   heartbeat();
-  setInterval(heartbeat,20000);
+  setInterval(heartbeat,8000);
   window.addEventListener('online',heartbeat);
 })();
