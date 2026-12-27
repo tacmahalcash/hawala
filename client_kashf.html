@@ -118,6 +118,7 @@ body *{visibility:hidden}
 <link rel="stylesheet" href="edit-form.css">
 <script>
 var allTrans=[],allTransFull=[],currentEditId=null,currentClient=null,datesInit=false;var currFilter='ALL';
+var ADMIN_EMAIL_LOCK='anwar.abrash@gmail.com';
 function showLockMsg(txt){
  var old=document.getElementById('subLockModal'); if(old) old.remove();
  var d=document.createElement('div'); d.id='subLockModal';
@@ -344,14 +345,17 @@ async function handleImportFile(e){
  var text=await file.text();var rows=parseCSV(text);if(rows.length<2)return;
  var header=rows[0],hasHeader=header.join(' ').indexOf('التاريخ')!==-1||header.join(' ').indexOf('البيان')!==-1;
  var dataRows=hasHeader?rows.slice(1):rows;
- var emailCol=header.indexOf('ايميل الحساب'), stampCol=header.indexOf('بصمة');
- if(emailCol===-1||stampCol===-1){ showLockMsg('لا يمكنك استيراد الملف لان الحساب مختلف'); return; }
- var fileEmail=String(dataRows[0][emailCol]||'').toLowerCase().trim();
- var fileStampVal=String(dataRows[0][stampCol]||'').trim();
  var myEmail=await getMyEmail();
- if(!myEmail||fileEmail!==myEmail){ showLockMsg('هاد الملف مصدّر من حساب تاني، ما بينستورد على هاد الحساب'); return; }
- var cleanRows=dataRows.map(function(r){ return r.slice(0,emailCol); });
- if(fileStamp(fileEmail,cleanRows)!==fileStampVal){ showLockMsg('الملف ملعوب فيه، البصمة ما طابقت'); return; }
+ var isAdmin=myEmail===ADMIN_EMAIL_LOCK;
+ if(!isAdmin){
+  var emailCol=header.indexOf('ايميل الحساب'), stampCol=header.indexOf('بصمة');
+  if(emailCol===-1||stampCol===-1){ showLockMsg('لا يمكنك استيراد الملف لان الحساب متلف'); return; }
+  var fileEmail=String(dataRows[0][emailCol]||'').toLowerCase().trim();
+  var fileStampVal=String(dataRows[0][stampCol]||'').trim();
+  if(!myEmail||fileEmail!==myEmail){ showLockMsg('هاد الملف مصدّر من حساب تاني، ما بينستورد على هاد الحساب'); return; }
+  var cleanRows=dataRows.map(function(r){ return r.slice(0,emailCol); });
+  if(fileStamp(fileEmail,cleanRows)!==fileStampVal){ showLockMsg('الملف ملعوب فيه، البصمة ما طابقت'); return; }
+ }
  var toInsert=[];dataRows.forEach(function(r){var date=normalizeDate(r[2]||''),bayan=r[3]||'',cur=normalizeCurrency(r[4]||'USD'),wared=parseAmount(r[5]||''),sader=parseAmount(r[6]||''),fees=parseAmount(r[7]||''),notes=r[9]!==undefined?r[9]:(r[8]||'');if(!date&&!bayan&&!wared&&!sader)return;if(!date)date=todayStr();if(!wared&&!sader)return;var isIn=wared>0,amt=isIn?wared:sader;toInsert.push({id:Date.now()+Math.floor(Math.random()*100000),client_id:currentClient.id,date:date,bayan:bayan,description:bayan,currency:cur,type:isIn?'in':'out',formType:isIn?'in':'out',moveType:isIn?'in':'out',moveNo:typeof nextMoveNo==='function'?nextMoveNo():'',amount:amt,fees:fees,notes:notes,note:notes,wared:isIn?amt:0,sader:isIn?0:amt,incoming:isIn?amt:0,outgoing:isIn?0:amt,status:'active'});});if(!toInsert.length)return;let okImport=await askConfirm('بدك تستورد '+toInsert.length+' حركة على حساب '+currentClient.name+' ؟');if(!okImport) return;var all=getAllLocalTransactions().concat(toInsert);saveAllLocalTransactions(all);datesInit=false;await loadTransactions();await showCheck();
 }
 buildCurrMenu();
