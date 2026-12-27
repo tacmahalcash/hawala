@@ -345,7 +345,7 @@ async function handleImportFile(e){
  var header=rows[0],hasHeader=header.join(' ').indexOf('التاريخ')!==-1||header.join(' ').indexOf('البيان')!==-1;
  var dataRows=hasHeader?rows.slice(1):rows;
  var emailCol=header.indexOf('ايميل الحساب'), stampCol=header.indexOf('بصمة');
- if(emailCol===-1||stampCol===-1){ showLockMsg('هاد الملف مو مختوم، ما بينستورد'); return; }
+ if(emailCol===-1||stampCol===-1){ showLockMsg('لا يمكنك استيراد الملف لان الحساب مختلف'); return; }
  var fileEmail=String(dataRows[0][emailCol]||'').toLowerCase().trim();
  var fileStampVal=String(dataRows[0][stampCol]||'').trim();
  var myEmail=await getMyEmail();
