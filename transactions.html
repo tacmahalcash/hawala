@@ -115,28 +115,37 @@ body *{visibility:hidden}
 <script>
 var allTrans=[],allTransFull=[],datesInit=false,clientsMap={},clientsList=[],currentEditId=null,currentClient=null;var currFilter='ALL';
 var zabounStash=[];
+function showSubLock(){
+ var old=document.getElementById('subLockModal'); if(old) old.remove();
+ var d=document.createElement('div'); d.id='subLockModal';
+ d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:99999;padding:16px';
+ d.innerHTML='<div style="background:#fff;border-radius:18px;padding:24px 18px;width:100%;max-width:380px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3)"><div style="font-size:44px">🔒</div><div style="font-size:19px;font-weight:bold;line-height:1.7;margin:10px 0 18px">لا يمكنك استخدام الاستيراد والتصدير والـ PDF إلا في حال الاشتراك</div><button onclick="location.href=\'admin.html?app=hawalat\'" style="background:#0f766e;color:#fff;border:none;border-radius:10px;padding:13px;font-size:18px;font-weight:bold;width:100%;cursor:pointer">اشترك الآن</button><button onclick="document.getElementById(\'subLockModal\').remove()" style="background:#e2e8f0;color:#334155;border:none;border-radius:10px;padding:13px;font-size:18px;font-weight:bold;width:100%;cursor:pointer;margin-top:8px">إغلاق</button></div>';
+ d.onclick=function(e){ if(e.target===d) d.remove(); };
+ document.body.appendChild(d);
+}
+async function checkPaid(){
+ try{
+  var user=null;
+  try{ var s=await supabaseClient.auth.getSession(); user=s.data&&s.data.session?s.data.session.user:null; }catch(e){}
+  if(!user){ var authRes=await supabaseClient.auth.getUser(); user=authRes.data?authRes.data.user:null; }
+  if(!user){ showSubLock(); return false; }
+  if(typeof ADMIN_EMAIL!=='undefined' && (user.email||'').toLowerCase().trim()===String(ADMIN_EMAIL).toLowerCase().trim()) return true;
+  var r=await supabaseClient.from('subscriptions').select('*').eq('user_id',user.id).eq('app','hawalat').order('created_at',{ascending:false}).limit(1).maybeSingle();
+  var sub=r.data;
+  var paid=false;
+  if(sub && sub.status==='active' && sub.plan){
+   if(sub.plan.indexOf('lifetime')>-1) paid=true;
+   else if(sub.plan.indexOf('monthly')>-1 && (!sub.end_date || sub.end_date>=new Date().toISOString().substring(0,10))) paid=true;
+  }
+  if(!paid) showSubLock();
+  return paid;
+ }catch(e){ console.log('checkPaid',e); showSubLock(); return false; }
+}
 function getMyCurrencies(){try{var my=JSON.parse(localStorage.getItem('my_currencies')||'[]');if(Array.isArray(my)&&my.length) return my;}catch(e){}return [{name:'دولار أمريكي',code:'USD'},{name:'ليرة سورية',code:'SYP'},{name:'ليرة تركية',code:'TRY'}];}
 function getCurLabel(c){if(!c) return '';var my=getMyCurrencies();for(var i=0;i<my.length;i++) if(my[i].code===c) return my[i].name;if(c==='USD') return 'دولار';if(c==='$') return 'دولار';if(c==='SYP') return 'سوري';if(c==='TRY') return 'تركي';return c;}
 function getAllCurrCodes(){var codes=getMyCurrencies().map(function(c){return c.code;});(allTransFull||[]).forEach(function(t){var c=getNormCurr(t);if(c&&codes.indexOf(c)===-1) codes.push(c);var c2=getNormCurr2(t);if(c2&&codes.indexOf(c2)===-1) codes.push(c2);});return codes.length?codes:['USD','SYP','TRY'];}
 function buildCurrMenu(){var m=document.getElementById('currMenu');var codes=getAllCurrCodes();var html='<button onclick="setCurrFilter(event,\'ALL\')">كل العملات</button>';codes.forEach(function(code){html+='<button onclick="setCurrFilter(event,\''+code+'\')">'+getCurLabel(code)+'</button>';});m.innerHTML=html;}
 function showAlertMsg(msg){ return showWarnMsg(msg); }
-async function checkPaid(){
- try{
-  var authRes=await supabaseClient.auth.getUser();
-  var user=authRes.data?authRes.data.user:null;
-  if(!user){ alert('سجل دخول بالأول'); return false; }
-  if(typeof ADMIN_EMAIL!=='undefined' && (user.email||'').toLowerCase().trim()===ADMIN_EMAIL) return true;
-  var r=await supabaseClient.from('subscriptions').select('*').eq('user_id',user.id).eq('app','hawalat').order('created_at',{ascending:false}).limit(1).maybeSingle();
-  var s=r.data;
-  var paid=false;
-  if(s && s.status==='active' && s.plan){
-   if(s.plan.indexOf('lifetime')>-1) paid=true;
-   else if(s.plan.indexOf('monthly')>-1 && (!s.end_date || s.end_date>=new Date().toISOString().substring(0,10))) paid=true;
-  }
-  if(!paid) alert('هالميزة للمشتركين بس 🔒\nاشترك لتفعيل التصدير والاستيراد والـ PDF');
-  return paid;
- }catch(e){ alert('ما قدرت اتأكد من الاشتراك'); return false; }
-}
 function getClientName(id){if(id==null||id===''||id===0||id==='0') return 'زبون';return clientsMap[id]||('عميل '+id);}
 function parseAmount(v){if(v==null||v==='')return 0;var s=String(v).trim();var a='٠١٢٣٤٥٦٧٨٩',pe='۰۱۲۳۴۵۶۷۸۹',out='';for(var i=0;i<s.length;i++){var ch=s[i],ai=a.indexOf(ch),pi=pe.indexOf(ch);if(ai>=0)out+=ai;else if(pi>=0)out+=pi;else out+=ch;}out=out.replace(/,/g,'').replace(/،/g,'').replace(/\s/g,'');var p=out.split('.');if(p.length>2)out=p.slice(0,-1).join('')+'.'+p[p.length-1];var n=Number(out);return isNaN(n)?0:n;}
 function isInType(t){if(Number(t.wared)>0||Number(t.incoming)>0)return true;if(Number(t.sader)>0||Number(t.outgoing)>0)return false;var v=String(t.type||'').toLowerCase();return v==='in'||v==='وارد'||v==='1'||v==='true';}
