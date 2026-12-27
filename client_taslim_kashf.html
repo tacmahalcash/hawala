@@ -12,8 +12,8 @@ body{font-family:system-ui;background:#fff;margin:0;padding-top:110px;padding-bo
 .card{background:transparent;border-radius:10px;padding:4px;margin-bottom:5px;overflow:hidden;display:flex;flex-direction:column;gap:4px}
 input,select,button{font-family:system-ui;width:100%;padding:8px;margin:3px 0;border:2px solid #ddd;border-radius:8px;font-size:16px;font-weight:bold;box-sizing:border-box}
 button{background:#0f766e;color:#fff;border:none;cursor:pointer}
-.clientHead{background:#0f766e !important;border-radius:10px !important;padding:8px !important;margin-bottom:5px !important;position:sticky !important;top:110px !important;z-index:100 !important}
-@media (max-width:768px){body{padding-top:96px}.clientHead{top:96px !important}}
+.clientHead{background:#0f766e !important;border-radius:10px !important;padding:8px !important;margin-bottom:5px !important;position:static !important}
+@media (max-width:768px){body{padding-top:96px}}
 .clientHead h3{margin:0 0 6px !important;text-align:center !important;font-size:18px !important;color:#fff !important}
 .bal{display:flex;gap:5px;margin-top:0 !important;flex-wrap:wrap}
 .bal div{flex:1;min-width:100px;background:#fff !important;color:#111;border-radius:10px;padding:7px 4px;text-align:center}
@@ -29,7 +29,7 @@ button{background:#0f766e;color:#fff;border:none;cursor:pointer}
 .searchRow{display:flex;gap:5px;align-items:center;margin:8px 0 3px}
 .searchRow input{flex:1;min-width:0;margin:0;background:#fff !important}
 .searchRow .clearSearch{width:40px !important;flex:none !important;padding:0 !important;margin:0 !important;background:none !important;color:#e50b3a !important;border:none !important;font-size:20px !important;height:40px}
-.exportRow{display:flex;gap:10px;margin:6px 0 2px;align-items:flex-start}
+.exportRow{display:flex;gap:10px;margin:6px 0 2px;align-items:flex-start;position:relative;z-index:1}
 .iconBtn{width:46px !important;height:46px !important;padding:0 !important;border-radius:10px !important;display:flex;align-items:center;justify-content:center;margin:0 !important;cursor:pointer;background:none !important;border:none !important}
 .iconBtn svg{width:42px;height:42px;display:block}
 .iconLabel{font-size:14px;font-weight:600;color:#334155;text-align:center;white-space:nowrap}
@@ -253,7 +253,7 @@ async function withdrawFees(curr){
   allTrans.forEach(function(t){ if(getNormCurr(t)===curr && !isCancelled(t) && !isFeesWithdrawn(t)) ids[String(t.id)]=true; });
   all.forEach(function(t){ if(ids[String(t.id)]){ t.feesWithdrawn=true; t.feesWithdrawnDate=today; } });
   var label=getCurLabel(curr);
-  var wdId='wd_'+Date.now();
+  var wdId=Date.now();
   all.push({id:wdId,client_id:currentClient.id,date:today,currency:curr,type:'out',amount:amt,fees:0,bayan:'سحب أجور التسليم - '+label,description:'سحب أجور التسليم - '+label,wared:0,sader:amt,incoming:0,outgoing:amt,notes:'',note:'',status:'active',isFeesWithdrawal:true,fromTaslim:false,isTaslim:false,withdrawCurrency:curr,withdrawAmount:amt});
   saveAllLocalTransactions(all);
   datesInit=false; await loadTransactions(); await showCheck();
@@ -304,7 +304,7 @@ async function handleImportFile(e){
   var clean=dataRows.map(function(r){return r.slice(0,emailCol);});
   if(fileStamp(fileEmail,clean)!==String(dataRows[0][stampCol]||'').trim()){showLockMsg('الملف معدّل، لا يمكن استيراده');return;}
  }
- var toInsert=[];dataRows.forEach(function(r){var date=normalizeDate(r[2]||''),bayan=r[3]||'',cur=normalizeCurrency(r[4]||'USD'),amt=parseAmount(r[5]||''),fees=parseAmount(r[6]||'');if(!date&&!bayan&&!amt)return;if(!date)date=todayStr();if(!amt)return;toInsert.push({id:Date.now()+Math.floor(Math.random()*100000),client_id:currentClient.id,date:date,deliveredDate:date,bayan:bayan,description:bayan,currency:cur,deliveredCurrency:cur,type:'out',amount:amt,deliveredAmount:amt,fees:fees,notes:'',note:'',status:'active',hawalaId:'imp_'+Date.now()+'_'+Math.floor(Math.random()*100000),fromTaslim:true,isTaslim:true,source:'taslim',formSource:'taslim',formType:'taslim'});});
+ var toInsert=[];dataRows.forEach(function(r){var date=normalizeDate(r[2]||''),bayan=r[3]||'',cur=normalizeCurrency(r[4]||'USD'),amt=parseAmount(r[5]||''),fees=parseAmount(r[6]||'');if(!date&&!bayan&&!amt)return;if(!date)date=todayStr();if(!amt)return;toInsert.push({id:Date.now()+Math.floor(Math.random()*100000),client_id:currentClient.id,date:date,deliveredDate:date,bayan:bayan,description:bayan,currency:cur,deliveredCurrency:cur,type:'out',amount:amt,deliveredAmount:amt,fees:fees,notes:'',note:'',status:'active',hawalaId:Date.now()+Math.floor(Math.random()*100000),fromTaslim:true,isTaslim:true,source:'taslim',formSource:'taslim',formType:'taslim'});});
  if(!toInsert.length)return;let okImport=await askConfirm('بدك تستورد '+toInsert.length+' حوالة على حساب '+currentClient.name+' ؟');if(!okImport) return;
  var all=getAllLocalTransactions().concat(toInsert);saveAllLocalTransactions(all);datesInit=false;await loadTransactions();await showCheck();
 }
