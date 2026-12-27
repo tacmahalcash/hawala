@@ -120,6 +120,21 @@ body *{visibility:hidden}
 <link rel="stylesheet" href="edit-form.css">
 <script>
 var allTrans=[],allTransFull=[],currentEditId=null,currentClient=null,datesInit=false;var currFilter='ALL';var taslimEditId=null;
+var ADMIN_EMAIL_LOCK='anwar.abrash@gmail.com';
+function getMyEmail(){
+ try{if(typeof sbSession!=='undefined'&&sbSession&&sbSession.user&&sbSession.user.email)return String(sbSession.user.email).toLowerCase().trim();}catch(e){}
+ try{var o=JSON.parse(localStorage.getItem('sb_session')||'null');if(o&&o.user&&o.user.email)return String(o.user.email).toLowerCase().trim();}catch(e){}
+ return '';
+}
+function fileStamp(email,rows){var txt='anwar-hawalat|'+email+'|'+rows.map(function(r){return r.join('|');}).join('\n');var h1=5381,h2=52711;for(var i=0;i<txt.length;i++){var c=txt.charCodeAt(i);h1=((h1*33)^c)>>>0;h2=((h2*31)+c)>>>0;}return h1.toString(36)+'-'+h2.toString(36);}
+function showLockMsg(txt){
+ var old=document.getElementById('subLockModal'); if(old) old.remove();
+ var d=document.createElement('div'); d.id='subLockModal';
+ d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:99999;padding:16px';
+ d.innerHTML='<div style="background:#fff;border-radius:18px;padding:24px 18px;width:100%;max-width:380px;text-align:center"><div style="font-size:44px">🔒</div><div style="font-size:19px;font-weight:bold;line-height:1.7;margin:10px 0 18px">'+txt+'</div><button onclick="document.getElementById(\'subLockModal\').remove()" style="background:#0f766e;color:#fff;border:none;border-radius:10px;padding:13px;font-size:18px;font-weight:bold;width:100%">تمام</button></div>';
+ d.onclick=function(e){ if(e.target===d) d.remove(); };
+ document.body.appendChild(d);
+}
 function showSubLock(){
  var old=document.getElementById('subLockModal'); if(old) old.remove();
  var d=document.createElement('div'); d.id='subLockModal';
@@ -128,25 +143,12 @@ function showSubLock(){
  d.onclick=function(e){ if(e.target===d) d.remove(); };
  document.body.appendChild(d);
 }
-async function checkPaid(){
- try{
-  var user=null;
-  try{ var s=await supabaseClient.auth.getSession(); user=s.data&&s.data.session?s.data.session.user:null; }catch(e){}
-  if(!user){ var authRes=await supabaseClient.auth.getUser(); user=authRes.data?authRes.data.user:null; }
-  if(!user){ showSubLock(); return false; }
-  if(typeof ADMIN_EMAIL!=='undefined' && (user.email||'').toLowerCase().trim()===String(ADMIN_EMAIL).toLowerCase().trim()) return true;
-  var r=await supabaseClient.from('subscriptions').select('*').eq('user_id',user.id).eq('app','hawalat').order('created_at',{ascending:false}).limit(1).maybeSingle();
-  var sub=r.data;
-  var paid=false;
-  if(sub && sub.status==='active' && sub.plan){
-   if(sub.plan.indexOf('lifetime')>-1) paid=true;
-   else if(sub.plan.indexOf('monthly')>-1 && (!sub.end_date || sub.end_date>=new Date().toISOString().substring(0,10))) paid=true;
-  }
-  if(!paid) showSubLock();
-  return paid;
- }catch(e){ console.log('checkPaid',e); showSubLock(); return false; }
+function checkPaid(){
+ if(getMyEmail()===ADMIN_EMAIL_LOCK) return true;
+ if(localStorage.getItem('sb_sub_ok')==='1') return true;
+ showSubLock(); return false;
 }
-async function openImport(){ if(!await checkPaid()) return; document.getElementById('importFile').click(); }
+function openImport(){ if(!checkPaid()) return; document.getElementById('importFile').click(); }
 function isCancelled(t){return t && (t.status==='cancelled'||t.status==='canceled'||t.status==='ملغى'||t.cancelled===true||t.isCancelled===true);}
 function getMyCurrencies(){try{var my=JSON.parse(localStorage.getItem('my_currencies')||'[]');if(Array.isArray(my)&&my.length) return my;}catch(e){}return [{name:'دولار أمريكي',code:'USD'},{name:'ليرة سورية',code:'SYP'},{name:'ليرة تركية',code:'TRY'}];}
 function getCurLabel(c){if(!c) return '';var my=getMyCurrencies();for(var i=0;i<my.length;i++) if(my[i].code===c) return my[i].name;if(c==='USD'||c==='$') return 'دولار';if(c==='SYP') return 'سوري';if(c==='TRY') return 'تركي';return c;}
@@ -271,13 +273,41 @@ async function restoreTaslim(id){
 }
 function renderTransactions(){var tbody=document.getElementById('list');var sums=getSums(allTrans);var balBox=document.getElementById('balContainer');var presentCodes=[];getAllCurrCodes().forEach(function(code){var has=allTrans.some(function(t){return getNormCurr(t)===code;});if(has) presentCodes.push(code);});if(!presentCodes.length){balBox.style.display='none';}else{balBox.style.display='flex';balBox.innerHTML=presentCodes.map(function(c){var cur=sums[c]||{amt:0,fees:0,withdrawn:0};var btnHtml=cur.fees>0?'<button class="withdrawBtn" onclick="withdrawFees(\''+c+'\')">سحب الأجور</button>':'<button class="withdrawBtn" disabled>تم السحب</button>';var wdHtml=cur.withdrawn>0?'<br><small style="color:#16a34a">مسحوب: <span>'+cur.withdrawn.toLocaleString('en-US')+'</span></small>':'';return '<div><span class="lab">مجموع الأجور - '+getCurLabel(c)+'</span><b style="color:#0f766e">'+cur.fees.toLocaleString('en-US')+'</b><br><small style="color:#64748b">مسلم: <span>'+cur.amt.toLocaleString('en-US')+'</span></small>'+wdHtml+btnHtml+'</div>';}).join('');}if(!allTrans.length){tbody.innerHTML='<tr><td colspan="9" style="color:#94a3b8;padding:24px">'+(isCurrentClientUser()?'لا يوجد حوالات مسلمة':'هاد العميل عادي - ما عندو كشف تسليم')+'</td></tr>';return;}var total=allTrans.length;tbody.innerHTML=allTrans.slice().reverse().map(function(t,i){var cancelled=isCancelled(t);var rowCls=cancelled?'isCancelled':'';var statusHtml=cancelled?'<span class="statusCancel">ملغى</span>':(isFeesWithdrawn(t)?'<span class="statusWithdrawn">تم السحب</span>':'<span class="statusOk">✓</span>');var feesTxt=getFees(t)?Number(getFees(t)).toLocaleString('en-US'):'-';var seq=total-i;var optHtml=cancelled?'<button class="btnSmall" onclick="restoreTaslim(\''+t.id+'\')">↩️</button>':(isLockedTx(t)?'—':'<button class="btnSmall" onclick="openEditModalById(\''+t.id+'\')">✏️</button><button class="btnSmall" onclick="deleteTaslim(\''+t.id+'\')">🗑️</button>');return '<tr class="'+rowCls+'"><td style="font-weight:700;color:#64748b">'+seq+'</td><td class="moveNo">'+getMoveNo(t)+'</td><td>'+(t.deliveredDate||t.date||'').substring(0,10)+'</td><td style="font-weight:600">'+getBayan(t)+'</td><td>'+getCurLabel(getNormCurr(t))+'</td><td style="color:#16a34a;font-weight:700">'+Number(getDeliveredAmount(t)).toLocaleString('en-US')+'</td><td style="color:#92400e;font-weight:700">'+feesTxt+'</td><td>'+statusHtml+'</td><td>'+optHtml+'</td></tr>';}).join('');}
 async function shareWhatsApp(){if(!currentClient) return;var activeTrans=allTrans.filter(function(t){return !isCancelled(t);});var sums=getSums(activeTrans);var from=document.getElementById('fromDate').value||'', to=document.getElementById('toDate').value||'';var lines=[];lines.push(getOwnerName());lines.push('كشف تسليم حوالات السيد '+(currentClient.name||''));lines.push('من '+from+' إلى '+to);lines.push('----------------');getAllCurrCodes().forEach(function(c){var has=activeTrans.some(function(t){return getNormCurr(t)===c;}); if(!has) return;var cur=sums[c]||{amt:0,fees:0};lines.push(getCurLabel(c)+' : مجموع الأجور '+cur.fees.toLocaleString('en-US')+' (مسلم '+cur.amt.toLocaleString('en-US')+')');});lines.push('----------------');lines.push('ممكن تطابق حسابك ؟');var msg=lines.join('\n');try{ if(navigator.share){ await navigator.share({title:'مطابقة حساب', text:msg}); return; } }catch(e){}window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank');}
-async function exportPDF(){if(!await checkPaid())return;var activeTrans=allTrans.filter(function(t){return !isCancelled(t);});var pa=document.getElementById('printArea'),sums=getSums(activeTrans),nm=currentClient?currentClient.name:'',owner=getOwnerName(),boxes='';getAllCurrCodes().forEach(function(c){var ht=activeTrans.some(function(t){return getNormCurr(t)===c;});if(!ht)return;var cur=sums[c]||{amt:0,fees:0};var lab=getCurLabel(c);boxes+='<div style="flex:1;min-width:0;background:#fff;border:2px solid #0f766e;border-radius:10px;padding:8px;text-align:center"><div style="font-size:16px;font-weight:bold">مجموع الأجور - '+lab+'</div><div style="font-size:22px;font-weight:bold;color:#0f766e">'+cur.fees.toLocaleString('en-US')+'</div><div style="font-size:14px;color:#64748b">مسلم: '+cur.amt.toLocaleString('en-US')+'</div></div>';});var h='<div style="text-align:center"><div style="font-size:30px;font-weight:900;margin:2px 0 0;color:#0f766e">'+owner+'</div><h2 style="font-size:24px;margin:4px 0">كشف تسليم حوالات السيد '+nm+'</h2><div style="font-size:15px">من '+document.getElementById('fromDate').value+' إلى '+document.getElementById('toDate').value+'</div></div><div style="display:flex;gap:8px;background:#0f766e;padding:8px;border-radius:12px;margin-top:8px">'+boxes+'</div>';h+='<table border="1" style="width:100%;border-collapse:collapse;margin-top:10px;text-align:center"><colgroup><col style="width:5%"><col style="width:12%"><col style="width:12%"><col style="width:30%"><col style="width:12%"><col style="width:14%"><col style="width:10%"><col style="width:5%"></colgroup><thead><tr><th>#</th><th>رقم الحركة</th><th>التاريخ</th><th>البيان</th><th>العملة</th><th>المبلغ</th><th>أجور</th><th>الحالة</th></tr></thead><tbody>';var sorted=activeTrans.slice().sort(function(a,b){return String(a.date||'').localeCompare(String(b.date||''));});sorted.reverse().forEach(function(t,i){var amt=getDeliveredAmount(t);var fees=getFees(t);var st=isFeesWithdrawn(t)?'تم السحب':'✓';h+='<tr><td class="p-seq">'+(sorted.length-i)+'</td><td class="p-num">'+getMoveNo(t)+'</td><td class="p-date">'+(t.deliveredDate||t.date||'').substring(0,10)+'</td><td class="p-bayan">'+getBayan(t)+'</td><td class="p-curr">'+getCurLabel(getNormCurr(t))+'</td><td class="p-num">'+amt.toLocaleString('en-US')+'</td><td class="p-num">'+(fees?fees.toLocaleString('en-US'):'')+'</td><td class="p-num">'+st+'</td></tr>';});h+='</tbody></table>';pa.innerHTML=h;window.print();}
+function exportPDF(){if(!checkPaid())return;var activeTrans=allTrans.filter(function(t){return !isCancelled(t);});var pa=document.getElementById('printArea'),sums=getSums(activeTrans),nm=currentClient?currentClient.name:'',owner=getOwnerName(),boxes='';getAllCurrCodes().forEach(function(c){var ht=activeTrans.some(function(t){return getNormCurr(t)===c;});if(!ht)return;var cur=sums[c]||{amt:0,fees:0};var lab=getCurLabel(c);boxes+='<div style="flex:1;min-width:0;background:#fff;border:2px solid #0f766e;border-radius:10px;padding:8px;text-align:center"><div style="font-size:16px;font-weight:bold">مجموع الأجور - '+lab+'</div><div style="font-size:22px;font-weight:bold;color:#0f766e">'+cur.fees.toLocaleString('en-US')+'</div><div style="font-size:14px;color:#64748b">مسلم: '+cur.amt.toLocaleString('en-US')+'</div></div>';});var h='<div style="text-align:center"><div style="font-size:30px;font-weight:900;margin:2px 0 0;color:#0f766e">'+owner+'</div><h2 style="font-size:24px;margin:4px 0">كشف تسليم حوالات السيد '+nm+'</h2><div style="font-size:15px">من '+document.getElementById('fromDate').value+' إلى '+document.getElementById('toDate').value+'</div></div><div style="display:flex;gap:8px;background:#0f766e;padding:8px;border-radius:12px;margin-top:8px">'+boxes+'</div>';h+='<table border="1" style="width:100%;border-collapse:collapse;margin-top:10px;text-align:center"><colgroup><col style="width:5%"><col style="width:12%"><col style="width:12%"><col style="width:30%"><col style="width:12%"><col style="width:14%"><col style="width:10%"><col style="width:5%"></colgroup><thead><tr><th>#</th><th>رقم الحركة</th><th>التاريخ</th><th>البيان</th><th>العملة</th><th>المبلغ</th><th>أجور</th><th>الحالة</th></tr></thead><tbody>';var sorted=activeTrans.slice().sort(function(a,b){return String(a.date||'').localeCompare(String(b.date||''));});sorted.reverse().forEach(function(t,i){var amt=getDeliveredAmount(t);var fees=getFees(t);var st=isFeesWithdrawn(t)?'تم السحب':'✓';h+='<tr><td class="p-seq">'+(sorted.length-i)+'</td><td class="p-num">'+getMoveNo(t)+'</td><td class="p-date">'+(t.deliveredDate||t.date||'').substring(0,10)+'</td><td class="p-bayan">'+getBayan(t)+'</td><td class="p-curr">'+getCurLabel(getNormCurr(t))+'</td><td class="p-num">'+amt.toLocaleString('en-US')+'</td><td class="p-num">'+(fees?fees.toLocaleString('en-US'):'')+'</td><td class="p-num">'+st+'</td></tr>';});h+='</tbody></table>';pa.innerHTML=h;window.print();}
 function csvCell(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"';}
-async function exportExcel(){if(!await checkPaid())return;var activeTrans=allTrans.filter(function(t){return !isCancelled(t);});var sorted=activeTrans.slice().sort(function(a,b){return String(a.date||'').localeCompare(String(b.date||''));});sorted.reverse();var lines=[];lines.push(['#','رقم الحركة','التاريخ','البيان','العملة','المبلغ','أجور','الحالة'].map(csvCell).join(';'));sorted.forEach(function(t,i){lines.push([csvCell(sorted.length-i),csvCell(getMoveNo(t)),csvCell((t.deliveredDate||t.date||'').substring(0,10)),csvCell(getBayan(t)),csvCell(getCurLabel(getNormCurr(t))),csvCell(getDeliveredAmount(t)),csvCell(getFees(t)),csvCell(isFeesWithdrawn(t)?'تم السحب':'✓')].join(';'));});var blob=new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='kashf-taslim-'+(currentClient?currentClient.name:'')+'.csv';a.click();}
+function exportExcel(){
+ if(!checkPaid())return;
+ var email=getMyEmail();
+ if(!email){showLockMsg('لا يمكن تصدير الملف، ما عرفت إيميل حسابك');return;}
+ var activeTrans=allTrans.filter(function(t){return !isCancelled(t);});var sorted=activeTrans.slice().sort(function(a,b){return String(a.date||'').localeCompare(String(b.date||''));});sorted.reverse();
+ var rows=sorted.map(function(t,i){return [String(sorted.length-i),getMoveNo(t),(t.deliveredDate||t.date||'').substring(0,10),getBayan(t),getCurLabel(getNormCurr(t)),String(getDeliveredAmount(t)),String(getFees(t)),isFeesWithdrawn(t)?'تم السحب':'✓'];});
+ var stamp=fileStamp(email,rows);
+ var lines=[];lines.push(['#','رقم الحركة','التاريخ','البيان','العملة','المبلغ','أجور','الحالة','ايميل الحساب','بصمة'].map(csvCell).join(';'));
+ rows.forEach(function(r){lines.push(r.concat([email,stamp]).map(csvCell).join(';'));});
+ var blob=new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='kashf-taslim-'+(currentClient?currentClient.name:'')+'.csv';a.click();
+}
 function parseCSVLine(line,sep){var res=[],cur='',inQ=false;for(var i=0;i<line.length;i++){var ch=line[i];if(ch==='"'){if(inQ&&line[i+1]==='"'){cur+='"';i++;}else inQ=!inQ;}else if(ch===sep&&!inQ){res.push(cur);cur='';}else cur+=ch;}res.push(cur);return res.map(function(s){return s.trim();});}
 function parseCSV(text){text=text.replace(/^\uFEFF/,'').replace(/\r\n/g,'\n').replace(/\r/g,'\n');var lines=text.split('\n').filter(function(l){return l.trim()!=='';});if(!lines.length)return[];var sep=lines[0].indexOf(';')!==-1?';':',';return lines.map(function(l){return parseCSVLine(l,sep);});}
 function normalizeDate(v){var s=String(v||'').trim();if(!s)return'';var m=s.match(/(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/);if(m)return m[1]+'-'+String(m[2]).padStart(2,'0')+'-'+String(m[3]).padStart(2,'0');var m2=s.match(/(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/);if(m2)return m2[3]+'-'+String(m2[2]).padStart(2,'0')+'-'+String(m2[1]).padStart(2,'0');return s.substring(0,10);}
-async function handleImportFile(e){if(!await checkPaid()){e.target.value='';return;}var file=e.target.files[0];e.target.value='';if(!file||!currentClient)return;var text=await file.text();var rows=parseCSV(text);if(rows.length<2)return;var header=rows[0],hasHeader=header.join(' ').indexOf('التاريخ')!==-1||header.join(' ').indexOf('البيان')!==-1;var dataRows=hasHeader?rows.slice(1):rows;var toInsert=[];dataRows.forEach(function(r){var date=normalizeDate(r[2]||''),bayan=r[3]||'',cur=normalizeCurrency(r[4]||'USD'),amt=parseAmount(r[5]||''),fees=parseAmount(r[6]||'');if(!date&&!bayan&&!amt)return;if(!date)date=todayStr();if(!amt)return;toInsert.push({id:Date.now()+Math.floor(Math.random()*100000),client_id:currentClient.id,date:date,deliveredDate:date,bayan:bayan,description:bayan,currency:cur,deliveredCurrency:cur,type:'out',amount:amt,deliveredAmount:amt,fees:fees,notes:'',note:'',status:'active',hawalaId:'imp_'+Date.now()+'_'+Math.floor(Math.random()*100000),fromTaslim:true,isTaslim:true,source:'taslim',formSource:'taslim',formType:'taslim'});});if(!toInsert.length)return;let okImport=await askConfirm('بدك تستورد '+toInsert.length+' حوالة على حساب '+currentClient.name+' ؟');if(!okImport) return;var all=getAllLocalTransactions().concat(toInsert);saveAllLocalTransactions(all);datesInit=false;await loadTransactions();await showCheck();}
+async function handleImportFile(e){
+ if(!checkPaid()){e.target.value='';return;}
+ var file=e.target.files[0];e.target.value='';if(!file||!currentClient)return;
+ var text=await file.text();var rows=parseCSV(text);if(rows.length<2)return;
+ var header=rows[0],hasHeader=header.join(' ').indexOf('التاريخ')!==-1||header.join(' ').indexOf('البيان')!==-1;
+ var dataRows=hasHeader?rows.slice(1):rows;
+ var myEmail=getMyEmail();
+ if(myEmail!==ADMIN_EMAIL_LOCK){
+  var emailCol=header.indexOf('ايميل الحساب'),stampCol=header.indexOf('بصمة');
+  if(emailCol===-1||stampCol===-1){showLockMsg('هاد الملف غير مختوم، لا يمكن استيراده');return;}
+  var fileEmail=String(dataRows[0][emailCol]||'').toLowerCase().trim();
+  if(!myEmail||fileEmail!==myEmail){showLockMsg('هاد الملف مصدّر من حساب تاني، لا يمكن استيراده على هاد الحساب');return;}
+  var clean=dataRows.map(function(r){return r.slice(0,emailCol);});
+  if(fileStamp(fileEmail,clean)!==String(dataRows[0][stampCol]||'').trim()){showLockMsg('الملف معدّل، لا يمكن استيراده');return;}
+ }
+ var toInsert=[];dataRows.forEach(function(r){var date=normalizeDate(r[2]||''),bayan=r[3]||'',cur=normalizeCurrency(r[4]||'USD'),amt=parseAmount(r[5]||''),fees=parseAmount(r[6]||'');if(!date&&!bayan&&!amt)return;if(!date)date=todayStr();if(!amt)return;toInsert.push({id:Date.now()+Math.floor(Math.random()*100000),client_id:currentClient.id,date:date,deliveredDate:date,bayan:bayan,description:bayan,currency:cur,deliveredCurrency:cur,type:'out',amount:amt,deliveredAmount:amt,fees:fees,notes:'',note:'',status:'active',hawalaId:'imp_'+Date.now()+'_'+Math.floor(Math.random()*100000),fromTaslim:true,isTaslim:true,source:'taslim',formSource:'taslim',formType:'taslim'});});
+ if(!toInsert.length)return;let okImport=await askConfirm('بدك تستورد '+toInsert.length+' حوالة على حساب '+currentClient.name+' ؟');if(!okImport) return;
+ var all=getAllLocalTransactions().concat(toInsert);saveAllLocalTransactions(all);datesInit=false;await loadTransactions();await showCheck();
+}
 buildCurrMenu();
 loadTransactions();
 </script>
