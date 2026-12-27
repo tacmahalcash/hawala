@@ -135,14 +135,7 @@ async function getMyEmail(){
   var r=await supabaseClient.auth.getUser();
   u=r.data?r.data.user:null;
   if(u&&u.email) return u.email.toLowerCase().trim();
- }catch(e){}
- try{
-  for(var i=0;i<localStorage.length;i++){
-   var v=localStorage.getItem(localStorage.key(i))||'';
-   var m=v.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/);
-   if(m) return m[0].toLowerCase();
-  }
- }catch(e){}
+ }catch(e){ console.log('getMyEmail',e); }
  return '';
 }
 function fileStamp(email,rows){
@@ -349,7 +342,7 @@ async function handleImportFile(e){
  var isAdmin=myEmail===ADMIN_EMAIL_LOCK;
  if(!isAdmin){
   var emailCol=header.indexOf('ايميل الحساب'), stampCol=header.indexOf('بصمة');
-  if(emailCol===-1||stampCol===-1){ showLockMsg('لا يمكنك استيراد الملف لان الحساب متلف'); return; }
+  if(emailCol===-1||stampCol===-1){ showLockMsg('هاد الملف مو مختوم، ما بينستورد'); return; }
   var fileEmail=String(dataRows[0][emailCol]||'').toLowerCase().trim();
   var fileStampVal=String(dataRows[0][stampCol]||'').trim();
   if(!myEmail||fileEmail!==myEmail){ showLockMsg('هاد الملف مصدّر من حساب تاني، ما بينستورد على هاد الحساب'); return; }
