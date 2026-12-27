@@ -112,8 +112,8 @@ td.bayan{font-weight:700;text-align:right}
 <script src="balance.js"></script>
 <script>
 function fmt(n){return Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2});}
-function getAllRaw(){var keys=['local_transactions','transactions','all_transactions','hawala_transactions'];for(var i=0;i<keys.length;i++){try{var v=JSON.parse(localStorage.getItem(keys[i])||'[]');if(v&&v.length)return v;}catch(e){}}return[];}
-function saveAllRaw(all){try{localStorage.setItem('local_transactions',JSON.stringify(all));}catch(e){}try{localStorage.setItem('transactions',JSON.stringify(all));}catch(e){}}
+function getAllRaw(){try{var v=JSON.parse(localStorage.getItem('local_transactions')||'[]');return Array.isArray(v)?v:[];}catch(e){return[];}}
+function saveAllRaw(all){if(typeof _set==='function'){_set('local_transactions',all);_set('transactions',all);}else{localStorage.setItem('local_transactions',JSON.stringify(all));try{localStorage.setItem('transactions',JSON.stringify(all));}catch(e){}}}
 function getClients(){try{var v=JSON.parse(localStorage.getItem('local_clients')||'[]');if(v&&v.length)return v;}catch(e){}try{return JSON.parse(localStorage.getItem('clients')||'[]');}catch(e){return[];}}
 function getClientNameById(id){var cs=getClients();for(var i=0;i<cs.length;i++)if(String(cs[i].id)===String(id))return cs[i].name||cs[i].clientName||('عميل '+id);return 'عميل '+id;}
 function numV(v){if(v==null||v==='')return 0;if(typeof parseAmount==='function'){var p=parseAmount(v);if(p)return p;}var n=Number(String(v).replace(/,/g,'').replace(/[^\d.\-]/g,''));return isNaN(n)?0:n;}
@@ -283,16 +283,17 @@ async function saveTaslim(){
   var rate=parseAmount(document.getElementById('rate').value);
   var all=getAllRaw(),date=document.getElementById('tasDate').value,rec=document.getElementById('recipient').value,eshar=document.getElementById('eshar').value,notes=document.getElementById('notes').value;
   var nid=Date.now(),moveNo='';
-  if(typeof window.nextMoveNo==='function'){try{moveNo=window.nextMoveNo();}catch(e){}}
+  if(typeof window.getNextMoveNo==='function'){try{moveNo=window.getNextMoveNo(date,all);}catch(e){}}
   if(!moveNo){
-    var maxN=10000;all.forEach(function(t){var n=parseInt(String(t.moveNo||'').replace(/\D/g,''),10);if(n>maxN)maxN=n;});
-    moveNo=String(maxN+1);
+    var maxN=0;all.forEach(function(t){var n=parseInt(String(t.moveNo||t.move_no||'').substring(2)||'0',10);if(n>maxN)maxN=n;});
+    var mk=String(date||'').substring(5,7)||String(new Date().getMonth()+1).padStart(2,'0');
+    moveNo=mk+String(maxN+1).padStart(3,'0');
   }
-  all.push({id:nid,hawalaId:nid,moveNo:moveNo,move_no:moveNo,client_id:Number(clientId),clientId:Number(clientId),currency:curr1,type:'out',amount:amt1,wared:0,sader:amt1,incoming:0,outgoing:amt1,fees:fees,fee:fees,date:date,bayan:'تسليم حوالة',description:'تسليم حوالة',fromTaslim:true,isTaslim:true,source:'taslim',formSource:'taslim',formType:'taslim',moveType:'taslim',delivered:deliveredFlag,status:deliveredFlag?'delivered':'pending',deliveredDate:date,deliveredAmount:deliveredFlag?delAmt:0,pendingDeliveredAmount:delAmt||0,deliveredCurrency:curr2,deliveredRate:rate,deliveredOp:op,recipient:rec,eshar:eshar,notes:notes});
+  all.push({id:nid,hawalaId:nid,moveNo:moveNo,move_no:moveNo,client_id:Number(clientId),clientId:Number(clientId),owner_id:'local-anwar-123',currency:curr1,type:'out',kind:'out',amount:amt1,wared:0,sader:amt1,incoming:0,outgoing:amt1,fees:fees,fee:fees,date:date,bayan:'تسليم حوالة',description:'تسليم حوالة',fromTaslim:true,isTaslim:true,source:'taslim',formSource:'taslim',formType:'taslim',moveType:'taslim',delivered:deliveredFlag,status:deliveredFlag?'delivered':'pending',deliveredDate:date,deliveredAmount:deliveredFlag?delAmt:0,pendingDeliveredAmount:delAmt||0,deliveredCurrency:curr2,deliveredRate:rate,deliveredOp:op,recipient:rec,eshar:eshar,notes:notes,note:notes});
   if(deliveredFlag&&curr1&&curr2&&curr1!==curr2){
     var exId=nid+1;
-    all.push({id:exId+1,exchangeId:exId,exGroup:exId,pairId:exId,hawalaId:nid,moveNo:moveNo,move_no:moveNo,client_id:0,clientId:0,currency:curr2,type:'out',amount:delAmt,wared:0,sader:delAmt,incoming:0,outgoing:delAmt,fees:0,fee:0,date:date,bayan:'تصريف بيع '+curr2,description:'تصريف بيع '+curr2+' - تسليم حوالة',source:'taslim_tasrif',formType:'exchange',moveType:'exchange',isTasrif:true,tasrif:true,delivered:true,recipient:rec,eshar:eshar,notes:notes,rate:rate});
-    all.push({id:exId+2,exchangeId:exId,exGroup:exId,pairId:exId,hawalaId:nid,moveNo:moveNo,move_no:moveNo,client_id:0,clientId:0,currency:curr1,type:'in',amount:amt1,wared:amt1,sader:0,incoming:amt1,outgoing:0,fees:0,fee:0,date:date,bayan:'تصريف شراء '+curr1,description:'تصريف شراء '+curr1+' - تسليم حوالة',source:'taslim_tasrif',formType:'exchange',moveType:'exchange',isTasrif:true,tasrif:true,delivered:true,recipient:rec,eshar:eshar,notes:notes,rate:rate});
+    all.push({id:exId+1,exchangeId:exId,exGroup:exId,pairId:exId,hawalaId:nid,moveNo:moveNo,move_no:moveNo,client_id:0,clientId:0,owner_id:'local-anwar-123',currency:curr2,type:'out',amount:delAmt,wared:0,sader:delAmt,incoming:0,outgoing:delAmt,fees:0,fee:0,date:date,bayan:'تصريف بيع '+curr2,description:'تصريف بيع '+curr2+' - تسليم حوالة',source:'taslim_tasrif',formType:'exchange',moveType:'exchange',isTasrif:true,tasrif:true,delivered:true,recipient:rec,eshar:eshar,notes:notes,rate:rate});
+    all.push({id:exId+2,exchangeId:exId,exGroup:exId,pairId:exId,hawalaId:nid,moveNo:moveNo,move_no:moveNo,client_id:0,clientId:0,owner_id:'local-anwar-123',currency:curr1,type:'in',amount:amt1,wared:amt1,sader:0,incoming:amt1,outgoing:0,fees:0,fee:0,date:date,bayan:'تصريف شراء '+curr1,description:'تصريف شراء '+curr1+' - تسليم حوالة',source:'taslim_tasrif',formType:'exchange',moveType:'exchange',isTasrif:true,tasrif:true,delivered:true,recipient:rec,eshar:eshar,notes:notes,rate:rate});
   }
   saveAllRaw(all);await showCheck();clearForm();renderUndelivered();
 }
