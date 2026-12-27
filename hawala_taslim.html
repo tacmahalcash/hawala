@@ -147,7 +147,6 @@ function updateMarketMini(){
   diffEl.className=diff>0?'m3 good':(diff<0?'m3 bad':'m3 neutral');
 }
 function useMarketPrice(){if(!currentMarket)return;var tc=document.getElementById('curr2').value;op=currentBase===tc?'div':'mul';document.getElementById('rate').value=Math.round(currentMarket*10000)/10000;calcT();}
-// ===== الرصيد من balance.js - العميل بينقص مبلغ وأجور (اليوزر بلا أجور)، الصندوق بينقص مبلغ التسليم إذا مسلمة =====
 function updateBals(){
   var clientId=document.getElementById('sender').value;
   var c1=document.getElementById('curr1').value,a1=parseAmount(document.getElementById('amt1').value),f1=parseAmount(document.getElementById('fees1').value);
@@ -251,11 +250,12 @@ async function deliverUndelivered(id){
   var today=new Date().toISOString().substring(0,10);
   t.delivered=true;t.status='delivered';t.deliveredDate=today;t.deliveredAmount=delAmt;t.pendingDeliveredAmount=delAmt;
   if(curr1&&curr2&&curr1!==curr2){
-    var hasEx=all.some(function(x){return x.hawalaId===t.hawalaId&&x.source==='taslim_tasrif';});
+    var hasEx=all.some(function(x){return String(x.hawalaId)===String(t.hawalaId)&&x.source==='taslim_tasrif';});
     if(!hasEx){
-      var exId=(t.hawalaId||t.id)+'_ex',moveNo=t.moveNo||t.move_no||'',rate=numV(t.deliveredRate);
-      all.push({id:exId+'_out',exchangeId:exId,exGroup:exId,pairId:exId,hawalaId:t.hawalaId,moveNo:moveNo,move_no:moveNo,client_id:0,clientId:0,currency:curr2,type:'out',amount:delAmt,wared:0,sader:delAmt,incoming:0,outgoing:delAmt,fees:0,fee:0,date:today,bayan:'تصريف بيع '+curr2,description:'تصريف بيع '+curr2+' - تسليم حوالة',source:'taslim_tasrif',formType:'exchange',moveType:'exchange',isTasrif:true,tasrif:true,delivered:true,recipient:t.recipient,eshar:t.eshar,notes:t.notes,rate:rate});
-      all.push({id:exId+'_in',exchangeId:exId,exGroup:exId,pairId:exId,hawalaId:t.hawalaId,moveNo:moveNo,move_no:moveNo,client_id:0,clientId:0,currency:curr1,type:'in',amount:amt1,wared:amt1,sader:0,incoming:amt1,outgoing:0,fees:0,fee:0,date:today,bayan:'تصريف شراء '+curr1,description:'تصريف شراء '+curr1+' - تسليم حوالة',source:'taslim_tasrif',formType:'exchange',moveType:'exchange',isTasrif:true,tasrif:true,delivered:true,recipient:t.recipient,eshar:t.eshar,notes:t.notes,rate:rate});
+      var baseId=Number(String(t.hawalaId||t.id).replace(/\D/g,''))||Date.now();
+      var exId=baseId+1,moveNo=t.moveNo||t.move_no||'',rate=numV(t.deliveredRate);
+      all.push({id:exId+1,exchangeId:exId,exGroup:exId,pairId:exId,hawalaId:t.hawalaId,moveNo:moveNo,move_no:moveNo,client_id:0,clientId:0,currency:curr2,type:'out',amount:delAmt,wared:0,sader:delAmt,incoming:0,outgoing:delAmt,fees:0,fee:0,date:today,bayan:'تصريف بيع '+curr2,description:'تصريف بيع '+curr2+' - تسليم حوالة',source:'taslim_tasrif',formType:'exchange',moveType:'exchange',isTasrif:true,tasrif:true,delivered:true,recipient:t.recipient,eshar:t.eshar,notes:t.notes,rate:rate});
+      all.push({id:exId+2,exchangeId:exId,exGroup:exId,pairId:exId,hawalaId:t.hawalaId,moveNo:moveNo,move_no:moveNo,client_id:0,clientId:0,currency:curr1,type:'in',amount:amt1,wared:amt1,sader:0,incoming:amt1,outgoing:0,fees:0,fee:0,date:today,bayan:'تصريف شراء '+curr1,description:'تصريف شراء '+curr1+' - تسليم حوالة',source:'taslim_tasrif',formType:'exchange',moveType:'exchange',isTasrif:true,tasrif:true,delivered:true,recipient:t.recipient,eshar:t.eshar,notes:t.notes,rate:rate});
     }
   }
   saveAllRaw(all);renderUndelivered();updateBals();await showCheck();
@@ -282,18 +282,17 @@ async function saveTaslim(){
   var fees=parseAmount(document.getElementById('fees1').value);
   var rate=parseAmount(document.getElementById('rate').value);
   var all=getAllRaw(),date=document.getElementById('tasDate').value,rec=document.getElementById('recipient').value,eshar=document.getElementById('eshar').value,notes=document.getElementById('notes').value;
-  var nid='tas_'+Date.now(),moveNo='';
-  if(typeof window.getNextMoveNo==='function'){try{moveNo=window.getNextMoveNo(date,all);}catch(e){}}
+  var nid=Date.now(),moveNo='';
+  if(typeof window.nextMoveNo==='function'){try{moveNo=window.nextMoveNo();}catch(e){}}
   if(!moveNo){
-    var maxN=0;all.forEach(function(t){var n=parseInt(String(t.moveNo||'').substring(2)||'0',10);if(n>maxN)maxN=n;});
-    var mk=String(date||'').substring(5,7)||String(new Date().getMonth()+1).padStart(2,'0');
-    moveNo=mk+String(maxN+1).padStart(3,'0');
+    var maxN=10000;all.forEach(function(t){var n=parseInt(String(t.moveNo||'').replace(/\D/g,''),10);if(n>maxN)maxN=n;});
+    moveNo=String(maxN+1);
   }
   all.push({id:nid,hawalaId:nid,moveNo:moveNo,move_no:moveNo,client_id:Number(clientId),clientId:Number(clientId),currency:curr1,type:'out',amount:amt1,wared:0,sader:amt1,incoming:0,outgoing:amt1,fees:fees,fee:fees,date:date,bayan:'تسليم حوالة',description:'تسليم حوالة',fromTaslim:true,isTaslim:true,source:'taslim',formSource:'taslim',formType:'taslim',moveType:'taslim',delivered:deliveredFlag,status:deliveredFlag?'delivered':'pending',deliveredDate:date,deliveredAmount:deliveredFlag?delAmt:0,pendingDeliveredAmount:delAmt||0,deliveredCurrency:curr2,deliveredRate:rate,deliveredOp:op,recipient:rec,eshar:eshar,notes:notes});
   if(deliveredFlag&&curr1&&curr2&&curr1!==curr2){
-    var exId=nid+'_ex';
-    all.push({id:exId+'_out',exchangeId:exId,exGroup:exId,pairId:exId,hawalaId:nid,moveNo:moveNo,move_no:moveNo,client_id:0,clientId:0,currency:curr2,type:'out',amount:delAmt,wared:0,sader:delAmt,incoming:0,outgoing:delAmt,fees:0,fee:0,date:date,bayan:'تصريف بيع '+curr2,description:'تصريف بيع '+curr2+' - تسليم حوالة',source:'taslim_tasrif',formType:'exchange',moveType:'exchange',isTasrif:true,tasrif:true,delivered:true,recipient:rec,eshar:eshar,notes:notes,rate:rate});
-    all.push({id:exId+'_in',exchangeId:exId,exGroup:exId,pairId:exId,hawalaId:nid,moveNo:moveNo,move_no:moveNo,client_id:0,clientId:0,currency:curr1,type:'in',amount:amt1,wared:amt1,sader:0,incoming:amt1,outgoing:0,fees:0,fee:0,date:date,bayan:'تصريف شراء '+curr1,description:'تصريف شراء '+curr1+' - تسليم حوالة',source:'taslim_tasrif',formType:'exchange',moveType:'exchange',isTasrif:true,tasrif:true,delivered:true,recipient:rec,eshar:eshar,notes:notes,rate:rate});
+    var exId=nid+1;
+    all.push({id:exId+1,exchangeId:exId,exGroup:exId,pairId:exId,hawalaId:nid,moveNo:moveNo,move_no:moveNo,client_id:0,clientId:0,currency:curr2,type:'out',amount:delAmt,wared:0,sader:delAmt,incoming:0,outgoing:delAmt,fees:0,fee:0,date:date,bayan:'تصريف بيع '+curr2,description:'تصريف بيع '+curr2+' - تسليم حوالة',source:'taslim_tasrif',formType:'exchange',moveType:'exchange',isTasrif:true,tasrif:true,delivered:true,recipient:rec,eshar:eshar,notes:notes,rate:rate});
+    all.push({id:exId+2,exchangeId:exId,exGroup:exId,pairId:exId,hawalaId:nid,moveNo:moveNo,move_no:moveNo,client_id:0,clientId:0,currency:curr1,type:'in',amount:amt1,wared:amt1,sader:0,incoming:amt1,outgoing:0,fees:0,fee:0,date:date,bayan:'تصريف شراء '+curr1,description:'تصريف شراء '+curr1+' - تسليم حوالة',source:'taslim_tasrif',formType:'exchange',moveType:'exchange',isTasrif:true,tasrif:true,delivered:true,recipient:rec,eshar:eshar,notes:notes,rate:rate});
   }
   saveAllRaw(all);await showCheck();clearForm();renderUndelivered();
 }
