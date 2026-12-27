@@ -102,7 +102,7 @@ body *{visibility:hidden}
 <div class="exportRow">
 <div class="iconWrap"><button class="iconBtn" onclick="exportPDF()"><svg viewBox="0 0 48 48"><path fill="#E53935" d="M6 4h24l10 10v30a2 2 0 0 1-2 2H6a2 2 0 0 1 2-2V6a2 2 0 0 1 2-2z"/><text x="24" y="34" text-anchor="middle" fill="#fff" font-size="11" font-weight="900">PDF</text></svg></button><span class="iconLabel">PDF</span></div>
 <div class="iconWrap"><button class="iconBtn" onclick="exportExcel()"><svg viewBox="0 0 48 48"><path fill="#217346" d="M6 4h24l10 10v30a2 2 0 0 1-2 2H6a2 2 0 0 1 2-2V6a2 2 0 0 1 2-2z"/><text x="24" y="35" text-anchor="middle" fill="#fff" font-size="18" font-weight="900">X</text></svg></button><span class="iconLabel">تصدير</span></div>
-<div class="iconWrap"><button class="iconBtn" onclick="openImport()"><svg viewBox="0 0 48 48"><path fill="#0f766e" d="M6 4h24l10 10v30a2 2 0 0 1-2 2H6a2 2 0 0 1 2-2V6a2 2 0 0 1 2-2z"/><path d="M24 18v14M18 26l6-6 6 6" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg></button><span class="iconLabel">استيراد</span></div>
+<div class="iconWrap"><button class="iconBtn" onclick="document.getElementById('importFile').click()"><svg viewBox="0 0 48 48"><path fill="#0f766e" d="M6 4h24l10 10v30a2 2 0 0 1-2 2H6a2 2 0 0 1 2-2V6a2 2 0 0 1 2-2z"/><path d="M24 18v14M18 26l6-6 6 6" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg></button><span class="iconLabel">استيراد</span></div>
 <div class="iconWrap"><button class="iconBtn" onclick="shareWhatsApp()"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#25D366"/><path fill="#fff" d="M24 11c-7.2 0-13 5.8-13 13 0 2.3.6 4.5 1.7 6.4L11 37l6.8-1.7c1.9 1 4 1.6 6.2 1.6 7.2 0 13-5.8 13-13S31.2 11 24 11zm0 23.6c-1.9 0-3.8-.5-5.4-1.5l-.4-.2-4 .9 1-3.9-.3-.4c-1-1.6-1.6-3.5-1.6-5.5 0-5.8 4.7-10.5 10.5-10.5S34.5 18.2 34.5 24 29.8 34.6 24 34.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5-.1-.2-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.3 2.9 1.2 2.9.8 3.4.8.5-.1 1.9-.8 2.2-1.5.3-.7.3-1.3.2-1.5-.1-.1-.2-.2-.5-.3z"/></svg></button><span class="iconLabel">مطابقة</span></div>
 </div>
 <div class="filterRow"><div class="fItem"><label>من تاريخ</label><input type="date" id="fromDate" onchange="onDateChange()"></div><div class="fItem"><label>إلى تاريخ</label><input type="date" id="toDate" onchange="onDateChange()"></div></div>
@@ -118,33 +118,39 @@ body *{visibility:hidden}
 <link rel="stylesheet" href="edit-form.css">
 <script>
 var allTrans=[],allTransFull=[],currentEditId=null,currentClient=null,datesInit=false;var currFilter='ALL';
-function showSubLock(){
+function showLockMsg(txt){
  var old=document.getElementById('subLockModal'); if(old) old.remove();
  var d=document.createElement('div'); d.id='subLockModal';
  d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:99999;padding:16px';
- d.innerHTML='<div style="background:#fff;border-radius:18px;padding:24px 18px;width:100%;max-width:380px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3)"><div style="font-size:44px">🔒</div><div style="font-size:19px;font-weight:bold;line-height:1.7;margin:10px 0 18px">لا يمكنك استخدام الاستيراد والتصدير والـ PDF إلا في حال الاشتراك</div><button onclick="location.href=\'admin.html?app=hawalat\'" style="background:#0f766e;color:#fff;border:none;border-radius:10px;padding:13px;font-size:18px;font-weight:bold;width:100%;cursor:pointer">اشترك الآن</button><button onclick="document.getElementById(\'subLockModal\').remove()" style="background:#e2e8f0;color:#334155;border:none;border-radius:10px;padding:13px;font-size:18px;font-weight:bold;width:100%;cursor:pointer;margin-top:8px">إغلاق</button></div>';
+ d.innerHTML='<div style="background:#fff;border-radius:18px;padding:24px 18px;width:100%;max-width:380px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3)"><div style="font-size:44px">🔒</div><div style="font-size:19px;font-weight:bold;line-height:1.7;margin:10px 0 18px">'+txt+'</div><button onclick="document.getElementById(\'subLockModal\').remove()" style="background:#0f766e;color:#fff;border:none;border-radius:10px;padding:13px;font-size:18px;font-weight:bold;width:100%;cursor:pointer">تمام</button></div>';
  d.onclick=function(e){ if(e.target===d) d.remove(); };
  document.body.appendChild(d);
 }
-async function checkPaid(){
+async function getMyEmail(){
  try{
-  var user=null;
-  try{ var s=await supabaseClient.auth.getSession(); user=s.data&&s.data.session?s.data.session.user:null; }catch(e){}
-  if(!user){ var authRes=await supabaseClient.auth.getUser(); user=authRes.data?authRes.data.user:null; }
-  if(!user){ showSubLock(); return false; }
-  if(typeof ADMIN_EMAIL!=='undefined' && (user.email||'').toLowerCase().trim()===String(ADMIN_EMAIL).toLowerCase().trim()) return true;
-  var r=await supabaseClient.from('subscriptions').select('*').eq('user_id',user.id).eq('app','hawalat').order('created_at',{ascending:false}).limit(1).maybeSingle();
-  var sub=r.data;
-  var paid=false;
-  if(sub && sub.status==='active' && sub.plan){
-   if(sub.plan.indexOf('lifetime')>-1) paid=true;
-   else if(sub.plan.indexOf('monthly')>-1 && (!sub.end_date || sub.end_date>=new Date().toISOString().substring(0,10))) paid=true;
+  var s=await supabaseClient.auth.getSession();
+  var u=s.data&&s.data.session?s.data.session.user:null;
+  if(u&&u.email) return u.email.toLowerCase().trim();
+  var r=await supabaseClient.auth.getUser();
+  u=r.data?r.data.user:null;
+  if(u&&u.email) return u.email.toLowerCase().trim();
+ }catch(e){}
+ try{
+  for(var i=0;i<localStorage.length;i++){
+   var v=localStorage.getItem(localStorage.key(i))||'';
+   var m=v.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/);
+   if(m) return m[0].toLowerCase();
   }
-  if(!paid) showSubLock();
-  return paid;
- }catch(e){ console.log('checkPaid',e); showSubLock(); return false; }
+ }catch(e){}
+ return '';
 }
-async function openImport(){ if(!await checkPaid()) return; document.getElementById('importFile').click(); }
+function fileStamp(email,rows){
+ var txt='anwar-hawalat|'+email+'|'+rows.map(function(r){return r.join('|');}).join('\n');
+ var h1=5381,h2=52711;
+ for(var i=0;i<txt.length;i++){var c=txt.charCodeAt(i);h1=((h1*33)^c)>>>0;h2=((h2*31)+c)>>>0;}
+ return h1.toString(36)+'-'+h2.toString(36);
+}
+function csvCell(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"';}
 function isCancelled(t){return t && (t.status==='cancelled'||t.status==='canceled'||t.status==='ملغى'||t.cancelled===true||t.isCancelled===true);}
 function getMyCurrencies(){try{var my=JSON.parse(localStorage.getItem('my_currencies')||'[]');if(Array.isArray(my)&&my.length) return my;}catch(e){}return [{name:'دولار أمريكي',code:'USD'},{name:'ليرة سورية',code:'SYP'},{name:'ليرة تركية',code:'TRY'}];}
 function getCurLabel(c){if(!c) return '';var my=getMyCurrencies();for(var i=0;i<my.length;i++) if(my[i].code===c) return my[i].name;if(c==='USD'||c==='$') return 'دولار';if(c==='SYP') return 'سوري';if(c==='TRY') return 'تركي';return c;}
@@ -309,29 +315,45 @@ function renderTransactions(){var tbody=document.getElementById('list');var sums
 async function deleteTrans(id){var all=getAllLocalTransactions();var target=null;for(var i=0;i<all.length;i++) if(String(all[i].id)===String(id)){target=all[i];break;}if(!target) return;if(isLockedTx(target)) return;let ok=await askConfirm('بدك تلغي هالحركة؟ الريكورد بضل موجود بس ما بينحسب');if(!ok) return;for(var j=0;j<all.length;j++){if(String(all[j].id)===String(id)){all[j].status='cancelled';all[j].cancelled=true;}}saveAllLocalTransactions(all);datesInit=false;await loadTransactions();showCheck();}
 async function restoreTrans(id){var all=getAllLocalTransactions();var target=null;for(var i=0;i<all.length;i++) if(String(all[i].id)===String(id)){target=all[i];break;}if(!target) return;let ok=await askConfirm('بدك ترجع هالحركة؟');if(!ok) return;for(var j=0;j<all.length;j++){if(String(all[j].id)===String(id)){all[j].status='active';all[j].cancelled=false;}}saveAllLocalTransactions(all);datesInit=false;await loadTransactions();showCheck();}
 async function shareWhatsApp(){if(!currentClient) return;var activeTrans=allTrans.filter(function(t){return !isCancelled(t);});var sums=getSums(activeTrans);var from=document.getElementById('fromDate').value||'', to=document.getElementById('toDate').value||'';var lines=[];lines.push(getOwnerName());lines.push('كشف حساب السيد '+(currentClient.name||''));lines.push('من '+from+' إلى '+to);lines.push('----------------');getAllCurrCodes().forEach(function(c){var has=expandRowsForClient(activeTrans, currentClient.id).some(function(r){return r.curr===c;}); if(!has) return;var cur=sums[c]||{in:0,out:0,feesIn:0,feesOut:0};var net=(cur.in+cur.feesIn)-(cur.out+cur.feesOut);var suf=c==='USD'?' $':c==='TRY'?' ₺':'';var amt=Math.abs(net).toLocaleString('en-US')+suf;var who=net===0?'خالص':net>0?'لكم':'لنا';lines.push(getCurLabel(c)+' : '+amt+' '+who);});lines.push('----------------');lines.push('ممكن تطابق حسابك ؟');var msg=lines.join('\n');try{ if(navigator.share){ await navigator.share({title:'مطابقة حساب', text:msg}); return; } }catch(e){}window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank');}
-async function exportPDF(){if(!await checkPaid())return;var activeTrans=allTrans.filter(function(t){return !isCancelled(t);});var pa=document.getElementById('printArea'),sums=getSums(activeTrans),nm=currentClient?currentClient.name:'',owner=getOwnerName(),boxes='';getAllCurrCodes().forEach(function(c){var ht=expandRowsForClient(activeTrans, currentClient.id).some(function(r){return r.curr===c;});if(!ht)return;var info=getNetPrint(c,sums,nm),lab=getCurLabel(c);var effIn=(sums[c]?sums[c].in:0)+(sums[c]?sums[c].feesIn:0);var effOut=(sums[c]?sums[c].out:0)+(sums[c]?sums[c].feesOut:0);boxes+='<div style="flex:1;min-width:0;background:#fff;border:2px solid #0f766e;border-radius:10px;padding:8px;text-align:center"><div style="font-size:16px;font-weight:bold">'+lab+'</div><div style="font-size:22px;font-weight:bold;color:'+info.color+'">'+info.text+'</div>'+(info.sub?'<div style="font-size:15px;font-weight:bold;color:'+info.color+'">'+info.sub+'</div>':'')+'<div style="font-size:14px;color:#dc2626">وارد: '+effIn.toLocaleString('en-US')+'</div><div style="font-size:14px;color:#16a34a">صادر: '+effOut.toLocaleString('en-US')+'</div></div>';});var h='<div style="text-align:center"><div style="font-size:30px;font-weight:900;margin:2px 0 0;color:#0f766e">'+owner+'</div><h2 style="font-size:24px;margin:4px 0">كشف حساب السيد '+nm+'</h2><div style="font-size:15px">من '+document.getElementById('fromDate').value+' إلى '+document.getElementById('toDate').value+'</div></div><div style="display:flex;gap:8px;background:#0f766e;padding:8px;border-radius:12px;margin-top:8px">'+boxes+'</div>';h+='<table border="1" style="width:100%;border-collapse:collapse;margin-top:10px;text-align:center"><colgroup><col style="width:4%"><col style="width:9%"><col style="width:9%"><col style="width:24%"><col style="width:8%"><col style="width:9%"><col style="width:9%"><col style="width:8%"><col style="width:9%"><col style="width:11%"></colgroup><thead><tr><th>#</th><th>رقم الحركة</th><th>التاريخ</th><th>البيان</th><th>العملة</th><th>وارد</th><th>صادر</th><th>أجور</th><th>رصيد</th><th>ملاحظات</th></tr></thead><tbody>';var expanded=expandRowsForClient(activeTrans, currentClient.id);expanded.sort(function(a,b){return String(a.t.date||'').localeCompare(String(b.t.date||''));});var run={};var wb=expanded.map(function(r){ if(innBalOf(r)) run[r.curr]=(run[r.curr]||0)+innBalOf(r); if(outBalOf(r)) run[r.curr]=(run[r.curr]||0)-outBalOf(r); return{t:r.t,row:r,bal:Math.abs(run[r.curr]||0)};});var wbDisp=wb.slice().sort(function(a,b){ var da=String(a.t.date||''); var db=String(b.t.date||''); if(db!==da) return db.localeCompare(da); var ma=String(getMoveNo(a.t)); var mb=String(getMoveNo(b.t)); if(mb!==ma) return mb.localeCompare(ma); if(a.row.isSecond!==b.row.isSecond) return a.row.isSecond?1:-1; return 0; });wbDisp.forEach(function(r,i){var t=r.t;var row=r.row;h+='<tr><td class="p-seq">'+(wbDisp.length-i)+'</td><td class="p-num">'+getMoveNo(t)+'</td><td class="p-date">'+(t.date||'').substring(0,10)+'</td><td class="p-bayan">'+row.bayan+'</td><td class="p-curr">'+getCurLabel(row.curr)+'</td><td class="p-num">'+(row.inn?row.inn.toLocaleString('en-US'):'')+'</td><td class="p-num">'+(row.out?row.out.toLocaleString('en-US'):'')+'</td><td class="p-num">'+(row.fees?row.fees.toLocaleString('en-US'):'')+'</td><td class="p-num">'+r.bal.toLocaleString('en-US')+'</td><td class="p-notes">'+(row.isSecond?'':getNotesDisplay(t))+'</td></tr>';});h+='</tbody></table>';pa.innerHTML=h;window.print();}
+function exportPDF(){var activeTrans=allTrans.filter(function(t){return !isCancelled(t);});var pa=document.getElementById('printArea'),sums=getSums(activeTrans),nm=currentClient?currentClient.name:'',owner=getOwnerName(),boxes='';getAllCurrCodes().forEach(function(c){var ht=expandRowsForClient(activeTrans, currentClient.id).some(function(r){return r.curr===c;});if(!ht)return;var info=getNetPrint(c,sums,nm),lab=getCurLabel(c);var effIn=(sums[c]?sums[c].in:0)+(sums[c]?sums[c].feesIn:0);var effOut=(sums[c]?sums[c].out:0)+(sums[c]?sums[c].feesOut:0);boxes+='<div style="flex:1;min-width:0;background:#fff;border:2px solid #0f766e;border-radius:10px;padding:8px;text-align:center"><div style="font-size:16px;font-weight:bold">'+lab+'</div><div style="font-size:22px;font-weight:bold;color:'+info.color+'">'+info.text+'</div>'+(info.sub?'<div style="font-size:15px;font-weight:bold;color:'+info.color+'">'+info.sub+'</div>':'')+'<div style="font-size:14px;color:#dc2626">وارد: '+effIn.toLocaleString('en-US')+'</div><div style="font-size:14px;color:#16a34a">صادر: '+effOut.toLocaleString('en-US')+'</div></div>';});var h='<div style="text-align:center"><div style="font-size:30px;font-weight:900;margin:2px 0 0;color:#0f766e">'+owner+'</div><h2 style="font-size:24px;margin:4px 0">كشف حساب السيد '+nm+'</h2><div style="font-size:15px">من '+document.getElementById('fromDate').value+' إلى '+document.getElementById('toDate').value+'</div></div><div style="display:flex;gap:8px;background:#0f766e;padding:8px;border-radius:12px;margin-top:8px">'+boxes+'</div>';h+='<table border="1" style="width:100%;border-collapse:collapse;margin-top:10px;text-align:center"><colgroup><col style="width:4%"><col style="width:9%"><col style="width:9%"><col style="width:24%"><col style="width:8%"><col style="width:9%"><col style="width:9%"><col style="width:8%"><col style="width:9%"><col style="width:11%"></colgroup><thead><tr><th>#</th><th>رقم الحركة</th><th>التاريخ</th><th>البيان</th><th>العملة</th><th>وارد</th><th>صادر</th><th>أجور</th><th>رصيد</th><th>ملاحظات</th></tr></thead><tbody>';var expanded=expandRowsForClient(activeTrans, currentClient.id);expanded.sort(function(a,b){return String(a.t.date||'').localeCompare(String(b.t.date||''));});var run={};var wb=expanded.map(function(r){ if(innBalOf(r)) run[r.curr]=(run[r.curr]||0)+innBalOf(r); if(outBalOf(r)) run[r.curr]=(run[r.curr]||0)-outBalOf(r); return{t:r.t,row:r,bal:Math.abs(run[r.curr]||0)};});var wbDisp=wb.slice().sort(function(a,b){ var da=String(a.t.date||''); var db=String(b.t.date||''); if(db!==da) return db.localeCompare(da); var ma=String(getMoveNo(a.t)); var mb=String(getMoveNo(b.t)); if(mb!==ma) return mb.localeCompare(ma); if(a.row.isSecond!==b.row.isSecond) return a.row.isSecond?1:-1; return 0; });wbDisp.forEach(function(r,i){var t=r.t;var row=r.row;h+='<tr><td class="p-seq">'+(wbDisp.length-i)+'</td><td class="p-num">'+getMoveNo(t)+'</td><td class="p-date">'+(t.date||'').substring(0,10)+'</td><td class="p-bayan">'+row.bayan+'</td><td class="p-curr">'+getCurLabel(row.curr)+'</td><td class="p-num">'+(row.inn?row.inn.toLocaleString('en-US'):'')+'</td><td class="p-num">'+(row.out?row.out.toLocaleString('en-US'):'')+'</td><td class="p-num">'+(row.fees?row.fees.toLocaleString('en-US'):'')+'</td><td class="p-num">'+r.bal.toLocaleString('en-US')+'</td><td class="p-notes">'+(row.isSecond?'':getNotesDisplay(t))+'</td></tr>';});h+='</tbody></table>';pa.innerHTML=h;window.print();}
 async function exportExcel(){
-  if(!await checkPaid())return;
+  var email=await getMyEmail();
+  if(!email){ showLockMsg('ما عرفت ايميل حسابك حتى اختم الملف'); return; }
   var activeTrans=allTrans.filter(function(t){return !isCancelled(t);});
   var expanded=expandRowsForClient(activeTrans, currentClient.id);
   expanded.sort(function(a,b){return String(a.t.date||'').localeCompare(String(b.t.date||''));});
   var run={};
   var wb=expanded.map(function(r){ if(innBalOf(r)) run[r.curr]=(run[r.curr]||0)+innBalOf(r); if(outBalOf(r)) run[r.curr]=(run[r.curr]||0)-outBalOf(r); return{t:r.t,row:r,bal:Math.abs(run[r.curr]||0)};});
   var wbDisp=wb.slice().sort(function(a,b){ var da=String(a.t.date||''); var db=String(b.t.date||''); if(db!==da) return db.localeCompare(da); var ma=String(getMoveNo(a.t)); var mb=String(getMoveNo(b.t)); if(mb!==ma) return mb.localeCompare(ma); if(a.row.isSecond!==b.row.isSecond) return a.row.isSecond?1:-1; return 0; });
-  var h='<html dir="rtl"><head><meta charset="utf-8"></head><body><table border="1">';
-  h+='<tr><th>#</th><th>رقم الحركة</th><th>التاريخ</th><th>البيان</th><th>العملة</th><th>وارد</th><th>صادر</th><th>أجور</th><th>رصيد</th><th>ملاحظات</th><th>الحالة</th></tr>';
-  wbDisp.forEach(function(r,i){var t=r.t;var row=r.row;
-    h+='<tr><td>'+(wbDisp.length-i)+'</td><td>'+getMoveNo(t)+'</td><td>'+(t.date||'').substring(0,10)+'</td><td>'+row.bayan+'</td><td>'+getCurLabel(row.curr)+'</td><td>'+(row.inn?row.inn:'')+'</td><td>'+(row.out?row.out:'')+'</td><td>'+(row.fees?row.fees:'')+'</td><td>'+r.bal+'</td><td>'+(row.isSecond?'':getNotesDisplay(t))+'</td><td>'+(isLockedTx(t)?'تم السحب':'✓')+'</td></tr>';
+  var rows=wbDisp.map(function(r,i){var t=r.t;var row=r.row;
+    return [String(wbDisp.length-i),getMoveNo(t),(t.date||'').substring(0,10),row.bayan,getCurLabel(row.curr),row.inn?String(row.inn):'',row.out?String(row.out):'',row.fees?String(row.fees):'',String(r.bal),row.isSecond?'':getNotesDisplay(t),isLockedTx(t)?'تم السحب':'✓'];
   });
-  h+='</table></body></html>';
-  var blob=new Blob(['\uFEFF'+h],{type:'application/vnd.ms-excel;charset=utf-8'});
+  var stamp=fileStamp(email,rows);
+  var lines=[];
+  lines.push(['#','رقم الحركة','التاريخ','البيان','العملة','وارد','صادر','أجور','رصيد','ملاحظات','الحالة','ايميل الحساب','بصمة'].map(csvCell).join(';'));
+  rows.forEach(function(r){ lines.push(r.concat([email,stamp]).map(csvCell).join(';')); });
+  var blob=new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
   var a=document.createElement('a');a.href=URL.createObjectURL(blob);
-  a.download='kashf-'+(currentClient?currentClient.name:'')+'.xls';a.click();
+  a.download='kashf-'+(currentClient?currentClient.name:'')+'.csv';a.click();
 }
 function parseCSVLine(line,sep){var res=[],cur='',inQ=false;for(var i=0;i<line.length;i++){var ch=line[i];if(ch==='"'){if(inQ&&line[i+1]==='"'){cur+='"';i++;}else inQ=!inQ;}else if(ch===sep&&!inQ){res.push(cur);cur='';}else cur+=ch;}res.push(cur);return res.map(function(s){return s.trim();});}
 function parseCSV(text){text=text.replace(/^\uFEFF/,'').replace(/\r\n/g,'\n').replace(/\r/g,'\n');var lines=text.split('\n').filter(function(l){return l.trim()!=='';});if(!lines.length)return[];var sep=lines[0].indexOf(';')!==-1?';':',';return lines.map(function(l){return parseCSVLine(l,sep);});}
 function normalizeDate(v){var s=String(v||'').trim();if(!s)return'';var m=s.match(/(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/);if(m)return m[1]+'-'+String(m[2]).padStart(2,'0')+'-'+String(m[3]).padStart(2,'0');var m2=s.match(/(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/);if(m2)return m2[3]+'-'+String(m2[2]).padStart(2,'0')+'-'+String(m2[1]).padStart(2,'0');return s.substring(0,10);}
-async function handleImportFile(e){if(!await checkPaid()){e.target.value='';return;}var file=e.target.files[0];e.target.value='';if(!file||!currentClient)return;var text=await file.text();var rows=parseCSV(text);if(rows.length<2)return;var header=rows[0],hasHeader=header.join(' ').indexOf('التاريخ')!==-1||header.join(' ').indexOf('البيان')!==-1;var dataRows=hasHeader?rows.slice(1):rows;var toInsert=[];dataRows.forEach(function(r){var date=normalizeDate(r[2]||''),bayan=r[3]||'',cur=normalizeCurrency(r[4]||'USD'),wared=parseAmount(r[5]||''),sader=parseAmount(r[6]||''),fees=parseAmount(r[7]||''),notes=r[9]!==undefined?r[9]:(r[8]||'');if(!date&&!bayan&&!wared&&!sader)return;if(!date)date=todayStr();if(!wared&&!sader)return;var isIn=wared>0,amt=isIn?wared:sader;toInsert.push({id:Date.now()+Math.floor(Math.random()*100000),client_id:currentClient.id,date:date,bayan:bayan,description:bayan,currency:cur,type:isIn?'in':'out',formType:isIn?'in':'out',moveType:isIn?'in':'out',moveNo:typeof nextMoveNo==='function'?nextMoveNo():'',amount:amt,fees:fees,notes:notes,note:notes,wared:isIn?amt:0,sader:isIn?0:amt,incoming:isIn?amt:0,outgoing:isIn?0:amt,status:'active'});});if(!toInsert.length)return;let okImport=await askConfirm('بدك تستورد '+toInsert.length+' حركة على حساب '+currentClient.name+' ؟');if(!okImport) return;var all=getAllLocalTransactions().concat(toInsert);saveAllLocalTransactions(all);datesInit=false;await loadTransactions();await showCheck();}
+async function handleImportFile(e){
+ var file=e.target.files[0];e.target.value='';if(!file||!currentClient)return;
+ var text=await file.text();var rows=parseCSV(text);if(rows.length<2)return;
+ var header=rows[0],hasHeader=header.join(' ').indexOf('التاريخ')!==-1||header.join(' ').indexOf('البيان')!==-1;
+ var dataRows=hasHeader?rows.slice(1):rows;
+ var emailCol=header.indexOf('ايميل الحساب'), stampCol=header.indexOf('بصمة');
+ if(emailCol===-1||stampCol===-1){ showLockMsg('هاد الملف مو مختوم، ما بينستورد'); return; }
+ var fileEmail=String(dataRows[0][emailCol]||'').toLowerCase().trim();
+ var fileStampVal=String(dataRows[0][stampCol]||'').trim();
+ var myEmail=await getMyEmail();
+ if(!myEmail||fileEmail!==myEmail){ showLockMsg('هاد الملف مصدّر من حساب تاني، ما بينستورد على هاد الحساب'); return; }
+ var cleanRows=dataRows.map(function(r){ return r.slice(0,emailCol); });
+ if(fileStamp(fileEmail,cleanRows)!==fileStampVal){ showLockMsg('الملف ملعوب فيه، البصمة ما طابقت'); return; }
+ var toInsert=[];dataRows.forEach(function(r){var date=normalizeDate(r[2]||''),bayan=r[3]||'',cur=normalizeCurrency(r[4]||'USD'),wared=parseAmount(r[5]||''),sader=parseAmount(r[6]||''),fees=parseAmount(r[7]||''),notes=r[9]!==undefined?r[9]:(r[8]||'');if(!date&&!bayan&&!wared&&!sader)return;if(!date)date=todayStr();if(!wared&&!sader)return;var isIn=wared>0,amt=isIn?wared:sader;toInsert.push({id:Date.now()+Math.floor(Math.random()*100000),client_id:currentClient.id,date:date,bayan:bayan,description:bayan,currency:cur,type:isIn?'in':'out',formType:isIn?'in':'out',moveType:isIn?'in':'out',moveNo:typeof nextMoveNo==='function'?nextMoveNo():'',amount:amt,fees:fees,notes:notes,note:notes,wared:isIn?amt:0,sader:isIn?0:amt,incoming:isIn?amt:0,outgoing:isIn?0:amt,status:'active'});});if(!toInsert.length)return;let okImport=await askConfirm('بدك تستورد '+toInsert.length+' حركة على حساب '+currentClient.name+' ؟');if(!okImport) return;var all=getAllLocalTransactions().concat(toInsert);saveAllLocalTransactions(all);datesInit=false;await loadTransactions();await showCheck();
+}
 buildCurrMenu();
 loadTransactions();
 </script>
