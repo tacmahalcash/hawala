@@ -186,6 +186,10 @@ function filterAdmin(){
 async function selectPkg(n){
  selectedPkg=n;
  [1,2,3].forEach(function(i){document.getElementById('pkg'+i).classList.toggle('sel',i===n)});
+ if(mySub&&mySub.requested_users===n){
+  document.getElementById('pkgInfo').innerText='📩 طلبك واصل للادارة: '+PKG_LABEL[n]+' - '+prices()[n]+' $ - لا تبعت مرة تانية';
+  return;
+ }
  document.getElementById('pkgInfo').innerText='✅ اخترت: '+PKG_LABEL[n]+' - '+APPS[currentApp].label+' - حوّل '+prices()[n]+' $';
  if(!myUser)return;
  var payload={requested_users:n,requested_price:prices()[n],requested_at:new Date().toISOString()};
@@ -198,7 +202,10 @@ async function selectPkg(n){
   if(!res.error&&res.data)mySub=res.data;
  }
  if(res&&res.error){document.getElementById('pkgInfo').innerText='⚠️ ما وصل الطلب: '+res.error.message;}
- else document.getElementById('pkgInfo').innerText='✅ اخترت: '+PKG_LABEL[n]+' - حوّل '+prices()[n]+' $ - وصل طلبك للادارة';
+ else{
+  if(mySub){mySub.requested_users=n;mySub.requested_price=prices()[n];}
+  document.getElementById('pkgInfo').innerText='📩 تم إرسال طلبك للادارة: '+PKG_LABEL[n]+' - حوّل '+prices()[n]+' $';
+ }
 }
 function fillPrices(){
  var p=prices();
@@ -211,7 +218,11 @@ function fillPrices(){
   return '<option value="'+p[i]+'">'+p[i]+' $ - '+PKG_LABEL[i]+'</option>'}).join('')
   +'<option value="50">50 $</option><option value="200">200 $</option><option value="300">300 $</option>';
  [1,2,3].forEach(function(i){document.getElementById('pkg'+i).classList.toggle('sel',i===selectedPkg)});
- document.getElementById('pkgInfo').innerText='✅ اخترت: '+PKG_LABEL[selectedPkg]+' - '+APPS[currentApp].label+' - حوّل '+prices()[selectedPkg]+' $';
+ if(mySub&&mySub.requested_users){
+  document.getElementById('pkgInfo').innerText='📩 طلبك واصل للادارة: '+PKG_LABEL[mySub.requested_users]+' - '+mySub.requested_price+' $';
+ }else{
+  document.getElementById('pkgInfo').innerText='✅ اخترت: '+PKG_LABEL[selectedPkg]+' - '+APPS[currentApp].label+' - حوّل '+prices()[selectedPkg]+' $';
+ }
 }
 function syncPrice(){var u=document.getElementById('newUsers').value;document.getElementById('newPrice').value=prices()[u];}
 function getUsersFromSub(s){if(!s)return 1;if(s.max_users)return s.max_users;if(s.plan&&s.plan.indexOf('_x')>-1)return parseInt(s.plan.split('_x')[1])||1;return 1;}
@@ -328,13 +339,12 @@ return '<tr data-status="'+(isStillActive(s)?'active':'expired')+'"><td class="i
 filterAdmin();
 }catch(e){ if(myApp===currentApp)document.getElementById('list').innerHTML='<tr><td colspan="6">خطأ تحميل المشتركين</td></tr>'; }
 }
-function fillReq(id,users){
+async function fillReq(id,users){
  document.getElementById('userSelect').value=id;
  document.getElementById('newPlan').value='monthly';
  document.getElementById('newUsers').value=users;
  syncPrice();
- window.scrollTo({top:0,behavior:'smooth'});
- toast('تعبّى طلبو، اضغط تفعيل المختار ✅');
+ await activateUser();
 }
 function copyId(id){navigator.clipboard.writeText(id);toast('تم نسخ الـ ID ✅');}
 async function activateUser(){
