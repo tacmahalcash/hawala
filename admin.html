@@ -198,7 +198,7 @@ async function selectPkg(n){
   if(!res.error&&res.data)mySub=res.data;
  }
  if(res&&res.error){document.getElementById('pkgInfo').innerText='⚠️ ما وصل الطلب: '+res.error.message;}
- else document.getElementById('pkgInfo').innerText='✅ اخترت: '+PKG_LABEL[n]+' - حوّل '+prices()[n]+' $ - وصل طلبك لأنور';
+ else document.getElementById('pkgInfo').innerText='✅ اخترت: '+PKG_LABEL[n]+' - حوّل '+prices()[n]+' $ - وصل طلبك للادارة';
 }
 function fillPrices(){
  var p=prices();
