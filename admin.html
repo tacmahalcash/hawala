@@ -54,6 +54,7 @@ th:last-child,td:last-child{min-width:210px}
 .tabs{display:flex;gap:6px;margin:6px 0}
 .tabs button{flex:1;background:#e2e8f0;color:#0f172a;font-size:17px;padding:12px}
 .tabs button.sel{background:#0f766e;color:#fff}
+.req{background:#fef3c7;color:#92400e;border-radius:8px;padding:3px 7px;font-weight:900}
 </style>
 </head>
 <body>
@@ -63,6 +64,7 @@ th:last-child,td:last-child{min-width:210px}
 <div id="userView" style="display:none">
 <div class="card">
 <h2 class="center" id="uTitle">📅 اشتراكي</h2>
+<div class="infoRow"><span>الآي دي</span><b id="uId" style="direction:ltr">-</b></div>
 <div class="infoRow"><span>اسم المستخدم</span><b id="uName">-</b></div>
 <div class="infoRow"><span>الايميل</span><b id="uEmail" style="direction:ltr">-</b></div>
 <div class="infoRow"><span>عدد المشتركين</span><b id="uUsers">-</b></div>
@@ -111,6 +113,7 @@ th:last-child,td:last-child{min-width:210px}
 </div>
 <div class="card">
 <h3 id="listTitle">📋 كل المشتركين</h3>
+<input id="adminSearch" placeholder="🔍 ابحث بالآي دي أو الاسم أو الايميل" oninput="filterAdmin()">
 <div style="overflow:auto;-webkit-overflow-scrolling:touch">
 <table><thead><tr><th>ID</th><th>اسم المستخدم</th><th>الايميل</th><th id="cntHead">عدد القيود</th><th>الحزمة / الانتهاء / السعر</th><th>تحكم</th></tr></thead>
 <tbody id="list"><tr><td colspan="6">جاري التحميل...</td></tr></tbody></table>
@@ -133,6 +136,7 @@ var APPS={
 var urlApp=new URLSearchParams(location.search).get('app');
 var currentApp=APPS[urlApp]?urlApp:'hawalat';
 var allProfiles=[];var selectedPkg=1;
+var myUser=null,mySub=null,myName='';
 var PKG_LABEL={1:"مشترك واحد",2:"مشتركين",3:"3 مشتركين"};
 function prices(){return APPS[currentApp].prices}
 function isStillActive(s){
@@ -156,7 +160,29 @@ function toast(m){
   return showCheck();
 }
 function copySham(){navigator.clipboard.writeText(SHAM_CASH_CODE);toast('تم نسخ كود شام كاش ✅');}
-function selectPkg(n){selectedPkg=n;[1,2,3].forEach(function(i){document.getElementById('pkg'+i).classList.toggle('sel',i===n)});document.getElementById('pkgInfo').innerText='✅ اخترت: '+PKG_LABEL[n]+' - '+APPS[currentApp].label+' - حوّل '+prices()[n]+' $';}
+function filterAdmin(){
+ var q=document.getElementById('adminSearch').value.trim().toLowerCase();
+ document.querySelectorAll('#list tr').forEach(function(r){
+  r.style.display=(!q||r.innerText.toLowerCase().indexOf(q)>-1)?'':'none';
+ });
+}
+async function selectPkg(n){
+ selectedPkg=n;
+ [1,2,3].forEach(function(i){document.getElementById('pkg'+i).classList.toggle('sel',i===n)});
+ document.getElementById('pkgInfo').innerText='✅ اخترت: '+PKG_LABEL[n]+' - '+APPS[currentApp].label+' - حوّل '+prices()[n]+' $';
+ if(!myUser)return;
+ var payload={requested_users:n,requested_price:prices()[n],requested_at:new Date().toISOString()};
+ var res;
+ if(mySub){res=await supabaseClient.from('subscriptions').update(payload).eq('id',mySub.id);}
+ else{
+  payload.user_id=myUser.id;payload.email=myUser.email;payload.name=myName;payload.app=currentApp;
+  payload.plan='monthly_x'+n;payload.price=prices()[n];payload.status='pending';payload.max_users=n;
+  res=await supabaseClient.from('subscriptions').insert(payload).select().maybeSingle();
+  if(!res.error&&res.data)mySub=res.data;
+ }
+ if(res&&res.error){document.getElementById('pkgInfo').innerText='⚠️ ما وصل الطلب: '+res.error.message;}
+ else document.getElementById('pkgInfo').innerText='✅ اخترت: '+PKG_LABEL[n]+' - حوّل '+prices()[n]+' $ - وصل طلبك لأنور';
+}
 function fillPrices(){
  var p=prices();
  [1,2,3].forEach(function(i){document.getElementById('price'+i).innerText=p[i]+' $'});
@@ -167,7 +193,8 @@ function fillPrices(){
  document.getElementById('newPrice').innerHTML=[1,2,3].map(function(i){
   return '<option value="'+p[i]+'">'+p[i]+' $ - '+PKG_LABEL[i]+'</option>'}).join('')
   +'<option value="50">50 $</option><option value="200">200 $</option><option value="300">300 $</option>';
- selectPkg(selectedPkg);
+ [1,2,3].forEach(function(i){document.getElementById('pkg'+i).classList.toggle('sel',i===selectedPkg)});
+ document.getElementById('pkgInfo').innerText='✅ اخترت: '+PKG_LABEL[selectedPkg]+' - '+APPS[currentApp].label+' - حوّل '+prices()[selectedPkg]+' $';
 }
 function syncPrice(){var u=document.getElementById('newUsers').value;document.getElementById('newPrice').value=prices()[u];}
 function getUsersFromSub(s){if(!s)return 1;if(s.max_users)return s.max_users;if(s.plan&&s.plan.indexOf('_x')>-1)return parseInt(s.plan.split('_x')[1])||1;return 1;}
@@ -191,9 +218,11 @@ document.getElementById('shamCode').innerText=SHAM_CASH_CODE;
 document.getElementById('uTitle').innerText='📅 اشتراكي - '+APPS[currentApp].label;
 fillPrices();
 var stored=localStorage.getItem('currentUser')||'';
+myName=stored;
 var user=null;
 try{ var authRes=await supabaseClient.auth.getUser(); user=authRes.data?authRes.data.user:null; }catch(e){ user=null; }
 if(!user){ location.href='login.html';return; }
+myUser=user;
 var isAdmin=isAdminUser(user,stored);
 var backBtn=document.getElementById('backBtn');
 if(isAdmin){
@@ -203,8 +232,17 @@ document.getElementById('userView').style.display='none';
 setApp(currentApp); return;
 }
 document.getElementById('userView').style.display='block';
+try{
+ var profRes=await supabaseClient.from('profiles').select('*').eq('id',user.id).maybeSingle();
+ if(profRes.data){
+  document.getElementById('uId').innerText='ID '+(profRes.data.user_number||'-');
+  if(profRes.data.username)myName=profRes.data.username;
+ }
+}catch(e){}
 var subRes=await supabaseClient.from('subscriptions').select('*').eq('user_id',user.id).eq('app',currentApp).order('created_at',{ascending:false}).limit(1).maybeSingle();
 var data=subRes.data;
+mySub=data;
+if(data&&data.requested_users){selectedPkg=data.requested_users;fillPrices();}
 if(!data){
 document.getElementById('payBox').style.display='block';
 document.getElementById('uName').innerText=stored||user.email;document.getElementById('uEmail').innerText=user.email;document.getElementById('uUsers').innerText='-';document.getElementById('uStart').innerText='-';document.getElementById('uEnd').innerText='ما عندك اشتراك '+APPS[currentApp].label;document.getElementById('userStatus').innerHTML='<span class="badge off">مو مفعل - تواصل مع أنور</span>';return;}
@@ -242,13 +280,14 @@ if(myApp==='hawalat'){try{var tc=await supabaseClient.rpc('admin_tx_counts');if(
 document.getElementById('countActive').innerText=subs.filter(isStillActive).length;
 document.getElementById('countExpired').innerText=allProfiles.length-subs.filter(isStillActive).length;
 var sel=document.getElementById('userSelect');
-if(sel){sel.innerHTML='<option value="">-- اختار مشترك --</option>'+allProfiles.map(function(p){var s=subs.find(function(x){return x.user_id===p.id});var st=!s?'⚪ مو مفعل':(isStillActive(s)?'🟢 شغال':'🔴 واقف');return '<option value="'+p.id+'">ID '+(p.user_number||'')+' - '+(p.username||'')+' - '+st+'</option>';}).join('');}
+if(sel){sel.innerHTML='<option value="">-- اختار مشترك --</option>'+allProfiles.map(function(p){var s=subs.find(function(x){return x.user_id===p.id});var st=!s?'⚪ مو مفعل':(isStillActive(s)?'🟢 شغال':'🔴 واقف');var rq=s&&s.requested_users?' - طلب: '+PKG_LABEL[s.requested_users]+' '+s.requested_price+' $':'';return '<option value="'+p.id+'">ID '+(p.user_number||'')+' - '+(p.username||'')+' - '+st+rq+'</option>';}).join('');}
 if(!allProfiles.length){document.getElementById('list').innerHTML='<tr><td colspan="6">لسا ما في حدا مسجل</td></tr>';return;}
 document.getElementById('list').innerHTML=allProfiles.map(function(p){
 var s=subs.find(function(x){return x.user_id===p.id});
 var end=!s?'مو مفعل':(s.plan&&s.plan.indexOf('lifetime')>-1?'♾️ مدى الحياة':(s.end_date||'-'));
 var pkgTxt=s?PKG_LABEL[getUsersFromSub(s)]:'-';
-var pkgCell=!s?'مو مفعل':(pkgTxt+'<span class="sep">|</span>'+end+'<span class="sep">|</span>'+(s.price||'-')+' $');
+var reqTxt=s&&s.requested_users?'<br><span class="req">طلب: '+PKG_LABEL[s.requested_users]+' - '+s.requested_price+' $</span>':'';
+var pkgCell=(!s?'مو مفعل':(pkgTxt+'<span class="sep">|</span>'+end+'<span class="sep">|</span>'+(s.price||'-')+' $'))+reqTxt;
 var btns='';
 if(!s){
   btns='<button class="smallBtn" style="background:#0f766e" onclick="quickActivate(\''+p.id+'\')">✅ تفعيل</button> <button class="smallBtn delBtn" title="حذف الشخص نهائياً من البرنامجين" onclick="deletePerson(\''+p.id+'\')">🗑️👤</button>';
@@ -257,6 +296,7 @@ if(!s){
   btns='<div class="ctlRow"><label class="switch"><input type="checkbox" '+(on?'checked':'')+' onchange="toggleSub(\''+s.id+'\',this.checked)"><span class="slider"></span></label><span style="font-size:12px;font-weight:bold">'+(on?'🟢':'🔴')+'</span><div class="monthCtl"><button class="gray" onclick="subtractById(\''+s.id+'\')">➖</button><span>شهر</span><button class="orange" onclick="extendById(\''+s.id+'\')">➕</button></div><span class="delSep">|</span><button class="smallBtn delBtn" title="حذف اشتراك '+APPS[myApp].label+' بس" onclick="deleteSub(\''+s.id+'\')">🗑️</button><button class="smallBtn delBtn" title="حذف الشخص نهائياً من البرنامجين" onclick="deletePerson(\''+p.id+'\')">🗑️👤</button></div>';
 }
 return '<tr><td class="idCell">ID '+(p.user_number||'')+' <button class="smallBtn gray" onclick="copyId(\''+p.id+'\')">📋</button></td><td><b>'+(p.username||'')+'</b></td><td class="emailCell">'+(p.email||'')+'</td><td><b>'+(txCounts[p.id]||0)+'</b></td><td class="pkgCell">'+pkgCell+'</td><td>'+btns+'</td></tr>';}).join('');
+filterAdmin();
 }catch(e){ if(myApp===currentApp)document.getElementById('list').innerHTML='<tr><td colspan="6">خطأ تحميل المشتركين</td></tr>'; }
 }
 function copyId(id){navigator.clipboard.writeText(id);toast('تم نسخ الـ ID ✅');}
@@ -271,10 +311,10 @@ var today=new Date();var end=null;
 if(planBase==='monthly'){var d=new Date();d.setMonth(d.getMonth()+1);end=d.toISOString().substring(0,10);}
 var oldRes=await supabaseClient.from('subscriptions').select('*').eq('user_id',id).eq('app',currentApp).order('created_at',{ascending:false}).limit(1).maybeSingle();
 var old=oldRes.data;
-var payload={app:currentApp,plan:plan,price:price,start_date:today.toISOString().substring(0,10),end_date:end,status:'active',max_users:users};
+var payload={app:currentApp,plan:plan,price:price,start_date:today.toISOString().substring(0,10),end_date:end,status:'active',max_users:users,requested_users:null,requested_price:null,requested_at:null};
 var res;
-if(old){res=await supabaseClient.from('subscriptions').update(payload).eq('id',old.id);if(res.error){delete payload.max_users;res=await supabaseClient.from('subscriptions').update(payload).eq('id',old.id);}}
-else{payload.user_id=id;payload.email=p.email;payload.name=p.username;res=await supabaseClient.from('subscriptions').insert(payload);if(res.error){delete payload.max_users;res=await supabaseClient.from('subscriptions').insert(payload);}}
+if(old){res=await supabaseClient.from('subscriptions').update(payload).eq('id',old.id);if(res.error){delete payload.max_users;delete payload.requested_users;delete payload.requested_price;delete payload.requested_at;res=await supabaseClient.from('subscriptions').update(payload).eq('id',old.id);}}
+else{payload.user_id=id;payload.email=p.email;payload.name=p.username;res=await supabaseClient.from('subscriptions').insert(payload);if(res.error){delete payload.max_users;delete payload.requested_users;delete payload.requested_price;delete payload.requested_at;res=await supabaseClient.from('subscriptions').insert(payload);}}
 if(res.error)return toast(res.error.message);
 toast('تم التفعيل ✅ - '+p.username+' - '+APPS[currentApp].label+' - '+PKG_LABEL[users]+' - '+price+' $');loadSubs();
 }
