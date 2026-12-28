@@ -197,7 +197,7 @@ async function selectPkg(n){
  if(mySub){res=await supabaseClient.from('subscriptions').update(payload).eq('id',mySub.id);}
  else{
   payload.user_id=myUser.id;payload.email=myUser.email;payload.name=myName;payload.app=currentApp;
-  payload.plan='monthly_x'+n;payload.price=prices()[n];payload.status='pending';payload.max_users=n;
+  payload.plan='monthly_x'+n;payload.price=prices()[n];payload.status='pending';
   res=await supabaseClient.from('subscriptions').insert(payload).select().maybeSingle();
   if(!res.error&&res.data)mySub=res.data;
  }
@@ -358,10 +358,10 @@ var today=new Date();var end=null;
 if(planBase==='monthly'){var d=new Date();d.setMonth(d.getMonth()+1);end=d.toISOString().substring(0,10);}
 var oldRes=await supabaseClient.from('subscriptions').select('*').eq('user_id',id).eq('app',currentApp).order('created_at',{ascending:false}).limit(1).maybeSingle();
 var old=oldRes.data;
-var payload={app:currentApp,plan:plan,price:price,start_date:today.toISOString().substring(0,10),end_date:end,status:'active',max_users:users,requested_users:null,requested_price:null,requested_at:null};
+var payload={app:currentApp,plan:plan,price:price,start_date:today.toISOString().substring(0,10),end_date:end,status:'active',requested_users:null,requested_price:null,requested_at:null};
 var res;
-if(old){res=await supabaseClient.from('subscriptions').update(payload).eq('id',old.id);if(res.error){delete payload.max_users;delete payload.requested_users;delete payload.requested_price;delete payload.requested_at;res=await supabaseClient.from('subscriptions').update(payload).eq('id',old.id);}}
-else{payload.user_id=id;payload.email=p.email;payload.name=p.username;res=await supabaseClient.from('subscriptions').insert(payload);if(res.error){delete payload.max_users;delete payload.requested_users;delete payload.requested_price;delete payload.requested_at;res=await supabaseClient.from('subscriptions').insert(payload);}}
+if(old){res=await supabaseClient.from('subscriptions').update(payload).eq('id',old.id);}
+else{payload.user_id=id;payload.email=p.email;payload.name=p.username;res=await supabaseClient.from('subscriptions').insert(payload);}
 if(res.error)return toast(res.error.message);
 toast('تم التفعيل ✅ - '+p.username+' - '+APPS[currentApp].label+' - '+PKG_LABEL[users]+' - '+price+' $');loadSubs();
 }
