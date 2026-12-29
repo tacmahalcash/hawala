@@ -265,3 +265,27 @@ setInterval(_tblPull,4000);
     }catch(e){}
   };
 })();
+// ===== إصلاح إشارة الصح =====
+(function(){
+  function ensureOverlay(){
+    if(document.getElementById('commonOverlay'))return true;
+    if(!document.body)return false;
+    document.body.insertAdjacentHTML('beforeend','<div id="commonOverlay" class="commonOverlay"><div class="commonBox" id="commonBoxContent"></div><div id="commonConfirmBtns"><button id="commonConfirmYes">✓</button><button id="commonConfirmNo">✕</button></div></div>');
+    return true;
+  }
+  var origCheck=showCheck;
+  showCheck=function(){
+    if(!ensureOverlay()){
+      return new Promise(function(res){
+        document.addEventListener('DOMContentLoaded',function(){ensureOverlay();origCheck().then(res)});
+      });
+    }
+    return origCheck();
+  };
+  window.showCheck=showCheck;
+  window.showSuccess=showCheck;
+  var origWarn=showWarnMsg;
+  showWarnMsg=function(m){ensureOverlay();return origWarn(m)};
+  window.showWarnMsg=showWarnMsg;
+  window.showErrorMsg=showWarnMsg;
+})();
