@@ -90,6 +90,7 @@ th:last-child,td:last-child{min-width:210px}
 </div>
 <div class="card">
 <h3 id="listTitle">📋 كل المشتركين</h3>
+<input id="searchBox" type="text" placeholder="🔍 ابحث بالاسم أو الايميل أو ID..." oninput="renderList()">
 <div style="overflow:auto"><table><thead><tr><th>ID</th><th>اسم المستخدم</th><th>الايميل</th><th>فتح من</th><th id="cntHead">عدد المشاريع</th><th>الحزمة / الانتهاء / السعر</th><th>تحكم</th></tr></thead>
 <tbody id="list"><tr><td colspan="7">جاري التحميل...</td></tr></tbody></table></div>
 </div></div>
@@ -233,12 +234,18 @@ async function loadSubs(){
   }
 }
 function renderList(){
+  var q=(document.getElementById('searchBox').value||'').trim().toLowerCase();
   var rows=allProfiles.filter(function(p){
-    if(filterMode==='all')return true;
     var s=allSubs.find(function(x){return x.user_id===p.id;});
-    return filterMode==='active'?isStillActive(s):!isStillActive(s);
+    if(filterMode==='active'&&!isStillActive(s))return false;
+    if(filterMode==='expired'&&isStillActive(s))return false;
+    if(q){
+      var hay=((p.username||'')+' '+(p.email||'')+' '+(p.user_number||'')+' '+p.id).toLowerCase();
+      if(hay.indexOf(q)===-1)return false;
+    }
+    return true;
   });
-  if(!rows.length){document.getElementById('list').innerHTML='<tr><td colspan="7">ما في حدا بهالفرز</td></tr>';return;}
+  if(!rows.length){document.getElementById('list').innerHTML='<tr><td colspan="7">ما في حدا مطابق</td></tr>';return;}
   document.getElementById('list').innerHTML=rows.map(function(p){
     var s=allSubs.find(function(x){return x.user_id===p.id;});
     var end=!s?'مو مفعل':(s.plan&&s.plan.indexOf('lifetime')>-1?'♾️ مدى الحياة':(s.end_date||'-'));
@@ -246,8 +253,8 @@ function renderList(){
     var loc=locMap[p.id];
     var locCell=loc&&loc.last_city?('📍 '+loc.last_city+' - '+(loc.last_country||'')):'-';
     var btns;
-    if(!s)btns='<button class="smallBtn" onclick="quickActivate(\''+p.id+'\')">✅ تفعيل</button> <button class="smallBtn delBtn" title="حذف من '+APPS[currentApp].label+' بس" onclick="deleteFromApp(\'\',\''+p.id+'\')">🗑️</button> <button class="smallBtn delBtn" title="حذف الشخص نهائياً" onclick="deletePerson(\''+p.id+'\')">🗑️👤</button>';
-    else{var on=isStillActive(s);btns='<div class="ctlRow"><label class="switch"><input type="checkbox" '+(on?'checked':'')+' onchange="toggleSub(\''+s.id+'\',this.checked)"><span class="slider"></span></label><span style="font-size:12px">'+(on?'🟢':'🔴')+'</span><div class="monthCtl"><button class="gray" onclick="subtractById(\''+s.id+'\')">➖</button><span>شهر</span><button onclick="extendById(\''+s.id+'\')">➕</button></div><span class="delSep">|</span><button class="smallBtn delBtn" title="حذف من '+APPS[currentApp].label+' بس" onclick="deleteFromApp(\''+s.id+'\',\''+p.id+'\')">🗑️</button><button class="smallBtn delBtn" title="حذف الشخص نهائياً" onclick="deletePerson(\''+p.id+'\')">🗑️👤</button></div>';}
+    if(!s)btns='<button class="smallBtn" onclick="quickActivate(\''+p.id+'\')">✅ تفعيل</button> <button class="smallBtn delBtn" title="حذف من '+APPS[currentApp].label+' بس" onclick="deleteFromApp(\'\',\''+p.id+'\')">🗑️</button>';
+    else{var on=isStillActive(s);btns='<div class="ctlRow"><label class="switch"><input type="checkbox" '+(on?'checked':'')+' onchange="toggleSub(\''+s.id+'\',this.checked)"><span class="slider"></span></label><span style="font-size:12px">'+(on?'🟢':'🔴')+'</span><div class="monthCtl"><button class="gray" onclick="subtractById(\''+s.id+'\')">➖</button><span>شهر</span><button onclick="extendById(\''+s.id+'\')">➕</button></div><span class="delSep">|</span><button class="smallBtn delBtn" title="حذف من '+APPS[currentApp].label+' بس" onclick="deleteFromApp(\''+s.id+'\',\''+p.id+'\')">🗑️</button></div>';}
     return '<tr><td class="idCell">ID '+(p.user_number||'')+' <button class="smallBtn gray" onclick="copyId(\''+p.id+'\')">📋</button></td><td><b>'+(p.username||'')+'</b></td><td class="emailCell">'+(p.email||'')+'</td><td>'+locCell+'</td><td><b>'+(txCounts[p.id]||0)+'</b></td><td class="pkgCell">'+pkgCell+'</td><td>'+btns+'</td></tr>';
   }).join('');
 }
@@ -289,7 +296,7 @@ async function subtractById(id){try{var data=await getSubById(id);if(!data)retur
 async function deleteFromApp(subId,userId){
   try{
     var p=allProfiles.find(function(x){return x.id===userId;});
-    if(!await myConfirm('حذف '+(p?p.username:'')+' من '+APPS[currentApp].label+' بس؟ بيضل بالبرنامج التاني'))return;
+    if(!await myConfirm('حذف '+(p?p.username:'')+' من '+APPS[currentApp].label+' بس؟'))return;
     if(subId)await rest('subscriptions?id=eq.'+subId,'DELETE');
     else await rest('subscriptions?user_id=eq.'+userId+'&app=eq.'+currentApp,'DELETE');
     await rest('app_users?user_id=eq.'+userId+'&app=eq.'+currentApp,'DELETE');
@@ -297,7 +304,6 @@ async function deleteFromApp(subId,userId){
     loadSubs();
   }catch(e){toast('ما انحذف: '+e.message);}
 }
-async function deletePerson(id){try{var p=allProfiles.find(function(x){return x.id===id;});if(!await myConfirm('حذف نهائي لـ '+(p?p.username:'')+' من البرنامجين؟'))return;await rest('rpc/admin_delete_person','POST',{target:id});toast('انحذف نهائياً 🗑️');loadSubs();}catch(e){toast('ما انحذف: '+e.message);}}
 loadPage();
 </script>
 </body>
