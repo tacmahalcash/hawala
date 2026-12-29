@@ -167,7 +167,7 @@
       return false;
     }
     function render(){
-      var all = getAll();
+      var all = getAll().filter(function(t){ return !(t.cancelled===true||t.isCancelled===true||t.status==='cancelled'); });
       var currsByHawala = {};
       var clientCurrByHawala = {};
       var clientDateByHawala = {};
