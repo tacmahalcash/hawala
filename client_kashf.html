@@ -71,7 +71,7 @@ body *{visibility:hidden}#printArea,#printArea *{visibility:visible}
 <div class="currMenuFixed" id="currMenu"></div>
 <input type="file" id="importFile" accept=".csv,.xls,.xlsx" style="display:none" onchange="handleImportFile(event)">
 <div id="header"></div>
-<script src="header.js?v=7"></script>
+<script src="header.js?v=8"></script>
 <div class="wrap">
 <div class="clientHead"><h3 id="clientTitle">كشف حساب السيد</h3><div class="bal" id="balContainer"></div></div>
 <div class="card">
@@ -159,19 +159,24 @@ async function restoreTrans(id){let ok=await askConfirm('بدك ترجع هال�
 async function shareWhatsApp(){
   var sums=getSums(allTrans.filter(function(t){return!isCancelled(t);}));
   var company=localStorage.getItem('currentUser')||getOwnerName();
-  var greeting=(typeof waGreeting==='function')?waGreeting():'السلام عليكم';
-  var closing=(typeof waClosing==='function')?waClosing():'لكم التقدير والاحترام';
-  var when=(typeof waDateTime==='function')?waDateTime():'';
-  var lines=[];
-  if(company)lines.push(company);
-  lines.push(greeting+(currentClient.name?' '+currentClient.name:''));
-  lines.push('مطابقة بتاريخ '+when);
+  var evalCurr=waEvalCurr();
+  var lines=[waGreeting(),'','🔸🔸🔸 '+company+' 🔸🔸🔸','','⚖️⚖️⚖️ مطابقة رصيد ⚖️⚖️⚖️','',
+    'الحساب ( '+(currentClient.name||'')+' )','','*تاريخ المطابقة📆*','',waDateTime(),'',
+    '💎💎💎💎💎💎💎💎💎💎💎',''];
+  var totalEval=0,missingRate=false;
   Object.keys(sums).forEach(function(c){
     var net=sums[c].in-sums[c].out;
-    if(net===0)lines.push(getCurLabel(c)+': خالص');
-    else lines.push((net>0?'لكم':'لنا')+': '+Math.abs(net).toLocaleString('en-US')+' '+getCurLabel(c));
+    var dir=net===0?'خالص':net>0?'دائن علينا':'مدين لنا';
+    lines.push('*'+waFlag(c)+getCurLabel(c)+' '+Math.abs(net).toLocaleString('en-US')+' '+dir+'*','');
+    var conv=waConvertToEval(net,c,evalCurr);
+    if(net&&c!==evalCurr&&!conv)missingRate=true;
+    totalEval+=conv;
   });
-  if(closing)lines.push(closing);
+  var totalDir=totalEval===0?'خالص':totalEval>0?'دائن علينا':'مدين لنا';
+  lines.push('🔶 الرصيد المقوم 🔶','',
+    '*《 '+getCurLabel(evalCurr)+' '+Math.abs(totalEval).toLocaleString('en-US',{maximumFractionDigits:2})+' '+totalDir+' 》💲*','',
+    '💎💎💎💎💎💎💎💎💎💎💎','','*'+waClosing()+'*');
+  if(missingRate)lines.push('','⚠️ في عملة ما إلها سعر سوق، ما انحسبت بالمقوم');
   var msg=lines.join('\n');
   try{if(navigator.share){await navigator.share({title:'مطابقة حساب',text:msg});return;}}catch(e){}
   window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank');

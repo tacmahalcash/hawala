@@ -1,28 +1,58 @@
+// header.js - مركزي - غير اللون هون بس - بتتغير كل الصفحات
 var HEADER_COLOR = '#0F766E';
 var DAFTAR_URL = '../daftar/';
 var HAWALAT_URL = '../hawala/';
 var ADMIN_EMAIL = 'anwar.abrash@gmail.com';
 
 // ===== صيغة مطابقة الواتساب =====
-function waGreeting(){ return localStorage.getItem('wa_greeting') || 'السلام عليكم'; }
-function waClosing(){ return localStorage.getItem('wa_closing') || 'لكم التقدير والاحترام'; }
+function waGreeting(){ return localStorage.getItem('wa_greeting') || 'السلام عليكم ورحمة الله وبركاته'; }
+function waClosing(){ return localStorage.getItem('wa_closing') || 'يرجى الرد على المطابقة وتأكيدها'; }
 function waDateTime(){
   var d=new Date(), p=function(n){return String(n).padStart(2,'0');};
-  return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
 }
-// amount: موجب = لنا ، سالب = لكم
+function waFlag(c){
+  var f={'USD':'🇺🇸','EUR':'🇪🇺','TRY':'🇹🇷','SYP':'🇸🇾','SAR':'🇸🇦','AED':'🇦🇪','GBP':'🇬🇧','KWD':'🇰🇼','QAR':'🇶🇦','JOD':'🇯🇴','EGP':'🇪🇬'};
+  return f[c]||'💱';
+}
+function waEvalCurr(){ return localStorage.getItem('tasrif_eval_curr')||'USD'; }
+function waLatestValueFor(code,base){
+  var val=0,rates=[];
+  try{ rates=JSON.parse(localStorage.getItem('market_rates')||'[]'); }catch(e){}
+  rates.slice().sort(function(a,b){return String(a.dt).localeCompare(String(b.dt));}).forEach(function(r){
+    if(!r||!r.rates)return;
+    if(r.base===base&&r.rates[code])val=Number(r.rates[code]);
+    if(r.base!==base&&r.rates[base]){
+      if(r.rates[code])val=Number(r.rates[code])/Number(r.rates[base]);
+      if(code===r.base)val=1/Number(r.rates[base]);
+    }
+  });
+  return val;
+}
+function waConvertToEval(amt,from,evalCurr){
+  if(!amt||from===evalCurr)return amt;
+  var v=waLatestValueFor(from,evalCurr);
+  return v?amt/v:0;
+}
+// amount: موجب = مدين لنا ، سالب = دائن علينا
 function buildWhatsAppMatch(o){
   o=o||{};
   var company=o.company||localStorage.getItem('currentUser')||'';
   var amount=Number(o.amount||0);
-  var dir=o.direction||(amount>=0?'لنا':'لكم');
-  var lines=[];
-  if(company) lines.push(company);
-  lines.push(waGreeting()+(o.accountName?' '+o.accountName:''));
-  lines.push('مطابقة بتاريخ '+waDateTime());
-  lines.push(dir+': '+Math.abs(amount).toLocaleString('en-US')+(o.currency?' '+o.currency:''));
-  if(waClosing()) lines.push(waClosing());
-  return lines.join('\n');
+  var dir=amount===0?'خالص':amount>0?'مدين لنا':'دائن علينا';
+  var cur=o.currency||'دولار';
+  var line=cur+' '+Math.abs(amount).toLocaleString('en-US')+' '+dir;
+  return [waGreeting(),'',
+    '🔸🔸🔸 '+company+' 🔸🔸🔸','',
+    '⚖️⚖️⚖️ مطابقة رصيد ⚖️⚖️⚖️','',
+    'الحساب ( '+(o.accountName||'')+' )','',
+    '*تاريخ المطابقة📆*','',waDateTime(),'',
+    '💎💎💎💎💎💎💎💎💎💎💎','',
+    '*'+waFlag(o.currencyCode||'USD')+line+'*','',
+    '🔶 الرصيد المقوم 🔶','',
+    '*《 '+line+' 》💲*','',
+    '💎💎💎💎💎💎💎💎💎💎💎','',
+    '*'+waClosing()+'*'].join('\n');
 }
 function sendWhatsAppMatch(phone,o){
   var msg=buildWhatsAppMatch(o);
@@ -36,7 +66,7 @@ function openWaFormula(){
   var box=document.createElement('div');
   box.id='waFormulaBox';
   box.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:10002;display:flex;align-items:center;justify-content:center;direction:rtl';
-  box.innerHTML='<div style="background:#fff;width:92vw;max-width:400px;border-radius:16px;padding:18px;box-sizing:border-box">'
+  box.innerHTML='<div style="background:#fff;width:92vw;max-width:400px;border-radius:16px;padding:18px;box-sizing:border-box;max-height:92vh;overflow:auto">'
     +'<div style="font-size:20px;font-weight:900;margin-bottom:12px">صيغة المطابقة</div>'
     +'<label style="font-weight:bold">التحية</label>'
     +'<input id="waGreetingInput" style="width:100%;padding:12px;margin:6px 0 14px;border:1px solid #ccc;border-radius:10px;font-size:17px;box-sizing:border-box">'
@@ -52,8 +82,10 @@ function openWaFormula(){
   function preview(){
     localStorage.setItem('wa_greeting',g.value.trim());
     localStorage.setItem('wa_closing',c.value.trim());
+    var clientName='';
+    try{ clientName=(typeof currentClient!=='undefined'&&currentClient&&currentClient.name)||localStorage.getItem('currentClientName')||''; }catch(e){}
     document.getElementById('waPreview').textContent=
-      buildWhatsAppMatch({accountName:'أخي محمد',amount:500,currency:'دولار'});
+      buildWhatsAppMatch({accountName:clientName||'اسم العميل',amount:500,currency:'دولار',currencyCode:'USD'});
   }
   g.oninput=preview; c.oninput=preview; preview();
   document.getElementById('waSaveBtn').onclick=function(){ preview(); box.remove(); };
@@ -87,19 +119,12 @@ function openWaFormula(){
     st.textContent=css;
     document.head.appendChild(st);
   }catch(e){}
-
   function sessionEmail(){
-    try{
-      var s=JSON.parse(localStorage.getItem('sb_session')||'null');
-      return ((s&&s.user&&s.user.email)||'').trim().toLowerCase();
-    }catch(e){ return ''; }
+    try{ var s=JSON.parse(localStorage.getItem('sb_session')||'null'); return ((s&&s.user&&s.user.email)||'').trim().toLowerCase(); }catch(e){ return ''; }
   }
   function isEmployeeHere(){
-    try{
-      var s=JSON.parse(localStorage.getItem('sb_session')||'null');
-      return !!((s&&(s.is_employee||s.employee_name||s.employeeName||s.role==='employee'))
-        ||localStorage.getItem('employeeName')
-        ||localStorage.getItem('isEmployee')==='1');
+    try{ var s=JSON.parse(localStorage.getItem('sb_session')||'null');
+      return !!((s&&(s.is_employee||s.employee_name||s.employeeName||s.role==='employee'))||localStorage.getItem('employeeName')||localStorage.getItem('isEmployee')==='1');
     }catch(e){ return false; }
   }
   function isAdminHere(){
@@ -118,8 +143,7 @@ function openWaFormula(){
   function keepSwitchBtn(){ showSwitchBtn(); }
   function showName(n,num){
     try{
-      var a=document.getElementById('headerUserName');
-      var b=document.getElementById('headerUserId');
+      var a=document.getElementById('headerUserName'), b=document.getElementById('headerUserId');
       var x=n||localStorage.getItem('currentUser')||'ضيف';
       if(a) a.textContent=x;
       if(b){
@@ -136,13 +160,9 @@ function openWaFormula(){
       else if(sessionEmail()) localStorage.removeItem('isAdminApp');
       showSwitchBtn();
       if(!window.supabaseClient) return;
-      var r=await supabaseClient.auth.getUser();
-      var user=r&&r.data&&r.data.user;
+      var r=await supabaseClient.auth.getUser(), user=r&&r.data&&r.data.user;
       if(!user) return;
-      if((user.email||'').toLowerCase().trim()===ADMIN_EMAIL){
-        localStorage.setItem('isAdminApp','1');
-        showSwitchBtn();
-      }
+      if((user.email||'').toLowerCase().trim()===ADMIN_EMAIL){ localStorage.setItem('isAdminApp','1'); showSwitchBtn(); }
       var res=await supabaseClient.from('profiles').select('username,user_number,email').eq('id',user.id).maybeSingle();
       var data=res&&res.data;
       if(!data&&user.email){
@@ -152,8 +172,7 @@ function openWaFormula(){
       if(data){
         if(data.username) localStorage.setItem('currentUser',data.username);
         if(data.user_number) localStorage.setItem('currentUserNumber',data.user_number);
-        showName(data.username,data.user_number);
-        keepSwitchBtn();
+        showName(data.username,data.user_number); keepSwitchBtn();
       }
     }catch(e){}
   }
@@ -166,20 +185,15 @@ function openWaFormula(){
       holder.innerHTML='<div class="topBar"><span class="userName"><span id="headerUserName">...</span><span class="userIdBadge" id="headerUserId"></span><button id="adminLinkBtn" class="adminBtn">⋮</button></span><div id="menuBox" class="menuBox"><div onclick="location.href=\'currencies.html\'">العملات</div><div onclick="openWaFormula()">صيغة المطابقة</div><div onclick="location.href=\'add-employee.html\'"> اضافة موظف</div><div onclick="location.href=\'reset-password.html\'">تغيير كلمة السر</div><div onclick="location.href=\'admin.html\'">حزمة الاشتراك</div></div><span id="topDate"></span><span style="display:flex;align-items:center;gap:6px;flex:none"><button id="daftarGoBtn" title="الانتقال للدفتر" style="display:none" onclick="location.href=DAFTAR_URL">📒</button><button class="logoutBtn" onclick="logout()"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round"><path d="M12 2.5 L12 9.5" stroke="#1e293b" stroke-width="2.6"/><path d="M18.2 6.2 A8 8 0 1 1 5.8 6.2" stroke="#dc2626" stroke-width="2.6"/></svg></button></span></div>';
       showName();
       if(isEmployeeHere()){
-        var _mbox=document.getElementById('menuBox');
-        if(_mbox)_mbox.remove();
-        var _abtn=document.getElementById('adminLinkBtn');
-        if(_abtn)_abtn.remove();
+        var _mbox=document.getElementById('menuBox'); if(_mbox)_mbox.remove();
+        var _abtn=document.getElementById('adminLinkBtn'); if(_abtn)_abtn.remove();
       }
-      keepSwitchBtn();
-      loadFromDB();
+      keepSwitchBtn(); loadFromDB();
       [600,1500,3000].forEach(function(ms){ setTimeout(loadFromDB,ms); });
       setInterval(keepSwitchBtn,1000);
-      var d=new Date();
-      var td=document.getElementById('topDate');
+      var d=new Date(), td=document.getElementById('topDate');
       if(td) td.innerText=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-      var mb=document.getElementById('adminLinkBtn');
-      var mbox=document.getElementById('menuBox');
+      var mb=document.getElementById('adminLinkBtn'), mbox=document.getElementById('menuBox');
       if(mb&&mbox){
         mb.onclick=function(e){ e.stopPropagation(); mbox.style.display=mbox.style.display==='block'?'none':'block'; };
         document.addEventListener('click',function(){ mbox.style.display='none'; });
@@ -188,10 +202,7 @@ function openWaFormula(){
       return true;
     }catch(e){ return false; }
   }
-  function tryBuild(n){
-    if(build()) return;
-    if(n<5) setTimeout(function(){ tryBuild(n+1); },300);
-  }
+  function tryBuild(n){ if(build()) return; if(n<5) setTimeout(function(){ tryBuild(n+1); },300); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ tryBuild(0); });
   else tryBuild(0);
   window.addEventListener('load',function(){ tryBuild(0); });
