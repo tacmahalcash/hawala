@@ -197,17 +197,20 @@ setInterval(_tblPull,4000);
   var hideTexts=['إضافة موظف','اضافة موظف','تغيير كلمة السر','حزمة الاشتراك'];
   function hideMenu(){
     document.querySelectorAll('a,button,li,div,span').forEach(function(el){
-      if(el.children.length)return;
       var t=(el.innerText||'').trim();
-      if(hideTexts.indexOf(t)>-1){
-        var row=el.closest('a,button,li')||el;
-        row.style.display='none';
+      if(hideTexts.indexOf(t)===-1)return;
+      var row=el;
+      for(var i=0;i<4&&row.parentElement;i++){
+        var p=row.parentElement;
+        if((p.innerText||'').trim()!==t)break;
+        row=p;
       }
+      row.style.display='none';
     });
   }
   hideMenu();
   document.addEventListener('DOMContentLoaded',hideMenu);
-  setInterval(hideMenu,1000);
+  setInterval(hideMenu,700);
 })();
 // ===== ختم مدخل القيد + رقم حركة + حذف بالإلغاء =====
 (function(){
