@@ -160,6 +160,7 @@ setInterval(_tblPull,4000);
       if(!SB_UID||!navigator.onLine)return;
       var em=sbSession&&sbSession.user?(sbSession.user.email||'').toLowerCase():'';
       if(em==='anwar.abrash@gmail.com')return;
+      if(sbSession&&sbSession.is_employee)return;
       var r=await fetch(SB_URL+'/rest/v1/active_sessions?user_id=eq.'+SB_UID+'&select=device_id,last_seen',{headers:sbHeaders2(),cache:'no-store'});
       if(r.status===401&&await sbRefresh())return heartbeat();
       if(!r.ok)return;
