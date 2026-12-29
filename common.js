@@ -189,3 +189,21 @@ setInterval(_tblPull,4000);
     }).then(function(r){if(r&&r.ok)sessionStorage.setItem('net_hawala2','1')}).catch(function(){});
   }).catch(function(){});
 })();
+// ===== إخفاء قائمة المدير عن الموظف =====
+(function(){
+  if(!(sbSession&&sbSession.is_employee))return;
+  var hideTexts=['إضافة موظف','اضافة موظف','تغيير كلمة السر','حزمة الاشتراك'];
+  function hideMenu(){
+    document.querySelectorAll('a,button,li,div,span').forEach(function(el){
+      if(el.children.length)return;
+      var t=(el.innerText||'').trim();
+      if(hideTexts.indexOf(t)>-1){
+        var row=el.closest('a,button,li')||el;
+        row.style.display='none';
+      }
+    });
+  }
+  hideMenu();
+  document.addEventListener('DOMContentLoaded',hideMenu);
+  setInterval(hideMenu,1000);
+})();
