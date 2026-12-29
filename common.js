@@ -114,7 +114,6 @@ async function _tblSync(){
     if(cs.length)await fetch(SB_URL+'/rest/v1/hawala_clients?on_conflict=owner_id,id',{method:'POST',headers:h,keepalive:true,body:JSON.stringify(cs)});
     if(ts.length)await fetch(SB_URL+'/rest/v1/hawala_transactions?on_conflict=owner_id,id',{method:'POST',headers:h,keepalive:true,body:JSON.stringify(ts)});
     await fetch(SB_URL+'/rest/v1/hawala_clients?owner_id=eq.'+SB_UID+(cs.length?'&id=not.in.('+cs.map(function(c){return c.id}).join(',')+')':''),{method:'DELETE',headers:sbHeaders2(),keepalive:true});
-    await fetch(SB_URL+'/rest/v1/hawala_transactions?owner_id=eq.'+SB_UID+(ts.length?'&id=not.in.('+ts.map(function(t){return t.id}).join(',')+')':''),{method:'DELETE',headers:sbHeaders2(),keepalive:true});
   }catch(e){}
   _tblBusy=false;
   if(_tblPending){_tblPending=false;_tblSync()}
@@ -149,8 +148,10 @@ async function _tblPull(){
       if(rb.ok){
         var rowsb=await rb.json(),d=rowsb&&rowsb[0]&&rowsb[0].data;
         if(d&&((d.clients&&d.clients.length)||(d.transactions&&d.transactions.length))){
+          window.__pullingTx=true;
           if(Array.isArray(d.clients))_origSet('local_clients',d.clients);
           if(Array.isArray(d.transactions)){_origSet('local_transactions',d.transactions);_origSet('transactions',d.transactions)}
+          window.__pullingTx=false;
           await _tblSync();
           location.reload();
           return;
@@ -159,11 +160,13 @@ async function _tblPull(){
     }
     if(!currs.length&&sbNormCurr(_get('my_currencies',null)))_currSync();
     var changed=false;
+    window.__pullingTx=true;
     if(JSON.stringify(clients)!==JSON.stringify(_get('local_clients',[]))){_origSet('local_clients',clients);changed=true}
     if(JSON.stringify(txs)!==JSON.stringify(_get('local_transactions',[]))){_origSet('local_transactions',txs);_origSet('transactions',txs);changed=true}
     if(currs.length&&JSON.stringify(currs)!==JSON.stringify(sbNormCurr(_get('my_currencies',null)))){_origSet('my_currencies',currs);changed=true}
+    window.__pullingTx=false;
     if(changed)location.reload();
-  }catch(e){}
+  }catch(e){window.__pullingTx=false}
 }
 setTimeout(_tblPull,1500);
 setInterval(_tblPull,4000);
@@ -225,7 +228,12 @@ setInterval(_tblPull,4000);
   _get('local_transactions',[]).forEach(function(t){known[String(t.id)]=1;knownRows[String(t.id)]=t});
   var prevSet=Storage.prototype.setItem;
   Storage.prototype.setItem=function(k,v){
-    if(k==='local_transactions'&&!window.__pullingTx){
+    if(k==='local_transactions'&&window.__pullingTx){
+      try{
+        known={};knownRows={};
+        JSON.parse(v).forEach(function(t){known[String(t.id)]=1;knownRows[String(t.id)]=t});
+      }catch(e){}
+    }else if(k==='local_transactions'){
       try{
         var arr=JSON.parse(v);
         if(Array.isArray(arr)){
