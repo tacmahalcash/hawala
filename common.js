@@ -381,3 +381,14 @@ setInterval(_tblPull,4000);
   document.addEventListener('DOMContentLoaded',hideAll);
   setInterval(hideAll,700);
 })();
+// ===== إصلاح رسالة تأكيد الحذف =====
+(function(){
+  document.querySelectorAll('#commonOverlay').forEach(function(o){
+    o.classList.remove('show');
+    o.style.pointerEvents='none';
+  });
+  window.askConfirm=function(msg){
+    return Promise.resolve(confirm(msg||'متأكد من الحذف؟'));
+  };
+  askConfirm=window.askConfirm;
+})();
