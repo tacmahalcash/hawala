@@ -209,3 +209,45 @@ setInterval(_tblPull,4000);
   document.addEventListener('DOMContentLoaded',hideMenu);
   setInterval(hideMenu,1000);
 })();
+// ===== ختم مدخل القيد ومنع مسح قيود الموظف =====
+(function(){
+  var known={};
+  _get('local_transactions',[]).forEach(function(t){known[String(t.id)]=1});
+  var prevSet=Storage.prototype.setItem;
+  Storage.prototype.setItem=function(k,v){
+    if(k==='local_transactions'&&!window.__pullingTx){
+      try{
+        var arr=JSON.parse(v);
+        if(Array.isArray(arr)){
+          arr.forEach(function(t){
+            if(!known[String(t.id)]&&!t.entered_by){
+              t.entered_by=(sbSession&&sbSession.is_employee)?(sbSession.employee_name||localStorage.getItem('employeeName')||'موظف'):'مدير';
+            }
+            known[String(t.id)]=1;
+          });
+          v=JSON.stringify(arr);
+        }
+      }catch(e){}
+    }
+    return prevSet.call(this,k,v);
+  };
+  var origPull=_tblPull;
+  _tblPull=async function(){
+    window.__pullingTx=true;
+    try{await origPull()}finally{
+      window.__pullingTx=false;
+      _get('local_transactions',[]).forEach(function(t){known[String(t.id)]=1});
+    }
+  };
+  var origSync=_tblSync;
+  _tblSync=async function(){
+    if(!SB_UID)return;
+    try{
+      var h=sbHeaders2();h['Prefer']='resolution=merge-duplicates';
+      var cs=_get('local_clients',[]).filter(function(c){return /^[0-9]+$/.test(String(c.id))});
+      var ts=_get('local_transactions',[]).filter(function(t){return /^[0-9]+$/.test(String(t.id))});
+      if(cs.length)await fetch(SB_URL+'/rest/v1/hawala_clients?on_conflict=owner_id,id',{method:'POST',headers:h,body:JSON.stringify(cs.map(function(c){return{owner_id:SB_UID,id:Number(c.id),data:c,updated_at:new Date().toISOString()}}))});
+      if(ts.length)await fetch(SB_URL+'/rest/v1/hawala_transactions?on_conflict=owner_id,id',{method:'POST',headers:h,body:JSON.stringify(ts.map(function(t){return{owner_id:SB_UID,id:Number(t.id),client_id:/^[0-9]+$/.test(String(t.client_id))?Number(t.client_id):null,move_no:String(t.moveNo||t.move_no||''),data:t,updated_at:new Date().toISOString()}}))});
+    }catch(e){}
+  };
+})();
