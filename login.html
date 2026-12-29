@@ -206,7 +206,7 @@ function empNeedPay(emp){
 })();
 async function checkAlreadyLogged(){
   try{
-    if(localStorage.getItem('justLoggedOut')){ localStorage.removeItem('justLoggedOut'); return; }
+    if(localStorage.getItem('justLoggedOut')){ return; }
     var empSession=null;
     try{ empSession=JSON.parse(localStorage.getItem('sb_session')||'null'); }catch(e){}
     if(empSession && empSession.is_employee && empSession.user){
@@ -247,6 +247,7 @@ async function doLogin(){
         msg.style.display='block'; msg.innerText='اشتراك صاحب الشغل منتهي';
         btn.innerText='دخول'; btn.disabled=false; return;
       }
+      try{ await supabaseClient.auth.signOut(); }catch(e){}
       var ownerUser = { id: emp.owner_id, email: emp.owner_email || email };
       saveSession({ access_token: SUPABASE_KEY, is_employee:true, employee_id: emp.id, employee_name: emp.name, employee_role: emp.role, user: ownerUser });
       localStorage.setItem('currentUser', emp.name||'');
