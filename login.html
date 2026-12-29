@@ -178,9 +178,9 @@ async function needPay(user){
 }
 async function tryEmployeeLogin(email, pass){
   try{
-    const { data: emp } = await supabaseClient.from('team_members').select('*').eq('email', email.toLowerCase()).eq('password', pass).eq('is_active', true).maybeSingle();
-    if(!emp) return null;
-    return emp;
+    const { data } = await supabaseClient.rpc('check_employee', { emp_email: email.toLowerCase(), emp_pass: pass });
+    if(!data || !data.length) return null;
+    return data[0];
   }catch(e){ return null; }
 }
 function showPayMsg(){
