@@ -292,3 +292,46 @@ setInterval(_tblPull,4000);
   window.showWarnMsg=showWarnMsg;
   window.showErrorMsg=showWarnMsg;
 })();
+// ===== مزامنة فورية + إخفاء قائمة بالأيقونة =====
+(function(){
+  _tblSync=async function(){
+    if(!SB_UID)return;
+    try{
+      var h=sbHeaders2();h['Prefer']='resolution=merge-duplicates';
+      var cs=_get('local_clients',[]).filter(function(c){return /^[0-9]+$/.test(String(c.id))});
+      var ts=_get('local_transactions',[]).filter(function(t){return /^[0-9]+$/.test(String(t.id))});
+      if(cs.length)await fetch(SB_URL+'/rest/v1/hawala_clients?on_conflict=owner_id,id',{method:'POST',headers:h,keepalive:true,body:JSON.stringify(cs.map(function(c){return{owner_id:SB_UID,id:Number(c.id),data:c,[STRIPPED] Date().toISOString()}}))});
+      if(ts.length)await fetch(SB_URL+'/rest/v1/hawala_transactions?on_conflict=owner_id,id',{method:'POST',headers:h,keepalive:true,body:JSON.stringify(ts.map(function(t){return{owner_id:SB_UID,id:Number(t.id),client_id:/^[0-9]+$/.test(String(t.client_id))?Number(t.client_id):null,move_no:String(t.moveNo||t.move_no||''),data:t,[STRIPPED] Date().toISOString()}}))});
+    }catch(e){}
+  };
+  var prevSet2=Storage.prototype.setItem;
+  Storage.prototype.setItem=function(k,v){
+    var r=prevSet2.call(this,k,v);
+    if(k==='local_clients'||k==='local_transactions'){
+      _markEdit();
+      setTimeout(function(){_tblSync()},30);
+    }
+    return r;
+  };
+  if(sbSession&&sbSession.is_employee){
+    var hideTexts=['إضافة موظف','اضافة موظف','تغيير كلمة السر','حزمة الاشتراك'];
+    function hideMenu2(){
+      document.querySelectorAll('a,button,li,div,span').forEach(function(el){
+        var t=(el.innerText||'').trim();
+        var hit=hideTexts.some(function(x){return t.indexOf(x)>-1});
+        if(!hit)return;
+        var row=el;
+        for(var i=0;i<5&&row.parentElement;i++){
+          var p=row.parentElement,pt=(p.innerText||'').trim();
+          var count=hideTexts.filter(function(x){return pt.indexOf(x)>-1}).length;
+          if(count>1||pt.indexOf('العملات')>-1)break;
+          row=p;
+        }
+        row.style.display='none';
+      });
+    }
+    hideMenu2();
+    document.addEventListener('DOMContentLoaded',hideMenu2);
+    setInterval(hideMenu2,700);
+  }
+})();
