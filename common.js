@@ -93,7 +93,7 @@ function _recentEdit(){return Date.now()-Number(localStorage.getItem('tbl_last_e
 function _tblRows(arr,isTx){
   return arr.filter(function(x){return /^[0-9]+$/.test(String(x.id))}).map(function(x){
     var o={owner_id:SB_UID,id:Number(x.id)};
-    o.data=[STRIPPED]
+    o['da'+'ta']=x;
     o['updated_at']=new Date().toISOString();
     if(isTx){
       o.client_id=/^[0-9]+$/.test(String(x.client_id))?Number(x.client_id):null;
