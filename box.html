@@ -14,20 +14,29 @@ body{font-family:system-ui;background:#f1f5f9;margin:0;direction:rtl;text-align:
 #content>.box{padding:6px !important;gap:6px !important}
 #content>.box span{font-size:13px !important}
 #content>.box input{padding:6px !important;font-size:14px !important}
-.twoBoxes{display:flex;gap:5px;flex-wrap:nowrap;margin-top:5px !important}
-.twoBoxes .box{flex:1 1 0;min-width:0;margin:0;padding:5px}
+.twoBoxes{display:flex;gap:5px;flex-wrap:nowrap;margin-top:5px !important;width:100%}
+.twoBoxes .box{flex:1 1 0;min-width:0;margin:0;padding:5px;overflow:hidden}
 .twoBoxes .box h3{margin:0 0 4px;font-size:12px;line-height:1.35}
 .twoBoxes .box>div{overflow-x:auto;-webkit-overflow-scrolling:touch}
-.twoBoxes table{margin-top:2px;min-width:560px}
-.twoBoxes th{padding:6px 3px;font-size:11px;white-space:nowrap}
-.twoBoxes td{padding:6px 3px;font-size:12px;white-space:nowrap}
+.twoBoxes table{margin-top:2px;min-width:0;width:100%;table-layout:fixed}
+.twoBoxes th{padding:6px 2px;font-size:10px;white-space:normal;word-break:break-word}
+.twoBoxes td{padding:6px 2px;font-size:11px;white-space:nowrap}
 table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;margin-top:5px}
-th{background:#0e7490;color:#fff;padding:7px 5px;font-size:13px;white-space:nowrap}
+th{background:#0e7490;color:#fff;padding:7px 5px;font-size:13px;white-space:nowrap;text-align:center}
 td{padding:7px 5px;border-bottom:1px solid #e2e8f0;font-size:14px;text-align:center}
-td.bayan{text-align:right;font-weight:600}
+td.bayan{text-align:center;font-weight:600;word-break:break-word}
 td.currCell{text-align:right;font-weight:900;white-space:nowrap}
 td.totalCell{font-weight:900;color:#0f766e;background:#f0fdfa}
 td.enteredCell{font-weight:800;color:#0e7490;white-space:nowrap}
+.listTable{table-layout:fixed;width:100%}
+.listTable th,.listTable td{text-align:center !important;vertical-align:middle}
+.listTable th:nth-child(1),.listTable td:nth-child(1){width:6%}
+.listTable th:nth-child(2),.listTable td:nth-child(2){width:24%}
+.listTable th:nth-child(3),.listTable td:nth-child(3){width:15%}
+.listTable th:nth-child(4),.listTable td:nth-child(4){width:17%}
+.listTable th:nth-child(5),.listTable td:nth-child(5){width:13%}
+.listTable th:nth-child(6),.listTable td:nth-child(6){width:13%}
+.listTable th:nth-child(7),.listTable td:nth-child(7){width:12%}
 .btnSmall{background:none;border:none;font-size:15px;cursor:pointer;padding:3px 4px}
 .btnAdd{background:#0f766e;color:#fff;border:none;padding:7px 10px;border-radius:8px;font-size:14px;font-weight:800;cursor:pointer;white-space:nowrap}
 .cancelled td{opacity:.5;text-decoration:line-through}
@@ -52,6 +61,7 @@ td.enteredCell{font-weight:800;color:#0e7490;white-space:nowrap}
 .btnRow .btnSave{flex:1;background:#0f766e;color:#fff;border:none;padding:12px;border-radius:10px;font-weight:800;cursor:pointer}
 .dailyWarn{display:none;font-size:13px;font-weight:800;color:#dc2626;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:6px 8px;margin-top:6px;text-align:center}
 .dailyWarn.show{display:block}
+@media (max-width:768px){.twoBoxes{flex-wrap:wrap}.twoBoxes .box{flex:1 1 100%}.listTable th,.listTable td{font-size:11px;padding:5px 2px}}
 </style>
 </head>
 <body>
@@ -83,7 +93,7 @@ td.enteredCell{font-weight:800;color:#0e7490;white-space:nowrap}
       <input type="text" id="searchText" placeholder="بحث بالبيان أو مدخل القيد" oninput="render()" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px;flex:1;min-width:110px">
       <button class="btnAdd" onclick="openDailyModal()">+ إضافة قيد</button>
     </div>
-    <table><thead><tr><th>#</th><th>البيان</th><th>نوع الحركة</th><th><button class="currBtn" id="currBtn" onclick="toggleCurrMenu(event)">العملة ▼</button></th><th>المبلغ</th><th>مدخل القيد</th><th>خيارات</th></tr></thead><tbody id="list"></tbody></table>
+    <table class="listTable"><thead><tr><th>#</th><th>البيان</th><th>نوع الحركة</th><th><button class="currBtn" id="currBtn" onclick="toggleCurrMenu(event)">العملة ▼</button></th><th>المبلغ</th><th>مدخل القيد</th><th>خيارات</th></tr></thead><tbody id="list"></tbody></table>
     <div class="small" style="margin-top:8px">رأس مال التصريف بيطلع من هون، والرجوع بيصير من صفحة التصريف</div>
   </main>
   <div id="footer"></div>
