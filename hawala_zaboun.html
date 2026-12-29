@@ -7,14 +7,14 @@
 <style>
 *{box-sizing:border-box}
 html,body{overflow-x:hidden;max-width:100%}
-body{font-family:system-ui;background:#fff;margin:0;padding:2px 6px 0;direction:rtl;text-align:right;font-size:13px}
+body{font-family:system-ui;background:#fff;margin:0;padding:2px 6px 90px;direction:rtl;text-align:right;font-size:13px}
 label{display:block;font-weight:700;margin:4px 0 1px;font-size:13px}
 select,input{width:100%;max-width:100%;padding:5px 6px;margin:1px 0;border:2px solid #ddd;border-radius:6px;font-size:14px;font-weight:bold;background:#fff;min-width:0}
 .row{display:flex;gap:6px;align-items:center;margin:2px 0;width:100%}
 .row>div{flex:1;min-width:0}
 .row .lbl{white-space:nowrap;font-weight:bold;font-size:13px;flex-shrink:0}
 .row select,.row input{flex:1;min-width:0;width:100%}
-.btn{width:100%;padding:9px;font-size:16px;font-weight:bold;color:#fff;background:#0f766e!important;border:none;border-radius:6px;margin:4px 0 0;min-height:40px;cursor:pointer}
+.btn{width:100%;padding:9px;font-size:16px;font-weight:bold;color:#fff;background:#0f766e!important;border:none;border-radius:6px;margin:4px 0 0;min-height:40px;cursor:pointer;position:sticky;bottom:70px;z-index:9999;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 .spacer{height:0}
 .bal{border-right:4px solid #000;padding:1px 6px;margin:3px 0;line-height:1.3;font-size:12px}
 .bal span{font-weight:900}
@@ -129,7 +129,7 @@ select,input{width:100%;max-width:100%;padding:5px 6px;margin:1px 0;border:2px s
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase.js"></script>
-<script src="common.js"></script>
+<script src="common.js?v=104"></script>
 <script src="balance.js"></script>
 <script>
 (function(){
@@ -142,7 +142,6 @@ function loadCurr(){var my=getMyCurrencies(),h='';for(var i=0;i<my.length;i++)h+
 function loadClients(){var all=getClients(),o='<option value="">-- اختار العميل --</option>';for(var i=0;i<all.length;i++)o+='<option value="'+all[i].id+'">'+all[i].name+'</option>';document.getElementById('hawReceiver').innerHTML=o;updateBalances();}
 function getEvalCurr(){try{var s=localStorage.getItem('tasrif_eval_curr');if(s)return s;}catch(e){}return 'USD';}
 function getCurLabel2(code){try{var my=getMyCurrencies();for(var i=0;i<my.length;i++)if(my[i].code===code)return my[i].name;}catch(e){}return code;}
-// ===== الرصيد من balance.js - أجور المستقبل بتنجمع متل المبلغ =====
 window.updateBalances=function(){
   var rId=document.getElementById('hawReceiver').value,c2=document.getElementById('hawCurr2').value;
   var a2=parseAmount(document.getElementById('hawAmt2').value),f2=parseAmount(document.getElementById('hawFees2').value);
@@ -177,7 +176,6 @@ window.roundTo2=function(m){var v=parseAmount(document.getElementById('hawAmt2')
 window.onHawAmt1=function(){if(syncing)return;if(allSameCurr()){syncAmounts(document.getElementById('hawAmt1').value);refreshFees();return;}calcFromTo1();};
 function clearForm(){['hawReceiver','hawAmt1','hawAmt2','hawAmt3','hawRate1','hawRate2','hawFees1Pct','hawFees2Pct','hawRecipient','hawDestination','hawPhone','hawNotes'].forEach(function(id){document.getElementById(id).value='';});document.getElementById('hawFees1').value='0';document.getElementById('hawFees2').value='0';document.getElementById('hawCalcResult1').innerText='0';document.getElementById('hawCalcResult2').innerText='0';op1='mul';op2='mul';setOp1('mul');setOp2('mul');onHawCurrChange();}
 window.clearHawalaForm=clearForm;
-function nextMoveNo(dateStr){var mk=String(dateStr||'').substring(5,7)||'01',map={},seq={};try{map=JSON.parse(localStorage.getItem('moveNo_map_v4')||'{}')||{};}catch(e){}try{seq=JSON.parse(localStorage.getItem('moveNo_seq_v4')||'{}')||{};}catch(e){}var n=(seq[mk]||0)+1;while(true){var code=mk+String(n).padStart(3,'0'),used=false;for(var k in map)if(map[k]===code){used=true;break;}if(!used)break;n++;}seq[mk]=n;try{localStorage.setItem('moveNo_seq_v4',JSON.stringify(seq));}catch(e){}return mk+String(n).padStart(3,'0');}
 window.saveHawala=async function(){
   var receiverId=document.getElementById('hawReceiver').value;
   if(!receiverId){await showWarnMsg('اختار العميل المستقبل');return;}
@@ -193,14 +191,13 @@ window.saveHawala=async function(){
   var date=todayStr(),hawalaId='HWZ'+Date.now();
   var total1=Math.round((a1+fees1)*100)/100,total2=Math.round((a2+fees2)*100)/100;
   var receiverName='';getClients().forEach(function(c){if(String(c.id)===String(receiverId))receiverName=c.name;});
-  var all=getTx(),moveNo=nextMoveNo(date),currLabel3=getCurLabel2(c3);
+  var all=getTx(),currLabel3=getCurLabel2(c3);
   var parts=[];if(recipient)parts.push(recipient);if(currLabel3)parts.push(currLabel3);if(a3)parts.push(a3.toLocaleString('en-US'));if(dest)parts.push(dest);
   var bayanText=parts.length?('حوالة - '+parts.join(' - ')):'حوالة من زبون';if(notes)bayanText+=' | '+notes;
-  var base={bayan:bayanText,description:bayanText,date:date,moveNo:moveNo,move_no:moveNo,moveNumber:moveNo,move_number:moveNo,num:moveNo,number:moveNo,recordNo:9,recordNumber:9,recordType:9,entryNo:9,entryType:9,docNo:9,docType:9,voucherNo:9,voucherType:9,transNo:9,sourceNo:9,recordCode:'HW',entryCode:'HW',docCode:'HW',sourceCode:'HW',typeCode:'HW',categoryCode:'HW',moveType:'hawala',formType:'hawala',transKind:'hawala',type:'hawala',kind:'hawala',source:'hawala',sourceType:'hawala',category:'hawala',origin:'hawala',fromForm:'hawala',form:'hawala',hawala:true,isHawala:true,isNewHawala:true,newHawala:true,hawalaOnly:true,onlyHawala:true,hawalaId:hawalaId,hawalaGroup:hawalaId,hawGroup:hawalaId,groupId:hawalaId,linkId:hawalaId,pairId:hawalaId,showInKashf:true,includeInKashf:true,inKashf:true,showInLedger:true,includeInLedger:true,profit:0,profitAmount:0,profitValue:0,arbah:0,arba7:0,noProfit:true,skipProfit:true,excludeFromProfit:true,hideFromProfit:true,isProfit:false,calcProfit:false,hasProfit:false,profitRecord:false,profitEntry:false,isArbah:false,profitFromFees:0,feesProfit:0,feesAreProfit:false,feesNotProfit:true,excludeFeesFromProfit:true,hideFeesFromProfit:true,feesInProfit:false,tasrif:false,isTasrif:false,isExchange:false,excludeFromTasrif:true,hideFromTasrif:true,excludeFromExchange:true,hideFromExchange:true,notTasrif:true,skipTasrif:true,recipient:recipient,recipientName:recipient,receiverName:receiverName,senderName:'زبون',phone:phone,destination:dest,recipientCurr:c3,recipientCurrency:c3,recipientCurrLabel:currLabel3,recipientAmt:a3,recipientAmount:a3,notes:notes,note:notes,userNotes:notes,hawNotes:notes,hawalaStatus:'completed',delivered:true,status:'active',cancelled:false,owner_id:LOCAL_OWNER,fromZaboun:true,isFromZaboun:true,zabounHawala:true};
-  var t1=Object.assign({},base,{id:Date.now(),client_id:0,clientId:0,clientName:'زبون',wared:0,sader:a1,currency:c1,amount:a1,baseAmount:a1,netAmount:a1,totalAmount:total1,fees:fees1,fee:fees1,ujoor:fees1,feesPct:fees1Pct,feePct:fees1Pct,ujoorPct:fees1Pct,hawalaFees:fees1,isZaboun:true,zaboun:true,hideInKashf:true,excludeFromKashf:true});
-  var t2=Object.assign({},base,{id:Date.now()+1,client_id:Number(receiverId),clientId:Number(receiverId),clientName:receiverName,wared:a2,sader:0,currency:c2,amount:a2,baseAmount:a2,netAmount:a2,totalAmount:total2,fees:fees2,fee:fees2,ujoor:fees2,feesPct:fees2Pct,feePct:fees2Pct,ujoorPct:fees2Pct,hawalaFees:fees2});
+  var base={bayan:bayanText,description:bayanText,date:date,moveType:'hawala',formType:'hawala',type:'hawala',source:'hawala',hawala:true,isHawala:true,hawalaId:hawalaId,hawalaGroup:hawalaId,hawGroup:hawalaId,groupId:hawalaId,linkId:hawalaId,pairId:hawalaId,profit:0,recipient:recipient,recipientName:recipient,receiverName:receiverName,senderName:'زبون',phone:phone,destination:dest,recipientCurr:c3,recipientCurrency:c3,recipientCurrLabel:currLabel3,recipientAmt:a3,recipientAmount:a3,notes:notes,note:notes,userNotes:notes,hawNotes:notes,hawalaStatus:'completed',delivered:true,status:'active',cancelled:false,owner_id:LOCAL_OWNER,fromZaboun:true,isFromZaboun:true,zabounHawala:true};
+  var t1=Object.assign({},base,{id:Date.now(),client_id:0,clientId:0,clientName:'زبون',wared:0,sader:a1,currency:c1,amount:a1,totalAmount:total1,fees:fees1,fee:fees1,feesPct:fees1Pct,isZaboun:true,zaboun:true});
+  var t2=Object.assign({},base,{id:Date.now()+1,client_id:Number(receiverId),clientId:Number(receiverId),clientName:receiverName,wared:a2,sader:0,currency:c2,amount:a2,totalAmount:total2,fees:fees2,fee:fees2,feesPct:fees2Pct});
   all.push(t1);all.push(t2);setTx(all);
-  try{var m2=JSON.parse(localStorage.getItem('moveNo_map_v4')||'{}')||{};m2[hawalaId]=moveNo;m2[String(t1.id)]=moveNo;m2[String(t2.id)]=moveNo;localStorage.setItem('moveNo_map_v4',JSON.stringify(m2));}catch(e){}
   await showCheck();clearForm();loadClients();
 };
 loadCurr();loadClients();clearForm();
