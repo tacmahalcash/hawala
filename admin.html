@@ -45,6 +45,8 @@ th{background:#0f766e;color:#fff}td{font-weight:bold}
 th:last-child,td:last-child{min-width:210px}
 .countBox{background:#f8fafc;padding:8px 4px;border-radius:8px;text-align:center;cursor:pointer;border:3px solid transparent}
 .countBox.sel{border-color:#0f766e;background:#f0fdfa}
+.reqBox{background:#fef9c3;border:3px solid #facc15;border-radius:12px;padding:10px;margin:6px 0;font-weight:bold}
+.reqBox .row{margin-top:8px}
 </style>
 </head>
 <body>
@@ -62,9 +64,9 @@ th:last-child,td:last-child{min-width:210px}
 <div class="payBox" id="payBox">
 <div style="font-size:17px;font-weight:bold">💰 اختار حزمة الاشتراك</div>
 <div class="pkgRow">
-<div class="pkg sel" id="pkg1" onclick="selectPkg(1)"><b>مشترك واحد</b><span id="price1">15 $</span><small>شهري</small></div>
-<div class="pkg" id="pkg2" onclick="selectPkg(2)"><b>مشتركين</b><span id="price2">20 $</span><small id="save2">شهري</small></div>
-<div class="pkg" id="pkg3" onclick="selectPkg(3)"><b>3 مشتركين</b><span id="price3">25 $</span><small id="save3">شهري</small></div>
+<div class="pkg sel" id="pkg1" onclick="selectPkg(1,true)"><b>مشترك واحد</b><span id="price1">15 $</span><small>شهري</small></div>
+<div class="pkg" id="pkg2" onclick="selectPkg(2,true)"><b>مشتركين</b><span id="price2">20 $</span><small id="save2">شهري</small></div>
+<div class="pkg" id="pkg3" onclick="selectPkg(3,true)"><b>3 مشتركين</b><span id="price3">25 $</span><small id="save3">شهري</small></div>
 </div>
 <div class="pkgSelInfo" id="pkgInfo">✅ اخترت: مشترك واحد</div>
 <div>حوّل على شام كاش - على هاد الكود:</div>
@@ -81,6 +83,10 @@ th:last-child,td:last-child{min-width:210px}
 <div class="countBox" id="boxExpired" onclick="setFilter('expired')"><b id="countExpired" style="font-size:17px">0</b><br>واقفين 🔴</div>
 <div class="countBox sel" id="boxAll" onclick="setFilter('all')"><b id="countAll" style="font-size:17px">0</b><br>الكل 👥</div>
 </div></div>
+<div class="card" id="reqCard" style="display:none">
+<h3>📩 صندوق الطلبات <span id="reqCount"></span></h3>
+<div id="reqList"></div>
+</div>
 <div class="card">
 <h3 id="actTitle">➕ تفعيل مشترك</h3>
 <select id="userSelect"><option value="">⏳ جاري تحميل المشتركين...</option></select>
@@ -143,7 +149,7 @@ async function rest(path,method,body){
 }
 var APPS={hawalat:{label:'الحوالات',prices:{1:15,2:20,3:25}},daftar:{label:'الدفتر',prices:{1:15,2:20,3:25}}};
 var currentApp=(typeof APP!=='undefined'&&APPS[APP]?APP:(typeof SB_APP!=='undefined'&&APPS[SB_APP]?SB_APP:(location.pathname.indexOf('/daftar/')>-1?'daftar':'hawalat')));
-var allProfiles=[],allSubs=[],txCounts={},selectedPkg=1,locMap={},filterMode='all';
+var allProfiles=[],allSubs=[],allRequests=[],txCounts={},selectedPkg=1,locMap={},filterMode='all';
 var PKG_LABEL={1:"مشترك واحد",2:"مشتركين",3:"3 مشتركين"};
 function prices(){return APPS[currentApp].prices;}
 function isStillActive(s){if(!s||s.status!=='active')return false;if(s.plan&&s.plan.indexOf('lifetime')>-1)return true;return !(s.end_date&&s.end_date<new Date().toISOString().substring(0,10));}
@@ -153,7 +159,7 @@ function toast(m){
     if(typeof showWarnMsg==='function')return showWarnMsg(s);
     alert(s);return;
   }
-  if(typeof showCheck==='function')return showCheck();
+  if(typeof showCheck==='function'&&s.indexOf('طلب')===-1)return showCheck();
   alert(s);
 }
 function myConfirm(msg){
@@ -161,8 +167,29 @@ function myConfirm(msg){
   return Promise.resolve(confirm(msg));
 }
 function copySham(){navigator.clipboard.writeText(SHAM_CASH_CODE);toast('تم نسخ كود شام كاش ✅');}
-function selectPkg(n){selectedPkg=n;[1,2,3].forEach(function(i){document.getElementById('pkg'+i).classList.toggle('sel',i===n)});document.getElementById('pkgInfo').innerText='✅ اخترت: '+PKG_LABEL[n]+' - '+APPS[currentApp].label+' - حوّل '+prices()[n]+' $';}
-function fillPrices(){var p=prices();[1,2,3].forEach(function(i){document.getElementById('price'+i).innerText=p[i]+' $'});document.getElementById('save2').innerText='شهري - وفّر '+(p[1]*2-p[2])+' $';document.getElementById('save3').innerText='شهري - وفّر '+(p[1]*3-p[3])+' $';document.getElementById('newUsers').innerHTML=[1,2,3].map(function(i){return '<option value="'+i+'">'+PKG_LABEL[i]+' - '+p[i]+' $</option>'}).join('');document.getElementById('newPrice').innerHTML=[1,2,3].map(function(i){return '<option value="'+p[i]+'">'+p[i]+' $ - '+PKG_LABEL[i]+'</option>'}).join('')+'<option value="50">50 $</option><option value="200">200 $</option><option value="300">300 $</option>';selectPkg(selectedPkg);}
+async function sendRequest(n){
+  try{
+    var user=MY_SESSION&&MY_SESSION.user;
+    if(!user)return;
+    await rest('subscription_requests','POST',{
+      user_id:user.id,
+      email:user.email,
+      name:localStorage.getItem('currentUser')||document.getElementById('uName').innerText||user.email,
+      app:currentApp,
+      users:n,
+      price:prices()[n],
+      status:'pending'
+    });
+    toast('📩 تم إرسال طلب للإدارة');
+  }catch(e){toast('ما انبعت الطلب: '+e.message);}
+}
+function selectPkg(n,send){
+  selectedPkg=n;
+  [1,2,3].forEach(function(i){document.getElementById('pkg'+i).classList.toggle('sel',i===n)});
+  document.getElementById('pkgInfo').innerText='✅ اخترت: '+PKG_LABEL[n]+' - '+APPS[currentApp].label+' - حوّل '+prices()[n]+' $';
+  if(send)sendRequest(n);
+}
+function fillPrices(){var p=prices();[1,2,3].forEach(function(i){document.getElementById('price'+i).innerText=p[i]+' $'});document.getElementById('save2').innerText='شهري - وفّر '+(p[1]*2-p[2])+' $';document.getElementById('save3').innerText='شهري - وفّر '+(p[1]*3-p[3])+' $';document.getElementById('newUsers').innerHTML=[1,2,3].map(function(i){return '<option value="'+i+'">'+PKG_LABEL[i]+' - '+p[i]+' $</option>'}).join('');document.getElementById('newPrice').innerHTML=[1,2,3].map(function(i){return '<option value="'+p[i]+'">'+p[i]+' $ - '+PKG_LABEL[i]+'</option>'}).join('')+'<option value="50">50 $</option><option value="200">200 $</option><option value="300">300 $</option>';selectPkg(selectedPkg,false);}
 function syncPrice(){document.getElementById('newPrice').value=prices()[document.getElementById('newUsers').value];}
 function getUsersFromSub(s){if(!s)return 1;if(s.max_users)return s.max_users;if(s.plan&&s.plan.indexOf('_x')>-1)return parseInt(s.plan.split('_x')[1])||1;return 1;}
 function setFilter(f){
@@ -213,7 +240,42 @@ async function loadPage(){
     document.getElementById('uEnd').innerText='خطأ: '+(err&&err.message?err.message:err);
   }
 }
+async function loadRequests(){
+  try{
+    allRequests=await rest('subscription_requests?app=eq.'+currentApp+'&status=eq.pending&select=*&order=created_at.desc')||[];
+  }catch(e){allRequests=[];}
+  var card=document.getElementById('reqCard');
+  if(!allRequests.length){card.style.display='none';return;}
+  card.style.display='block';
+  document.getElementById('reqCount').innerText='('+allRequests.length+')';
+  document.getElementById('reqList').innerHTML=allRequests.map(function(r){
+    var when=r.created_at?r.created_at.substring(0,16).replace('T',' '):'';
+    return '<div class="reqBox">📩 طلب اشتراك '+APPS[currentApp].label+'<br>👤 '+(r.name||'-')+'<br><span style="direction:ltr;display:inline-block">'+(r.email||'')+'</span><br>📦 '+PKG_LABEL[r.users||1]+' - '+(r.price||prices()[r.users||1])+' $<br>🕐 '+when+'<div class="row"><button onclick="approveRequest(\''+r.id+'\')">✅ تفعيل الطلب</button><button class="gray" onclick="dismissRequest(\''+r.id+'\')">🗑️ حذف الطلب</button></div></div>';
+  }).join('');
+}
+async function approveRequest(reqId){
+  try{
+    var r=allRequests.find(function(x){return x.id===reqId;});
+    if(!r)return;
+    document.getElementById('userSelect').value=r.user_id;
+    document.getElementById('newPlan').value='monthly';
+    document.getElementById('newUsers').value=r.users||1;
+    syncPrice();
+    await activateUser();
+    await rest('subscription_requests?id=eq.'+reqId,'DELETE');
+    loadRequests();
+  }catch(e){toast('خطأ: '+e.message);}
+}
+async function dismissRequest(reqId){
+  try{
+    if(!await myConfirm('حذف هالطلب؟'))return;
+    await rest('subscription_requests?id=eq.'+reqId,'DELETE');
+    toast('انحذف الطلب 🗑️');
+    loadRequests();
+  }catch(e){toast('ما انحذف: '+e.message);}
+}
 async function loadSubs(){
+  loadRequests();
   try{
     var profiles=await rest('profiles?select=*&order=created_at.desc');
     var subs=await rest('subscriptions?app=eq.'+currentApp+'&select=*&order=created_at.desc');
