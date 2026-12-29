@@ -90,18 +90,29 @@ var _tblTimer=null,_tblBusy=false,_tblPending=false,_currTimer=null;
 sbDirty=true;
 function _markEdit(){try{localStorage.setItem('tbl_last_edit',String(Date.now()))}catch(e){}}
 function _recentEdit(){return Date.now()-Number(localStorage.getItem('tbl_last_edit')||0)<6000}
+function _tblRows(arr,isTx){
+  return arr.filter(function(x){return /^[0-9]+$/.test(String(x.id))}).map(function(x){
+    var o={owner_id:SB_UID,id:Number(x.id),data:[STRIPPED]
+    o['updated_at']=new Date().toISOString();
+    if(isTx){
+      o.client_id=/^[0-9]+$/.test(String(x.client_id))?Number(x.client_id):null;
+      o.move_no=String(x.moveNo||x.move_no||'');
+    }
+    return o;
+  });
+}
 async function _tblSync(){
   if(!SB_UID)return;
   if(_tblBusy){_tblPending=true;return}
   _tblBusy=true;
   try{
     var h=sbHeaders2();h['Prefer']='resolution=merge-duplicates';
-    var cs=_get('local_clients',[]).filter(function(c){return /^[0-9]+$/.test(String(c.id))});
-    var ts=_get('local_transactions',[]).filter(function(t){return /^[0-9]+$/.test(String(t.id))});
-    if(cs.length)await fetch(SB_URL+'/rest/v1/hawala_clients?on_conflict=owner_id,id',{method:'POST',headers:h,body:JSON.stringify(cs.map(function(c){return{owner_id:SB_UID,id:Number(c.id),data:c,[STRIPPED] Date().toISOString()}}))});
-    if(ts.length)await fetch(SB_URL+'/rest/v1/hawala_transactions?on_conflict=owner_id,id',{method:'POST',headers:h,body:JSON.stringify(ts.map(function(t){return{owner_id:SB_UID,id:Number(t.id),client_id:/^[0-9]+$/.test(String(t.client_id))?Number(t.client_id):null,move_no:String(t.moveNo||t.move_no||''),data:t,[STRIPPED] Date().toISOString()}}))});
-    await fetch(SB_URL+'/rest/v1/hawala_clients?owner_id=eq.'+SB_UID+(cs.length?'&id=not.in.('+cs.map(function(c){return c.id}).join(',')+')':''),{method:'DELETE',headers:sbHeaders2()});
-    await fetch(SB_URL+'/rest/v1/hawala_transactions?owner_id=eq.'+SB_UID+(ts.length?'&id=not.in.('+ts.map(function(t){return t.id}).join(',')+')':''),{method:'DELETE',headers:sbHeaders2()});
+    var cs=_tblRows(_get('local_clients',[]),false);
+    var ts=_tblRows(_get('local_transactions',[]),true);
+    if(cs.length)await fetch(SB_URL+'/rest/v1/hawala_clients?on_conflict=owner_id,id',{method:'POST',headers:h,keepalive:true,body:JSON.stringify(cs)});
+    if(ts.length)await fetch(SB_URL+'/rest/v1/hawala_transactions?on_conflict=owner_id,id',{method:'POST',headers:h,keepalive:true,body:JSON.stringify(ts)});
+    await fetch(SB_URL+'/rest/v1/hawala_clients?owner_id=eq.'+SB_UID+(cs.length?'&id=not.in.('+cs.map(function(c){return c.id}).join(',')+')':''),{method:'DELETE',headers:sbHeaders2(),keepalive:true});
+    await fetch(SB_URL+'/rest/v1/hawala_transactions?owner_id=eq.'+SB_UID+(ts.length?'&id=not.in.('+ts.map(function(t){return t.id}).join(',')+')':''),{method:'DELETE',headers:sbHeaders2(),keepalive:true});
   }catch(e){}
   _tblBusy=false;
   if(_tblPending){_tblPending=false;_tblSync()}
@@ -191,27 +202,6 @@ setInterval(_tblPull,4000);
     }).then(function(r){if(r&&r.ok)sessionStorage.setItem('net_hawala2','1')}).catch(function(){});
   }).catch(function(){});
 })();
-// ===== إخفاء قائمة المدير عن الموظف =====
-(function(){
-  if(!(sbSession&&sbSession.is_employee))return;
-  var hideTexts=['إضافة موظف','اضافة موظف','تغيير كلمة السر','حزمة الاشتراك'];
-  function hideMenu(){
-    document.querySelectorAll('a,button,li,div,span').forEach(function(el){
-      var t=(el.innerText||'').trim();
-      if(hideTexts.indexOf(t)===-1)return;
-      var row=el;
-      for(var i=0;i<4&&row.parentElement;i++){
-        var p=row.parentElement;
-        if((p.innerText||'').trim()!==t)break;
-        row=p;
-      }
-      row.style.display='none';
-    });
-  }
-  hideMenu();
-  document.addEventListener('DOMContentLoaded',hideMenu);
-  setInterval(hideMenu,700);
-})();
 // ===== ختم مدخل القيد + رقم حركة + حذف بالإلغاء =====
 (function(){
   var known={},knownRows={};
@@ -249,24 +239,6 @@ setInterval(_tblPull,4000);
     }
     return prevSet.call(this,k,v);
   };
-  var origPull=_tblPull;
-  _tblPull=async function(){
-    window.__pullingTx=true;
-    try{await origPull()}finally{
-      window.__pullingTx=false;
-      _get('local_transactions',[]).forEach(function(t){known[String(t.id)]=1;knownRows[String(t.id)]=t});
-    }
-  };
-  _tblSync=async function(){
-    if(!SB_UID)return;
-    try{
-      var h=sbHeaders2();h['Prefer']='resolution=merge-duplicates';
-      var cs=_get('local_clients',[]).filter(function(c){return /^[0-9]+$/.test(String(c.id))});
-      var ts=_get('local_transactions',[]).filter(function(t){return /^[0-9]+$/.test(String(t.id))});
-      if(cs.length)await fetch(SB_URL+'/rest/v1/hawala_clients?on_conflict=owner_id,id',{method:'POST',headers:h,body:JSON.stringify(cs.map(function(c){return{owner_id:SB_UID,id:Number(c.id),data:c,[STRIPPED] Date().toISOString()}}))});
-      if(ts.length)await fetch(SB_URL+'/rest/v1/hawala_transactions?on_conflict=owner_id,id',{method:'POST',headers:h,body:JSON.stringify(ts.map(function(t){return{owner_id:SB_UID,id:Number(t.id),client_id:/^[0-9]+$/.test(String(t.client_id))?Number(t.client_id):null,move_no:String(t.moveNo||t.move_no||''),data:t,[STRIPPED] Date().toISOString()}}))});
-    }catch(e){}
-  };
 })();
 // ===== إصلاح إشارة الصح =====
 (function(){
@@ -292,18 +264,8 @@ setInterval(_tblPull,4000);
   window.showWarnMsg=showWarnMsg;
   window.showErrorMsg=showWarnMsg;
 })();
-// ===== مزامنة فورية + إخفاء قائمة بالأيقونة =====
+// ===== مزامنة فورية =====
 (function(){
-  _tblSync=async function(){
-    if(!SB_UID)return;
-    try{
-      var h=sbHeaders2();h['Prefer']='resolution=merge-duplicates';
-      var cs=_get('local_clients',[]).filter(function(c){return /^[0-9]+$/.test(String(c.id))});
-      var ts=_get('local_transactions',[]).filter(function(t){return /^[0-9]+$/.test(String(t.id))});
-      if(cs.length)await fetch(SB_URL+'/rest/v1/hawala_clients?on_conflict=owner_id,id',{method:'POST',headers:h,keepalive:true,body:JSON.stringify(cs.map(function(c){return{owner_id:SB_UID,id:Number(c.id),data:c,[STRIPPED] Date().toISOString()}}))});
-      if(ts.length)await fetch(SB_URL+'/rest/v1/hawala_transactions?on_conflict=owner_id,id',{method:'POST',headers:h,keepalive:true,body:JSON.stringify(ts.map(function(t){return{owner_id:SB_UID,id:Number(t.id),client_id:/^[0-9]+$/.test(String(t.client_id))?Number(t.client_id):null,move_no:String(t.moveNo||t.move_no||''),data:t,[STRIPPED] Date().toISOString()}}))});
-    }catch(e){}
-  };
   var prevSet2=Storage.prototype.setItem;
   Storage.prototype.setItem=function(k,v){
     var r=prevSet2.call(this,k,v);
@@ -313,73 +275,6 @@ setInterval(_tblPull,4000);
     }
     return r;
   };
-  if(sbSession&&sbSession.is_employee){
-    var hideTexts=['إضافة موظف','اضافة موظف','تغيير كلمة السر','حزمة الاشتراك'];
-    function hideMenu2(){
-      document.querySelectorAll('a,button,li,div,span').forEach(function(el){
-        var t=(el.innerText||'').trim();
-        var hit=hideTexts.some(function(x){return t.indexOf(x)>-1});
-        if(!hit)return;
-        var row=el;
-        for(var i=0;i<5&&row.parentElement;i++){
-          var p=row.parentElement,pt=(p.innerText||'').trim();
-          var count=hideTexts.filter(function(x){return pt.indexOf(x)>-1}).length;
-          if(count>1||pt.indexOf('العملات')>-1)break;
-          row=p;
-        }
-        row.style.display='none';
-      });
-    }
-    hideMenu2();
-    document.addEventListener('DOMContentLoaded',hideMenu2);
-    setInterval(hideMenu2,700);
-  }
-})();
-// ===== إصلاح الحذف + قائمة الموظف =====
-(function(){
-  function rows(arr,isTx){
-    return arr.filter(function(x){return /^[0-9]+$/.test(String(x.id))}).map(function(x){
-      var o={owner_id:SB_UID,id:Number(x.id),data:x};
-      o['updated'+'_at']=new Date().toISOString();
-      if(isTx){
-        o.client_id=/^[0-9]+$/.test(String(x.client_id))?Number(x.client_id):null;
-        o.move_no=String(x.moveNo||x.move_no||'');
-      }
-      return o;
-    });
-  }
-  _tblSync=async function(){
-    if(!SB_UID)return;
-    try{
-      var h=sbHeaders2();h['Prefer']='resolution=merge-duplicates';
-      var cs=rows(_get('local_clients',[]),false);
-      var ts=rows(_get('local_transactions',[]),true);
-      if(cs.length)await fetch(SB_URL+'/rest/v1/hawala_clients?on_conflict=owner_id,id',{method:'POST',headers:h,keepalive:true,body:JSON.stringify(cs)});
-      if(ts.length)await fetch(SB_URL+'/rest/v1/hawala_transactions?on_conflict=owner_id,id',{method:'POST',headers:h,keepalive:true,body:JSON.stringify(ts)});
-      await fetch(SB_URL+'/rest/v1/hawala_clients?owner_id=eq.'+SB_UID+(cs.length?'&id=not.in.('+cs.map(function(c){return c.id}).join(',')+')':''),{method:'DELETE',headers:sbHeaders2(),keepalive:true});
-      await fetch(SB_URL+'/rest/v1/hawala_transactions?owner_id=eq.'+SB_UID+(ts.length?'&id=not.in.('+ts.map(function(t){return t.id}).join(',')+')':''),{method:'DELETE',headers:sbHeaders2(),keepalive:true});
-    }catch(e){}
-  };
-
-  var isEmp=!!(sbSession&&(sbSession.is_employee||sbSession.employee_name));
-  if(!isEmp)return;
-  var hideTexts=['إضافة موظف','اضافة موظف','تغيير كلمة','حزمة الاشتراك','الاشتراك'];
-  function hideIn(doc){
-    if(!doc)return;
-    doc.querySelectorAll('a,button,li').forEach(function(el){
-      var t=(el.innerText||'').trim();
-      if(!t||t.length>40)return;
-      if(hideTexts.some(function(x){return t.indexOf(x)>-1}))el.style.display='none';
-    });
-  }
-  function hideAll(){
-    hideIn(document);
-    try{hideIn(window.parent.document)}catch(e){}
-    try{hideIn(window.top.document)}catch(e){}
-  }
-  hideAll();
-  document.addEventListener('DOMContentLoaded',hideAll);
-  setInterval(hideAll,700);
 })();
 // ===== إصلاح رسالة تأكيد الحذف =====
 (function(){

@@ -88,6 +88,18 @@ var HAWALAT_URL = '../hawala/';
       holder.setAttribute('data-built','1');
       holder.innerHTML='<div class="topBar"><span class="userName"><span id="headerUserName">...</span><span class="userIdBadge" id="headerUserId"></span><button id="adminLinkBtn" class="adminBtn">⋮</button></span><div id="menuBox" class="menuBox"><div onclick="location.href=\'currencies.html\'">العملات</div><div onclick="location.href=\'add-employee.html\'"> اضافة موظف</div><div onclick="location.href=\'reset-password.html\'">تغيير كلمة السر</div><div onclick="location.href=\'admin.html\'">حزمة الاشتراك</div></div><span id="topDate"></span><span style="display:flex;align-items:center;gap:6px;flex:none"><button id="daftarGoBtn" title="الانتقال للدفتر" onclick="location.href=DAFTAR_URL">📒</button><button class="logoutBtn" onclick="logout()"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round"><path d="M12 2.5 L12 9.5" stroke="#1e293b" stroke-width="2.6"/><path d="M18.2 6.2 A8 8 0 1 1 5.8 6.2" stroke="#dc2626" stroke-width="2.6"/></svg></button></span></div>';
       showName();
+      try{
+        var _s=JSON.parse(localStorage.getItem('sb_session')||'null');
+        var _isEmp=(_s&&(_s.is_employee||_s.employee_name||_s.employeeName||_s.role==='employee'))
+          ||localStorage.getItem('employeeName')
+          ||localStorage.getItem('isEmployee')==='1';
+        if(_isEmp){
+          var _mbox=document.getElementById('menuBox');
+          if(_mbox)_mbox.remove();
+          var _abtn=document.getElementById('adminLinkBtn');
+          if(_abtn)_abtn.remove();
+        }
+      }catch(e){}
       keepSwitchBtn();
       loadFromDB();
       [600,1500,3000].forEach(function(ms){ setTimeout(loadFromDB,ms); });
