@@ -14,6 +14,7 @@ body{font-family:system-ui;background:#f1f5f9;margin:0;direction:rtl;text-align:
 .boxGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:6px}.currBox{border:1px solid #e2e8f0;border-radius:10px;padding:7px;background:#f8fafc;border-top:4px solid #0e7490}.currBox .cTitle{font-size:14px;font-weight:800;margin-bottom:5px;display:flex;justify-content:space-between}.currBox .line{display:flex;justify-content:space-between;font-size:12px;padding:3px 0;border-bottom:1px dashed #e2e8f0}.currBox .line b{font-size:12px}.currBox .remain{margin-top:5px;background:#0f3d3e;color:#fff;border-radius:7px;padding:6px;text-align:center}.currBox .remain b{font-size:16px;display:block}.currBox .remain small{opacity:.85;font-size:11px}.currBox .eval{margin-top:5px;background:#fef3c7;border-radius:7px;padding:6px;text-align:center;font-weight:800;color:#92400e;font-size:13px}
 .totalEval{margin-top:6px;background:#0f766e;color:#fff;border-radius:8px;padding:8px;text-align:center;font-size:15px;font-weight:800}.totalEval .cmp{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin-top:6px}.totalEval .cmpBox{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 9px;min-width:130px}.totalEval .cmpBox small{display:block;font-size:11px;opacity:.9}.totalEval .cmpBox b{font-size:16px}.totalEval .profitBox{background:#fff;color:#111;border-radius:8px;padding:7px 10px;min-width:150px}.totalEval .profitBox.profit{background:#dcfce7;color:#166534}.totalEval .profitBox.loss{background:#fee2e2;color:#991b1b}
 table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;width:100%;border-collapse:collapse;background:#fff;border-radius:10px}th{background:#0e7490;color:#fff;padding:7px 5px;font-size:13px;white-space:nowrap}td{padding:7px 5px;border-bottom:1px solid #e2e8f0;font-size:13px;text-align:center;white-space:nowrap}td:nth-child(3){text-align:right}.btnSmall{background:none;border:none;font-size:16px;cursor:pointer;padding:3px 4px}
+td.enteredCell{font-weight:800;color:#0e7490 !important}
 .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100000;align-items:flex-start;justify-content:center;padding:12px;overflow-y:auto;overscroll-behavior:contain}.modal.show{display:flex}.modalBox{background:#fff;width:100%;max-width:420px;border-radius:16px;padding:16px;max-height:90vh;overflow:auto;margin:auto;overscroll-behavior:contain}.modalBox h3{margin:0 0 12px;text-align:center}.modalBox label{display:block;font-size:13px;color:#64748b;margin:10px 0 4px}.modalBox input,.modalBox select{width:100%;box-sizing:border-box;padding:10px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px}.rateList{margin-top:12px;max-height:180px;overflow:auto}.rateRow{display:flex;justify-content:space-between;background:#f8fafc;padding:8px 10px;border-radius:8px;margin-bottom:6px;font-size:13px}.pos{color:#15803d;font-weight:700}.neg{color:#dc2626;font-weight:700}
 #reportModal .modalBox{display:flex !important;flex-direction:column !important;max-height:90vh !important;overflow:hidden !important;padding:0 !important}
 #reportModal .modalBox h3{position:sticky !important;top:0 !important;z-index:10 !important;background:#fff !important;margin:0 !important;padding:16px 16px 12px !important;border-bottom:2px solid #e2e8f0 !important}
@@ -32,7 +33,7 @@ table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;width:100%;
 <div class="evalRow"><label>📅 يوم الصندوق:</label><input type="date" id="boxDate" onchange="onBoxDateChange()"><label>عملة التقييم:</label><select id="evalCurr" onchange="saveEvalCurr(); render();"></select><button class="btn" style="background:#0e7490" onclick="openReports()">📊 تقارير</button><button class="btnCarry" onclick="openCarryover()">⏭️ ترحيل لليوم التالي</button><button class="btnCloseBox" onclick="closeTasrifBox()">🔒 إقفال صندوق التصريف وترحيل لليومية</button><span style="font-size:12px;color:#64748b">الإقفال بيرجع الباقي كلو لليومية وبيصفر الصندوق</span></div>
 <div class="boxGrid" id="boxGrid"></div><div class="totalEval" id="totalEval">—</div></div>
 <div class="cards" id="totCards"></div><div style="text-align:center;color:#64748b;font-size:13px;margin-bottom:10px" id="totCount"></div>
-<table><thead><tr><th>رقم الحركة</th><th>التاريخ</th><th>البيان</th><th>بعنا</th><th>اشترينا</th><th>سعر الحركة</th><th>سعر السوق</th><th>الربح</th><th>خيارات</th></tr></thead><tbody id="tasarifList"></tbody></table>
+<table><thead><tr><th>رقم الحركة</th><th>التاريخ</th><th>البيان</th><th>بعنا</th><th>اشترينا</th><th>سعر الحركة</th><th>سعر السوق</th><th>الربح</th><th>مدخل القيد</th><th>خيارات</th></tr></thead><tbody id="tasarifList"></tbody></table>
 </main>
 <div class="modal" id="rateModal"><div class="modalBox"><h3> أسعار السوق</h3><label>التاريخ والوقت</label><input type="datetime-local" id="rDateTime"><div id="rateInputs"></div><div style="display:flex;gap:8px;margin-top:14px"><button class="btn" style="flex:1" onclick="saveRate()">حفظ السعر</button><button class="btn2" onclick="closeRates()">إغلاق</button></div><div class="rateList" id="rateList"></div></div></div>
 <div class="modal" id="capModal"><div class="modalBox"><h3 id="capModalTitle"> ترحيل رأس المال</h3><div style="text-align:center;color:#64748b;font-size:13px" id="capModalDate"></div><div id="capCarryNote" style="display:none;background:#fef3c7;padding:8px;border-radius:8px;text-align:center;font-weight:800;color:#92400e;margin-top:10px;font-size:13px"></div><div id="capInputs"></div><div style="display:flex;gap:8px;margin-top:14px"><button class="btn" style="flex:1" onclick="saveCapitalFromModal()">حفظ رأس المال</button><button class="btn2" onclick="closeCapital()">إغلاق</button></div><div style="text-align:center;color:#94a3b8;font-size:12px;margin-top:8px">بتقدر تعدل أي رقم قبل الحفظ - اللي بتحطو صفر بيضل مخفي</div></div></div>
@@ -40,8 +41,8 @@ table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;width:100%;
 <div id="footer"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase.js"></script>
-<script src="common.js"></script>
-<script src="header.js?v=6"></script>
+<script src="common.js?v=104"></script>
+<script src="header.js?v=7"></script>
 <script src="footer.js"></script>
 <script src="edit-form.js"></script>
 <link rel="stylesheet" href="edit-form.css">
@@ -62,6 +63,7 @@ function getCurLabel(c){ for(var i=0;i<MY_CURRS.length;i++)if(MY_CURRS[i].code==
 var CLIENTS_MAP={};
 function loadClientsMap(){ CLIENTS_MAP={}; ['local_clients','clients','hawala_clients'].forEach(function(k){ try{ var arr=JSON.parse(localStorage.getItem(k)||'[]'); if(Array.isArray(arr))arr.forEach(function(c){ if(c&&c.id!=null)CLIENTS_MAP[c.id]=c.name||c.clientName||('عميل '+c.id); }); }catch(e){} }); }
 function getClientNameById(id){ if(id==null||id===''||id===0||id==='0')return''; return CLIENTS_MAP[id]||('عميل '+id); }
+function getEnteredByLocal(t){ var arr=Array.isArray(t)?t:[t]; for(var i=0;i<arr.length;i++){ if(arr[i]&&(arr[i].entered_by||arr[i].enteredBy))return arr[i].entered_by||arr[i].enteredBy; } return 'مدير'; }
 if(typeof isZabounTx!=='function'){ window.isZabounTx=function(t){ if(!t)return false; if(t.source==='zaboun'||t.isZaboun===true||t.isCash===true)return true; if(t.client_id===0||t.client_id==='0'||t.clientId===0)return true; return false; }; }
 if(typeof getTasarifLabel!=='function'){ window.getTasarifLabel=function(g){ var arr=Array.isArray(g)?g:[g]; if(arr.some(function(t){return isZabounTx(t);}))return'تصريف من زبون'; for(var i=0;i<arr.length;i++){ var t=arr[i],cid=t.client_id!=null?t.client_id:t.clientId,nm=t.client_name||t.clientName||getClientNameById(cid); if(nm&&nm!=='زبون')return'تصريف من '+nm; } return'تصريف'; }; }
 function getEvalCurr(){ var s=localStorage.getItem('tasrif_eval_curr'); if(s&&getCurCodes().indexOf(s)!==-1)return s; return getCurCodes().indexOf('USD')!==-1?'USD':(getCurCodes()[0]||'USD'); }
@@ -96,7 +98,7 @@ function closeRates(){ document.getElementById('rateModal').classList.remove('sh
 async function saveRate(){ var dt=document.getElementById('rDateTime').value; if(!dt){await showWarning();return;} var base=getBaseCurr(),map={},has=false; getCurCodes().forEach(function(code){ if(code===base)return; var inp=document.getElementById('r_'+code),v=inp?parseAmount(inp.value):0; if(!v)v=getLatestValueFor(code,base,null); if(v){map[code]=v;has=true;} }); if(!has){await showWarning();return;} var rates=getRates(); rates.push({dt:dt,base:base,rates:map}); saveRates(rates); document.getElementById('rateModal').classList.remove('show'); unlockBody(); render(); await showCheck(); }
 function renderRateList(){ var rates=getRates().slice().sort(function(a,b){return String(b.dt).localeCompare(String(a.dt));}); document.getElementById('rateList').innerHTML=rates.length?rates.slice(0,10).map(function(r){return '<div class="rateRow"><span>'+String(r.dt).replace('T',' ')+'</span><span>'+Object.keys(r.rates||{}).map(function(k){return '1 '+r.base+' = '+r.rates[k]+' '+k;}).join(' | ')+'</span></div>';}).join(''):'<div style="text-align:center;color:#94a3b8">ما فيه أسعار بعد</div>'; }
 function currStrength(c){ var o={JOD:0,EUR:1,USD:2,TRY:3,SYP:4}; return o[c]!=null?o[c]:99; }
-function makeRow(moveNo,date,bayan,soldCurr,soldAmt,boughtCurr,boughtAmt,extra,sourceTx){ if(!soldAmt||!boughtAmt)return null; var dealRate=Math.max(soldAmt,boughtAmt)/Math.min(soldAmt,boughtAmt),pair=soldCurr+'-'+boughtCurr,marketRaw=0; if(sourceTx){var arr=Array.isArray(sourceTx)?sourceTx:[sourceTx]; for(var i=0;i<arr.length;i++){var sm=getStoredMarketForTx(arr[i],pair); if(sm>0){marketRaw=sm;break;}}} if(!marketRaw)marketRaw=getRateFor(date,pair); var market=marketRaw>0&&marketRaw<1?1/marketRaw:marketRaw,profit=0; if(market>0){ if(currStrength(boughtCurr)<currStrength(soldCurr))profit=boughtAmt-(soldAmt/market); else if(currStrength(boughtCurr)>currStrength(soldCurr))profit=boughtAmt-(soldAmt*market); else profit=boughtAmt-(soldAmt*marketRaw); } var r={moveNo:moveNo,date:date,bayan:bayan,soldCurr:soldCurr,soldAmt:soldAmt,boughtCurr:boughtCurr,boughtAmt:boughtAmt,dealRate:dealRate,market:market,profit:profit,profitCurr:boughtCurr}; if(extra){r.isZaboun=!!extra.isZaboun;r.groupKey=extra.groupKey||'';r.firstLegId=extra.firstLegId||'';} return r; }
+function makeRow(moveNo,date,bayan,soldCurr,soldAmt,boughtCurr,boughtAmt,extra,sourceTx){ if(!soldAmt||!boughtAmt)return null; var dealRate=Math.max(soldAmt,boughtAmt)/Math.min(soldAmt,boughtAmt),pair=soldCurr+'-'+boughtCurr,marketRaw=0; if(sourceTx){var arr=Array.isArray(sourceTx)?sourceTx:[sourceTx]; for(var i=0;i<arr.length;i++){var sm=getStoredMarketForTx(arr[i],pair); if(sm>0){marketRaw=sm;break;}}} if(!marketRaw)marketRaw=getRateFor(date,pair); var market=marketRaw>0&&marketRaw<1?1/marketRaw:marketRaw,profit=0; if(market>0){ if(currStrength(boughtCurr)<currStrength(soldCurr))profit=boughtAmt-(soldAmt/market); else if(currStrength(boughtCurr)>currStrength(soldCurr))profit=boughtAmt-(soldAmt*market); else profit=boughtAmt-(soldAmt*marketRaw); } var r={moveNo:moveNo,date:date,bayan:bayan,soldCurr:soldCurr,soldAmt:soldAmt,boughtCurr:boughtCurr,boughtAmt:boughtAmt,dealRate:dealRate,market:market,profit:profit,profitCurr:boughtCurr,enteredBy:getEnteredByLocal(sourceTx)}; if(extra){r.isZaboun=!!extra.isZaboun;r.groupKey=extra.groupKey||'';r.firstLegId=extra.firstLegId||'';} return r; }
 function nextDayStr(s){ var d=new Date(s+'T00:00:00'); d.setDate(d.getDate()+1); function p(n){return String(n).padStart(2,'0');} return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
 function getCapitals(){ try{return JSON.parse(localStorage.getItem('tasrif_capital')||'{}');}catch(e){return{};} }
 function getCapitalFor(d){ var c=getCapitals()[d]||{},out={}; getCurCodes().forEach(function(code){out[code]=Number(c[code]||0);}); return out; }
@@ -166,22 +168,23 @@ function render(){ loadMyCurrencies(); loadClientsMap(); buildEvalSelect(); rend
  document.getElementById('totCount').textContent='عدد عمليات التصريف بهاد اليوم '+filterDate+' : '+dayRows.length;
  renderBoxes(rows,filterDate);
  var tbody=document.getElementById('tasarifList');
- tbody.innerHTML=dayRows.length?dayRows.sort(function(a,b){return String(b.date).localeCompare(String(a.date));}).map(function(r){return '<tr><td>'+r.moveNo+'</td><td>'+String(r.date||'').substring(0,10)+'</td><td>'+r.bayan+'</td><td>'+r.soldAmt.toLocaleString(undefined,{maximumFractionDigits:2})+' '+getCurLabel(r.soldCurr)+'</td><td>'+r.boughtAmt.toLocaleString(undefined,{maximumFractionDigits:2})+' '+getCurLabel(r.boughtCurr)+'</td><td>'+r.dealRate.toLocaleString(undefined,{maximumFractionDigits:2})+'</td><td>'+(r.market?r.market.toLocaleString(undefined,{maximumFractionDigits:2}):'—')+'</td><td class="'+(r.profit>=0?'pos':'neg')+'">'+(r.market?r.profit.toLocaleString(undefined,{maximumFractionDigits:2})+' '+getCurLabel(r.profitCurr):'حط السعر')+'</td><td><button class="btnSmall" onclick="openEditModalById(\''+escAttr(r.firstLegId)+'\')">✏️</button><button class="btnSmall" onclick="deleteTasarifRow(\''+escAttr(r.groupKey)+'\')">🗑️</button></td></tr>';}).join(''):'<tr><td colspan="9" style="color:#94a3b8">لا يوجد تصريف بهاد اليوم '+filterDate+'</td></tr>';
+ tbody.innerHTML=dayRows.length?dayRows.sort(function(a,b){return String(b.date).localeCompare(String(a.date));}).map(function(r){return '<tr><td>'+r.moveNo+'</td><td>'+String(r.date||'').substring(0,10)+'</td><td>'+r.bayan+'</td><td>'+r.soldAmt.toLocaleString(undefined,{maximumFractionDigits:2})+' '+getCurLabel(r.soldCurr)+'</td><td>'+r.boughtAmt.toLocaleString(undefined,{maximumFractionDigits:2})+' '+getCurLabel(r.boughtCurr)+'</td><td>'+r.dealRate.toLocaleString(undefined,{maximumFractionDigits:2})+'</td><td>'+(r.market?r.market.toLocaleString(undefined,{maximumFractionDigits:2}):'—')+'</td><td class="'+(r.profit>=0?'pos':'neg')+'">'+(r.market?r.profit.toLocaleString(undefined,{maximumFractionDigits:2})+' '+getCurLabel(r.profitCurr):'حط السعر')+'</td><td class="enteredCell">'+(r.enteredBy||'مدير')+'</td><td><button class="btnSmall" onclick="openEditModalById(\''+escAttr(r.firstLegId)+'\')">✏️</button><button class="btnSmall" onclick="deleteTasarifRow(\''+escAttr(r.groupKey)+'\')">🗑️</button></td></tr>';}).join(''):'<tr><td colspan="10" style="color:#94a3b8">لا يوجد تصريف بهاد اليوم '+filterDate+'</td></tr>';
 }
 loadMyCurrencies(); loadClientsMap(); document.getElementById('boxDate').value=todayStr(); buildEvalSelect(); render();
 </script>
 <style>
 table{display:table !important;table-layout:fixed;width:100%}
 th,td{white-space:normal !important;word-break:break-word;font-size:11px !important;padding:5px 2px !important}
-th:nth-child(1),td:nth-child(1){width:9%}
-th:nth-child(2),td:nth-child(2){width:11%}
-th:nth-child(3),td:nth-child(3){width:16%}
-th:nth-child(4),td:nth-child(4){width:13%}
-th:nth-child(5),td:nth-child(5){width:13%}
-th:nth-child(6),td:nth-child(6){width:10%}
-th:nth-child(7),td:nth-child(7){width:10%}
-th:nth-child(8),td:nth-child(8){width:12%}
-th:nth-child(9),td:nth-child(9){width:6%}
+th:nth-child(1),td:nth-child(1){width:8%}
+th:nth-child(2),td:nth-child(2){width:10%}
+th:nth-child(3),td:nth-child(3){width:15%}
+th:nth-child(4),td:nth-child(4){width:12%}
+th:nth-child(5),td:nth-child(5){width:12%}
+th:nth-child(6),td:nth-child(6){width:9%}
+th:nth-child(7),td:nth-child(7){width:9%}
+th:nth-child(8),td:nth-child(8){width:11%}
+th:nth-child(9),td:nth-child(9){width:8%}
+th:nth-child(10),td:nth-child(10){width:6%}
 </style>
 </body>
 </html>

@@ -27,6 +27,7 @@ td{padding:7px 5px;border-bottom:1px solid #e2e8f0;font-size:14px;text-align:cen
 td.bayan{text-align:right;font-weight:600}
 td.currCell{text-align:right;font-weight:900;white-space:nowrap}
 td.totalCell{font-weight:900;color:#0f766e;background:#f0fdfa}
+td.enteredCell{font-weight:800;color:#0e7490;white-space:nowrap}
 .btnSmall{background:none;border:none;font-size:15px;cursor:pointer;padding:3px 4px}
 .btnAdd{background:#0f766e;color:#fff;border:none;padding:7px 10px;border-radius:8px;font-size:14px;font-weight:800;cursor:pointer;white-space:nowrap}
 .cancelled td{opacity:.5;text-decoration:line-through}
@@ -79,10 +80,10 @@ td.totalCell{font-weight:900;color:#0f766e;background:#f0fdfa}
     <div class="box" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
       <span style="font-size:13px;font-weight:700;color:#64748b">من</span><input type="date" id="fromDate" onchange="render()" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px;font-weight:bold">
       <span style="font-size:13px;font-weight:700;color:#64748b">إلى</span><input type="date" id="toDate" onchange="render()" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px;font-weight:bold">
-      <input type="text" id="searchText" placeholder="بحث" oninput="render()" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px;flex:1;min-width:110px">
+      <input type="text" id="searchText" placeholder="بحث بالبيان أو مدخل القيد" oninput="render()" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px;flex:1;min-width:110px">
       <button class="btnAdd" onclick="openDailyModal()">+ إضافة قيد</button>
     </div>
-    <table><thead><tr><th>#</th><th>البيان</th><th>نوع الحركة</th><th><button class="currBtn" id="currBtn" onclick="toggleCurrMenu(event)">العملة ▼</button></th><th>المبلغ</th><th>خيارات</th></tr></thead><tbody id="list"></tbody></table>
+    <table><thead><tr><th>#</th><th>البيان</th><th>نوع الحركة</th><th><button class="currBtn" id="currBtn" onclick="toggleCurrMenu(event)">العملة ▼</button></th><th>المبلغ</th><th>مدخل القيد</th><th>خيارات</th></tr></thead><tbody id="list"></tbody></table>
     <div class="small" style="margin-top:8px">رأس مال التصريف بيطلع من هون، والرجوع بيصير من صفحة التصريف</div>
   </main>
   <div id="footer"></div>
@@ -107,12 +108,11 @@ td.totalCell{font-weight:900;color:#0f766e;background:#f0fdfa}
       <div class="btnRow"><button class="btnCancel" onclick="closeDailyModal()">إلغاء</button><button class="btnSave" onclick="saveDailyMove()">💾 سجل</button></div>
     </div>
   </div>
-  <script src="supabase.js"></script>
-  <script src="header.js?v=6"></script>
+  <script src="header.js?v=7"></script>
   <script src="footer.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase.js"></script>
-  <script src="common.js"></script>
+  <script src="supabase.js"></script>
+  <script src="common.js?v=104"></script>
   <script src="edit-form.js"></script>
   <link rel="stylesheet" href="edit-form.css">
 <script>
@@ -120,6 +120,8 @@ td.totalCell{font-weight:900;color:#0f766e;background:#f0fdfa}
 function getCurrs(){ try{ var m=getMyCurrencies(); if(m&&m.length) return m; }catch(e){} try{ var my=JSON.parse(localStorage.getItem('my_currencies')||'[]'); if(Array.isArray(my)&&my.length) return my; }catch(e){} return [{name:'دولار أمريكي',code:'USD'},{name:'يورو',code:'EUR'},{name:'ليرة سورية',code:'SYP'},{name:'ليرة تركية',code:'TRY'}]; }
 function getLabel(c){ var m=getCurrs(); for(var i=0;i<m.length;i++) if(m[i].code===c) return m[i].name; return c; }
 function normCurr(c){ var s=String(c||'USD').trim(); if(s==='$'||s.indexOf('دولار')!==-1||s.indexOf('USD')!==-1) return 'USD'; if(s.indexOf('يورو')!==-1||s.indexOf('EUR')!==-1) return 'EUR'; if(s.indexOf('سوري')!==-1||s.indexOf('SYP')!==-1) return 'SYP'; if(s.indexOf('تركي')!==-1||s.indexOf('TRY')!==-1) return 'TRY'; return s||'USD'; }
+function getEnteredByLocal(t){ return (t&&(t.entered_by||t.enteredBy))||'مدير'; }
+function myEnteredName(){ try{ if(typeof sbSession!=='undefined'&&sbSession&&sbSession.is_employee) return sbSession.employee_name||localStorage.getItem('employeeName')||'موظف'; }catch(e){} return 'مدير'; }
 function getTx(){ var out=[],seen={}; ['local_transactions','transactions','all_transactions','localTransactions','hawala_transactions'].forEach(function(k){ try{ var a=JSON.parse(localStorage.getItem(k)||'[]'); if(Array.isArray(a)) a.forEach(function(t){ if(t.id&&seen[String(t.id)])return; if(t.id)seen[String(t.id)]=true; out.push(t); }); }catch(e){} }); return out; }
 function todayStr(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function isCancelled(t){ return !!(t&&(t.cancelled===true||t.isCancelled===true||t.status==='cancelled')); }
@@ -167,8 +169,8 @@ window.saveDailyMove=function(){
  var bayan=document.getElementById('dailyBayan').value.trim(), amt=parseAmount(document.getElementById('dailyAmt').value), currRaw=document.getElementById('dailyCurr').value, curr=normCurr(currRaw), moveType=document.getElementById('dailyMoveType').value, boxDate=document.getElementById('boxDate').value||todayStr();
  if(!bayan){showDailyWarn('اكتب البيان','dailyBayan');return;} if(!currRaw){showDailyWarn('اختار العملة','dailyCurr');return;} if(!amt){showDailyWarn('اكتب المبلغ','dailyAmt');return;}
  var moves=getDailyMovesRaw();
- if(editingDailyId){ for(var i=0;i<moves.length;i++)if(String(moves[i].id)===String(editingDailyId)){moves[i].bayan=bayan;moves[i].kind=moveTypeToKind(moveType);moves[i].moveType=moveType;moves[i].currency=curr;moves[i].amount=amt;moves[i].date=boxDate;} }
- else moves.push({id:'d_'+Date.now(),date:boxDate,bayan:bayan,kind:moveTypeToKind(moveType),moveType:moveType,currency:curr,amount:amt,cancelled:false});
+ if(editingDailyId){ for(var i=0;i<moves.length;i++)if(String(moves[i].id)===String(editingDailyId)){moves[i].bayan=bayan;moves[i].kind=moveTypeToKind(moveType);moves[i].moveType=moveType;moves[i].currency=curr;moves[i].amount=amt;moves[i].date=boxDate;if(!moves[i].entered_by)moves[i].entered_by='مدير';} }
+ else moves.push({id:'d_'+Date.now(),date:boxDate,bayan:bayan,kind:moveTypeToKind(moveType),moveType:moveType,currency:curr,amount:amt,cancelled:false,entered_by:myEnteredName()});
  localStorage.setItem('daily_box_moves',JSON.stringify(moves)); syncTasrifCapital(); closeDailyModal(); render();
  if(typeof showCheck==='function')showCheck();
 };
@@ -218,9 +220,9 @@ window.render=function(){
  });
  document.getElementById('todayDateLabel').innerText=boxDate; document.getElementById('prevDateLabel').innerText=from;
  document.getElementById('todayRows').innerHTML=rowsHtml(currs,today); document.getElementById('prevRows').innerHTML=rowsHtml(currs,prev);
- var moves=getDailyMovesRaw().filter(function(m){return m.date>=from&&m.date<=to&&(currFilter==='ALL'||normCurr(m.currency)===normCurr(currFilter))&&(!q||String(m.bayan).indexOf(q)!==-1);});
+ var moves=getDailyMovesRaw().filter(function(m){return m.date>=from&&m.date<=to&&(currFilter==='ALL'||normCurr(m.currency)===normCurr(currFilter))&&(!q||String(m.bayan).indexOf(q)!==-1||String(getEnteredByLocal(m)).indexOf(q)!==-1);});
  var tbody=document.getElementById('list');
- tbody.innerHTML=moves.length?moves.map(function(m,i){return '<tr class="'+(m.cancelled?'cancelled':'')+'"><td>'+(i+1)+'</td><td class="bayan">'+m.bayan+'</td><td>'+(m.moveType||'')+'</td><td>'+getLabel(normCurr(m.currency))+'</td><td>'+Number(m.amount).toLocaleString()+'</td><td class="optionsCell"><button class="btnSmall" onclick="editDailyMove(\''+m.id+'\')">✏️</button><button class="btnSmall" onclick="cancelDailyMove(\''+m.id+'\')">🗑️</button>'+(m.cancelled?'<span class="cancelLabel">ملغى</span>':'')+'</td></tr>';}).join(''):'<tr><td colspan="6" style="color:#94a3b8">لا يوجد حركات يومية بعد</td></tr>';
+ tbody.innerHTML=moves.length?moves.map(function(m,i){return '<tr class="'+(m.cancelled?'cancelled':'')+'"><td>'+(i+1)+'</td><td class="bayan">'+m.bayan+'</td><td>'+(m.moveType||'')+'</td><td>'+getLabel(normCurr(m.currency))+'</td><td>'+Number(m.amount).toLocaleString()+'</td><td class="enteredCell">'+getEnteredByLocal(m)+'</td><td class="optionsCell"><button class="btnSmall" onclick="editDailyMove(\''+m.id+'\')">✏️</button><button class="btnSmall" onclick="cancelDailyMove(\''+m.id+'\')">🗑️</button>'+(m.cancelled?'<span class="cancelLabel">ملغى</span>':'')+'</td></tr>';}).join(''):'<tr><td colspan="7" style="color:#94a3b8">لا يوجد حركات يومية بعد</td></tr>';
 };
 buildCurrSelect(); buildCurrMenu();
 document.getElementById('boxDate').value=todayStr(); document.getElementById('fromDate').value=todayStr(); document.getElementById('toDate').value=todayStr();

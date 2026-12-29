@@ -17,6 +17,7 @@
     th{background:#0f766e;color:#fff;padding:10px;font-size:14px}
     td{padding:9px 10px;border-bottom:1px solid #e2e8f0;font-size:14px;text-align:center}
     td:nth-child(3){text-align:right}
+    td.enteredCell{font-weight:800;color:#0f766e;white-space:nowrap}
     .currBtn{background:#0f766e !important;border:none !important;color:#fff !important;font-size:16px !important;padding:0 !important;margin:0 !important;width:100% !important;display:block;text-align:center;cursor:pointer;font-family:system-ui;font-weight:700}
     .currMenuFixed{position:fixed;display:none;background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;z-index:99999;box-shadow:0 10px 30px rgba(0,0,0,.2);width:180px}
     .currMenuFixed.show{display:block}
@@ -42,16 +43,19 @@
       <input type="date" id="fFrom"><input type="date" id="fTo">
     </div>
     <table>
-      <thead><tr><th>رقم الحركة</th><th>التاريخ</th><th>البيان</th><th><button class="currBtn" id="currBtn" onclick="toggleCurrMenu(event)">العملة ▼</button></th><th>الربح</th></tr></thead>
+      <thead><tr><th>رقم الحركة</th><th>التاريخ</th><th>البيان</th><th><button class="currBtn" id="currBtn" onclick="toggleCurrMenu(event)">العملة ▼</button></th><th>الربح</th><th>مدخل القيد</th></tr></thead>
       <tbody id="profitList"></tbody>
     </table>
   </main>
   <div id="footer"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase.js"></script>
-  <script src="header.js?v=6"></script>
+  <script src="common.js?v=104"></script>
+  <script src="header.js?v=7"></script>
   <script src="footer.js"></script>
   <script>
     function parseAmount(v){ if(v==null||v==='') return 0; var s=String(v).trim(); var a='٠١٢٣٤٥٦٧٨٩',pe='۰۱۲۳۴۵۶۷۸۹',out=''; for(var i=0;i<s.length;i++){ var ch=s[i],ai=a.indexOf(ch),pi=pe.indexOf(ch); if(ai>=0) out+=ai; else if(pi>=0) out+=pi; else out+=ch; } out=out.replace(/,/g,'').replace(/،/g,'').replace(/\s/g,''); var p=out.split('.'); if(p.length>2) out=p.slice(0,-1).join('')+'.'+p[p.length-1]; var n=Number(out); return isNaN(n)?0:n; }
+    function getEnteredByLocal(t){ return (t&&(t.entered_by||t.enteredBy))||''; }
     function getFees(t){ return parseAmount(t.fees!=null?t.fees:(t.fee!=null?t.fee:(t.ujoor!=null?t.ujoor:0))); }
     function getFees2(t){ return parseAmount(t.fees2!=null?t.fees2:(t.fee2!=null?t.fee2:(t.ujoor2!=null?t.ujoor2:0))); }
     function getAmount2(t){ return parseAmount(t.amount2!=null&&t.amount2!==''?t.amount2:(t.amt2!=null?t.amt2:(t.toAmount!=null?t.toAmount:0))); }
@@ -91,9 +95,6 @@
     function saveMoveMaps(map,seq){ try{ localStorage.setItem('moveNo_map_v4',JSON.stringify(map)); }catch(e){} try{ localStorage.setItem('moveNo_seq_v4',JSON.stringify(seq)); }catch(e){} }
     function getMoveGroupKey(t){ return t.exchangeId||t.exGroup||t.pairId||t.hawalaId||t.hawalaGroup||t.hawGroup||t.groupId||t.linkId||String(t.id||''); }
     function getHawalaPairKey(t){ if(!isHawalaTx(t)) return ''; return String(t.date||'').substring(0,10)+'|'+getAmount(t)+'|'+getRecipientName(t)+'|'+getNormCurr(t); }
-    // ===== رقم الحركة - متل العام والخاص والتصريف - الرقم المخزّن أولاً =====
-    // قبل: كان بيولّد رقم جديد 12010 وبيتجاهل المخزّن 12001
-    // هلق: إذا الحركة فيها moveNo صحيح - 12001 - بيرجعو متل ما هو - وما بيولّد جديد
     function getStoredMoveNo(t){
       if(!t) return '';
       var s=String(t.moveNo!=null?t.moveNo:(t.move_no!=null?t.move_no:'')).trim();
@@ -108,7 +109,6 @@
         var g=pairGroups[pk]; if(g.length!==2) return;
         var hasIn=false,hasOut=false; g.forEach(function(t){ if(isInType(t)) hasIn=true; else hasOut=true; });
         if(!hasIn||!hasOut) return;
-        // إذا السطرين فيهم رقم مخزّن صحيح - خدو - لا تولّد جديد
         var stored=''; g.forEach(function(t){ var st=getStoredMoveNo(t); if(st) stored=st; });
         if(stored){ g.forEach(function(t){ var gk=getMoveGroupKey(t); var id=String(t.id||''); if(map[gk]!==stored){ map[gk]=stored; changed=true; } if(map[id]!==stored){ map[id]=stored; changed=true; } map['PAIR:'+pk]=stored; changed=true; }); return; }
         var existing=[]; g.forEach(function(t){ var gk=getMoveGroupKey(t); if(map[gk]&&/^\d{5,6}$/.test(map[gk])) existing.push(map[gk]); var id=String(t.id||''); if(id&&map[id]&&/^\d{5,6}$/.test(map[id])) existing.push(map[id]); });
@@ -118,7 +118,6 @@
       var sorted=list.slice().sort(function(a,b){ var da=String(a.date||''),db=String(b.date||''); if(da!==db) return da.localeCompare(db); return String(a.id||'').localeCompare(String(b.id||'')); });
       sorted.forEach(function(t){
         var id=String(t.id||''); if(!id) return;
-        // أول شي: الرقم المخزّن بالحركة نفسها - 12001 - لا تولّد جديد
         var stored=getStoredMoveNo(t);
         if(stored){
           var gk0=getMoveGroupKey(t);
@@ -173,6 +172,7 @@
       var currsByHawala = {};
       var clientCurrByHawala = {};
       var clientDateByHawala = {};
+      var enteredByHawala = {};
       all.forEach(function(t){
         var gk = getMoveGroupKey(t);
         if(!gk) return;
@@ -180,6 +180,8 @@
         currsByHawala[gk][getNormCurr(t)]=true;
         var _c2 = getNormCurr2(t); if(_c2) currsByHawala[gk][_c2]=true;
         if(!isZabounTx(t) && !clientCurrByHawala[gk]){ clientCurrByHawala[gk]=getNormCurr(t); clientDateByHawala[gk]=t.date||''; }
+        if(getEnteredByLocal(t) && !enteredByHawala[gk]) enteredByHawala[gk]=getEnteredByLocal(t);
+        if(!isZabounTx(t) && getEnteredByLocal(t)) enteredByHawala[gk]=getEnteredByLocal(t);
       });
       var groups = {};
       all.forEach(function(t){
@@ -196,7 +198,7 @@
         if(isZabounTx(t) && !clientCurrByHawala[gk]) return;
         var key = gk + '|' + curr;
         var bayanForGroup = (isTaslimTx(t) && isFeesWithdrawn(t)) ? 'سحب أجور تسليم الحوالات' : 'حوالة';
-        if(!groups[key]) groups[key] = { gk:gk, moveNo: moveNo, currency: curr, bayan: bayanForGroup, date: clientDateByHawala[gk]||t.date||'', feesOut: 0, feesIn: 0, amtOut: 0, amtIn: 0, isHawala: false, isTaslim: false, curr2: '' };
+        if(!groups[key]) groups[key] = { gk:gk, moveNo: moveNo, currency: curr, bayan: bayanForGroup, date: clientDateByHawala[gk]||t.date||'', feesOut: 0, feesIn: 0, amtOut: 0, amtIn: 0, isHawala: false, isTaslim: false, curr2: '', enteredBy: enteredByHawala[gk]||getEnteredByLocal(t)||'مدير' };
         if(bayanForGroup==='سحب أجور تسليم الحوالات') groups[key].bayan = bayanForGroup;
         if(isHaw) groups[key].isHawala = true;
         if(isTaslimTx(t)) groups[key].isTaslim = true;
@@ -255,10 +257,10 @@
       else cards.innerHTML = keys.map(function(k){ return '<div class="card"><b>'+sums[k].toLocaleString()+' '+k+'</b><small>الأرباح - '+k+'</small></div>'; }).join('');
       document.getElementById('totCount').textContent = 'عدد الحوالات: '+filtered.length+' - الأرباح بس حوالة بنفس العملة وربحها مو صفر';
       var tbody = document.getElementById('profitList');
-      if(!filtered.length){ tbody.innerHTML = '<tr><td colspan="5" style="color:#94a3b8">لا يوجد أرباح بعد</td></tr>'; return; }
+      if(!filtered.length){ tbody.innerHTML = '<tr><td colspan="6" style="color:#94a3b8">لا يوجد أرباح بعد</td></tr>'; return; }
       filtered.sort(function(a,b){ return Number(b.moveNo)-Number(a.moveNo); });
       tbody.innerHTML = filtered.map(function(r){
-        return '<tr><td>'+r.moveNo+'</td><td>'+(r.date||'').substring(0,10)+'</td><td>'+r.bayan+'</td><td>'+getCurLabel(r.currency)+'</td><td style="font-weight:700;color:#15803d">'+r.profit.toLocaleString()+'</td></tr>';
+        return '<tr><td>'+r.moveNo+'</td><td>'+(r.date||'').substring(0,10)+'</td><td>'+r.bayan+'</td><td>'+getCurLabel(r.currency)+'</td><td style="font-weight:700;color:#15803d">'+r.profit.toLocaleString()+'</td><td class="enteredCell">'+(r.enteredBy||'مدير')+'</td></tr>';
       }).join('');
     }
     function init(){
