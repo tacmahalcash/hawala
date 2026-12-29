@@ -176,6 +176,13 @@ async function needPay(user){
     return false;
   }catch(e){ return true; }
 }
+async function tryEmployeeLogin(email, pass){
+  try{
+    const { data: emp } = await supabaseClient.from('team_members').select('*').eq('email', email.toLowerCase()).eq('password', pass).eq('is_active', true).maybeSingle();
+    if(!emp) return null;
+    return emp;
+  }catch(e){ return null; }
+}
 function showPayMsg(){
   return askConfirm('اشتراكك منتهي - بدك تروح عالدفع؟', 'دفع');
 }
@@ -210,6 +217,13 @@ function showPayMsg(){
 async function checkAlreadyLogged(){
   try{
     if(localStorage.getItem('justLoggedOut')){ localStorage.removeItem('justLoggedOut'); return; }
+    var empSession=null;
+    try{ empSession=JSON.parse(localStorage.getItem('sb_session')||'null'); }catch(e){}
+    if(empSession && empSession.is_employee && empSession.user){
+      if(await needPay(empSession.user)){ localStorage.setItem('sb_sub_ok','0'); location.replace('admin.html?app='+APP); }
+      else { localStorage.setItem('sb_sub_ok','1'); location.replace('index.html'); }
+      return;
+    }
     if(window.supabaseClient){
       const { data } = await supabaseClient.auth.getSession();
       if(data.session){
@@ -236,8 +250,28 @@ async function doLogin(){
   btn.innerText='جاري الدخول...'; btn.disabled=true;
   try{
     const { data, error } = await supabaseClient.auth.signInWithPassword({ email: email, password: pass });
-    if(error){ msg.style.display='block'; msg.innerText='الإيميل أو كلمة السر غلط'; btn.innerText='دخول'; btn.disabled=false; return; }
+    if(error){
+      var emp = await tryEmployeeLogin(email, pass);
+      if(!emp){ msg.style.display='block'; msg.innerText='الإيميل أو كلمة السر غلط'; btn.innerText='دخول'; btn.disabled=false; return; }
+      var ownerUser = { id: emp.owner_id, email: email };
+      if(await needPay(ownerUser)){
+        msg.style.display='block'; msg.innerText='اشتراك صاحب الشغل منتهي';
+        btn.innerText='دخول'; btn.disabled=false; return;
+      }
+      var prof = null;
+      try{ const { data: p } = await supabaseClient.from('profiles').select('username,user_number').eq('id', emp.owner_id).maybeSingle(); prof = p; }catch(e){}
+      saveSession({ access_token: SUPABASE_KEY, is_employee:true, employee_id: emp.id, employee_name: emp.name, employee_role: emp.role, user: ownerUser });
+      localStorage.setItem('currentUser', prof && prof.username ? prof.username : (emp.name||''));
+      if(prof && prof.user_number) localStorage.setItem('currentUserNumber', prof.user_number);
+      localStorage.setItem('employeeName', emp.name||'');
+      localStorage.setItem('employeeRole', emp.role||'employee');
+      try{ localStorage.removeItem('justLoggedOut'); sessionStorage.setItem('appStarted','1'); }catch(e){}
+      localStorage.setItem('sb_sub_ok','1');
+      location.replace('index.html');
+      return;
+    }
     saveSession(data.session);
+    localStorage.removeItem('employeeName'); localStorage.removeItem('employeeRole');
     const user = data.user || data.session?.user;
     const fallback = user?.user_metadata?.username || user?.user_metadata?.display_name || localStorage.getItem('username_' + email) || email.split('@')[0];
     await ensureProfile(user, fallback, true);

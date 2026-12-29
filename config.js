@@ -103,8 +103,15 @@ async function checkSub(first){
     var page = location.pathname.split('/').pop().toLowerCase();
     if(page==="" || page==="login.html" || page==="admin.html") return;
     if(first) document.documentElement.style.visibility='hidden';
-    var res = await supabaseClient.auth.getUser();
-    var user = res.data ? res.data.user : null;
+    var empSession=null;
+    try{ empSession=JSON.parse(localStorage.getItem('sb_session')||'null'); }catch(e){}
+    var user=null;
+    if(empSession && empSession.is_employee && empSession.user){
+      user=empSession.user;
+    } else {
+      var res = await supabaseClient.auth.getUser();
+      user = res.data ? res.data.user : null;
+    }
     if(!user){ location.replace('login.html'); return; }
     var em = (user.email||'').toLowerCase().trim();
     if(em===ADMIN_EMAIL){

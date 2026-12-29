@@ -93,7 +93,9 @@ label{font-weight:bold;font-size:15px;display:block;margin-top:8px}
 <script>
 var editingId = null;
 var currentApp = new URLSearchParams(location.search).get('app')==='daftar' ? 'daftar' : 'hawalat';
-async function getOwner(){ var r = await supabaseClient.auth.getUser(); return r.data && r.data.user ? r.data.user.id : null; }
+async function getOwnerUser(){ var r = await supabaseClient.auth.getUser(); return r.data && r.data.user ? r.data.user : null; }
+async function getOwner(){ var u = await getOwnerUser(); return u ? u.id : null; }
+function isAdmin(u){ return u && (u.email||'').toLowerCase().trim()===ADMIN_EMAIL; }
 function getMaxTotal(sub){
   if(!sub) return 1;
   if(sub.plan && sub.plan.indexOf('_x')>-1) return parseInt(sub.plan.split('_x')[1])||1;
@@ -108,6 +110,8 @@ async function getSub(ownerId){
 async function getLimitInfo(ownerId){
   var countRes = await supabaseClient.from('team_members').select('id').eq('owner_id',ownerId).eq('is_active',true);
   var current = countRes.data ? countRes.data.length : 0;
+  var u = await getOwnerUser();
+  if(isAdmin(u)) return {current:current, maxTotal:'ادمن 👑', allowed:9999};
   var maxTotal = getMaxTotal(await getSub(ownerId));
   var allowed=Math.max(0,maxTotal-1);
   return {current:current, maxTotal:maxTotal, allowed:allowed};
@@ -132,8 +136,9 @@ async function load(){
       return '<tr><td><b>'+(x.name||'')+'</b></td><td>'+(x.email||'')+'</td><td>'+roleTxt+'</td><td><button class="icon-btn" onclick="editEmp(\''+x.id+'\',\''+(x.name||'').replace(/\'/g,"")+'\',\''+(x.email||'')+'\',\''+(x.role||'employee')+'\')">✏️</button><button class="icon-btn" onclick="delEmp(\''+x.id+'\')">🗑️</button></td></tr>';
     }).join('');
   }
-  var maxTotal = getMaxTotal(await getSub(ownerId));
-  document.getElementById('subBox').innerHTML = 'اشتراكك: <b>'+maxTotal+'</b> - مسموح موظفين: <b>'+Math.max(0,maxTotal-1)+'</b> - عندك هلق: <b>'+rows.length+'</b>';
+  var info = await getLimitInfo(ownerId);
+  var allowedTxt = info.allowed>=9999 ? 'مفتوح ♾️' : info.allowed;
+  document.getElementById('subBox').innerHTML = 'اشتراكك: <b>'+info.maxTotal+'</b> - مسموح موظفين: <b>'+allowedTxt+'</b> - عندك هلق: <b>'+rows.length+'</b>';
 }
 function editEmp(id,name,email,role){ editingId=id; document.getElementById('modalTitle').innerText='✏️ تعديل موظف'; document.getElementById('empName').value=name; document.getElementById('empEmail').value=email; document.getElementById('empRole').value=role||'employee'; document.getElementById('empPass').value=''; document.getElementById('empPass').placeholder='اتركها فاضية اذا ما بدك تغيرها'; document.getElementById('mainBtn').innerText='💾 حفظ التعديل'; document.getElementById('modal').classList.add('open'); }
 async function saveEmployee(){
@@ -152,7 +157,7 @@ async function saveEmployee(){
   var info = await getLimitInfo(ownerId);
   if(info.current>=info.allowed){ await showWarnMsg('وصلت لحد الموظفين بحزمة اشتراكك'); return; }
   var ins = await supabaseClient.from('team_members').insert([{owner_id:ownerId,name:name,email:email,password:pass,role:role,is_active:true}]);
-  if(ins.error){ await showWarnMsg('ما انضاف الموظف'); return; }
+  if(ins.error){ await showWarnMsg('ما انضاف: '+ins.error.message); return; }
   closeModal(); load();
   await showCheck();
 }
