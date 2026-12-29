@@ -1,8 +1,67 @@
-// header.js - مركزي - غير اللون هون بس - بتتغير كل الصفحات
 var HEADER_COLOR = '#0F766E';
 var DAFTAR_URL = '../daftar/';
 var HAWALAT_URL = '../hawala/';
 var ADMIN_EMAIL = 'anwar.abrash@gmail.com';
+
+// ===== صيغة مطابقة الواتساب =====
+function waGreeting(){ return localStorage.getItem('wa_greeting') || 'السلام عليكم'; }
+function waClosing(){ return localStorage.getItem('wa_closing') || 'لكم التقدير والاحترام'; }
+function waDateTime(){
+  var d=new Date(), p=function(n){return String(n).padStart(2,'0');};
+  return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
+}
+// amount: موجب = لنا ، سالب = لكم
+function buildWhatsAppMatch(o){
+  o=o||{};
+  var company=o.company||localStorage.getItem('currentUser')||'';
+  var amount=Number(o.amount||0);
+  var dir=o.direction||(amount>=0?'لنا':'لكم');
+  var lines=[];
+  if(company) lines.push(company);
+  lines.push(waGreeting()+(o.accountName?' '+o.accountName:''));
+  lines.push('مطابقة بتاريخ '+waDateTime());
+  lines.push(dir+': '+Math.abs(amount).toLocaleString('en-US')+(o.currency?' '+o.currency:''));
+  if(waClosing()) lines.push(waClosing());
+  return lines.join('\n');
+}
+function sendWhatsAppMatch(phone,o){
+  var msg=buildWhatsAppMatch(o);
+  var num=String(phone||'').replace(/[^\d]/g,'');
+  var url=num ? 'https://wa.me/'+num+'?text='+encodeURIComponent(msg)
+              : 'https://wa.me/?text='+encodeURIComponent(msg);
+  window.open(url,'_blank');
+}
+function openWaFormula(){
+  var old=document.getElementById('waFormulaBox'); if(old) old.remove();
+  var box=document.createElement('div');
+  box.id='waFormulaBox';
+  box.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:10002;display:flex;align-items:center;justify-content:center;direction:rtl';
+  box.innerHTML='<div style="background:#fff;width:92vw;max-width:400px;border-radius:16px;padding:18px;box-sizing:border-box">'
+    +'<div style="font-size:20px;font-weight:900;margin-bottom:12px">صيغة المطابقة</div>'
+    +'<label style="font-weight:bold">التحية</label>'
+    +'<input id="waGreetingInput" style="width:100%;padding:12px;margin:6px 0 14px;border:1px solid #ccc;border-radius:10px;font-size:17px;box-sizing:border-box">'
+    +'<label style="font-weight:bold">القفلة</label>'
+    +'<input id="waClosingInput" style="width:100%;padding:12px;margin:6px 0 14px;border:1px solid #ccc;border-radius:10px;font-size:17px;box-sizing:border-box">'
+    +'<div style="background:#f1f5f9;border-radius:10px;padding:12px;white-space:pre-line;margin-bottom:14px" id="waPreview"></div>'
+    +'<button id="waSaveBtn" style="width:100%;padding:13px;border:none;border-radius:10px;background:'+HEADER_COLOR+';color:#fff;font-size:18px;font-weight:900;cursor:pointer">حفظ</button>'
+    +'<button id="waCancelBtn" style="width:100%;padding:11px;border:none;border-radius:10px;background:#eee;font-size:17px;font-weight:bold;cursor:pointer;margin-top:8px">إلغاء</button>'
+    +'</div>';
+  document.body.appendChild(box);
+  var g=document.getElementById('waGreetingInput'), c=document.getElementById('waClosingInput');
+  g.value=waGreeting(); c.value=waClosing();
+  function preview(){
+    localStorage.setItem('wa_greeting',g.value.trim());
+    localStorage.setItem('wa_closing',c.value.trim());
+    document.getElementById('waPreview').textContent=
+      buildWhatsAppMatch({accountName:'أخي محمد',amount:500,currency:'دولار'});
+  }
+  g.oninput=preview; c.oninput=preview; preview();
+  document.getElementById('waSaveBtn').onclick=function(){ preview(); box.remove(); };
+  document.getElementById('waCancelBtn').onclick=function(){ box.remove(); };
+  box.onclick=function(e){ if(e.target===box) box.remove(); };
+}
+// ===== نهاية صيغة الواتساب =====
+
 (function(){
   var css = ""
     + "body{padding-top:60px!important;padding-bottom:50px!important}"
@@ -104,7 +163,7 @@ var ADMIN_EMAIL = 'anwar.abrash@gmail.com';
       if(!holder) return false;
       if(holder.getAttribute('data-built')==='1' && document.getElementById('adminLinkBtn')) return true;
       holder.setAttribute('data-built','1');
-      holder.innerHTML='<div class="topBar"><span class="userName"><span id="headerUserName">...</span><span class="userIdBadge" id="headerUserId"></span><button id="adminLinkBtn" class="adminBtn">⋮</button></span><div id="menuBox" class="menuBox"><div onclick="location.href=\'currencies.html\'">العملات</div><div onclick="location.href=\'add-employee.html\'"> اضافة موظف</div><div onclick="location.href=\'reset-password.html\'">تغيير كلمة السر</div><div onclick="location.href=\'admin.html\'">حزمة الاشتراك</div></div><span id="topDate"></span><span style="display:flex;align-items:center;gap:6px;flex:none"><button id="daftarGoBtn" title="الانتقال للدفتر" style="display:none" onclick="location.href=DAFTAR_URL">📒</button><button class="logoutBtn" onclick="logout()"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round"><path d="M12 2.5 L12 9.5" stroke="#1e293b" stroke-width="2.6"/><path d="M18.2 6.2 A8 8 0 1 1 5.8 6.2" stroke="#dc2626" stroke-width="2.6"/></svg></button></span></div>';
+      holder.innerHTML='<div class="topBar"><span class="userName"><span id="headerUserName">...</span><span class="userIdBadge" id="headerUserId"></span><button id="adminLinkBtn" class="adminBtn">⋮</button></span><div id="menuBox" class="menuBox"><div onclick="location.href=\'currencies.html\'">العملات</div><div onclick="openWaFormula()">صيغة المطابقة</div><div onclick="location.href=\'add-employee.html\'"> اضافة موظف</div><div onclick="location.href=\'reset-password.html\'">تغيير كلمة السر</div><div onclick="location.href=\'admin.html\'">حزمة الاشتراك</div></div><span id="topDate"></span><span style="display:flex;align-items:center;gap:6px;flex:none"><button id="daftarGoBtn" title="الانتقال للدفتر" style="display:none" onclick="location.href=DAFTAR_URL">📒</button><button class="logoutBtn" onclick="logout()"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round"><path d="M12 2.5 L12 9.5" stroke="#1e293b" stroke-width="2.6"/><path d="M18.2 6.2 A8 8 0 1 1 5.8 6.2" stroke="#dc2626" stroke-width="2.6"/></svg></button></span></div>';
       showName();
       if(isEmployeeHere()){
         var _mbox=document.getElementById('menuBox');
