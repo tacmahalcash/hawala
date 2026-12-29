@@ -160,9 +160,9 @@ async function shareWhatsApp(){
   var sums=getSums(allTrans.filter(function(t){return!isCancelled(t);}));
   var company=localStorage.getItem('currentUser')||getOwnerName();
   var evalCurr=waEvalCurr();
-  var lines=[waGreeting(),'','🔸🔸🔸 '+company+' 🔸🔸🔸','','⚖️⚖️⚖️ مطابقة رصيد ⚖️⚖️⚖️','',
+  var lines=[waGreeting(),'','🔸 '+company+' 🔸','','⚖️ مطابقة رصيد ⚖️','',
     'الحساب ( '+(currentClient.name||'')+' )','','*تاريخ المطابقة📆*','',waDateTime(),'',
-    '💎💎💎💎💎💎💎💎💎💎💎',''];
+    '💎💎💎💎💎💎💎',''];
   var totalEval=0,missingRate=false;
   Object.keys(sums).forEach(function(c){
     var net=sums[c].in-sums[c].out;
@@ -175,7 +175,7 @@ async function shareWhatsApp(){
   var totalDir=totalEval===0?'خالص':totalEval>0?'دائن علينا':'مدين لنا';
   lines.push('🔶 الرصيد المقوم 🔶','',
     '*《 '+getCurLabel(evalCurr)+' '+Math.abs(totalEval).toLocaleString('en-US',{maximumFractionDigits:2})+' '+totalDir+' 》💲*','',
-    '💎💎💎💎💎💎💎💎💎💎💎','','*'+waClosing()+'*');
+    '💎💎💎💎💎💎💎','','*'+waClosing()+'*');
   if(missingRate)lines.push('','⚠️ في عملة ما إلها سعر سوق، ما انحسبت بالمقوم');
   var msg=lines.join('\n');
   try{if(navigator.share){await navigator.share({title:'مطابقة حساب',text:msg});return;}}catch(e){}

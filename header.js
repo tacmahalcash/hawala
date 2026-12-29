@@ -43,15 +43,15 @@ function buildWhatsAppMatch(o){
   var cur=o.currency||'دولار';
   var line=cur+' '+Math.abs(amount).toLocaleString('en-US')+' '+dir;
   return [waGreeting(),'',
-    '🔸🔸🔸 '+company+' 🔸🔸🔸','',
-    '⚖️⚖️⚖️ مطابقة رصيد ⚖️⚖️⚖️','',
+    '🔸 '+company+' 🔸','',
+    '⚖️ مطابقة رصيد ⚖️','',
     'الحساب ( '+(o.accountName||'')+' )','',
     '*تاريخ المطابقة📆*','',waDateTime(),'',
-    '💎💎💎💎💎💎💎💎💎💎💎','',
+    '💎💎💎💎💎💎💎','',
     '*'+waFlag(o.currencyCode||'USD')+line+'*','',
     '🔶 الرصيد المقوم 🔶','',
     '*《 '+line+' 》💲*','',
-    '💎💎💎💎💎💎💎💎💎💎💎','',
+    '💎💎💎💎💎💎💎','',
     '*'+waClosing()+'*'].join('\n');
 }
 function sendWhatsAppMatch(phone,o){
