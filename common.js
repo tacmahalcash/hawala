@@ -86,13 +86,14 @@ function getBalForList(list,curr){var bal=0;list.forEach(function(t){if(isCancel
   };
 })();
 // --- النسخة الجديدة فقط ---
-var _tblTimer=null,_tblBusy=false,_tblPending=false,_currTimer=null;
+var _tblTimer=null,_tblBusy=false,_tblPending=false,_currTimer=null,_tblPulledOk=false;
 sbDirty=true;
 function _markEdit(){try{localStorage.setItem('tbl_last_edit',String(Date.now()))}catch(e){}}
 function _recentEdit(){return Date.now()-Number(localStorage.getItem('tbl_last_edit')||0)<6000}
 function _tblRows(arr,isTx){
   return arr.filter(function(x){return /^[0-9]+$/.test(String(x.id))}).map(function(x){
-    var o={owner_id:SB_UID,id:Number(x.id),data:[STRIPPED]
+    var o={owner_id:SB_UID,id:Number(x.id)};
+    o.data=[STRIPPED]
     o['updated_at']=new Date().toISOString();
     if(isTx){
       o.client_id=/^[0-9]+$/.test(String(x.client_id))?Number(x.client_id):null;
@@ -104,11 +105,12 @@ function _tblRows(arr,isTx){
 async function _tblSync(){
   if(!SB_UID)return;
   if(_tblBusy){_tblPending=true;return}
+  var cs=_tblRows(_get('local_clients',[]),false);
+  var ts=_tblRows(_get('local_transactions',[]),true);
+  if(!cs.length&&!ts.length&&!_tblPulledOk)return;
   _tblBusy=true;
   try{
     var h=sbHeaders2();h['Prefer']='resolution=merge-duplicates';
-    var cs=_tblRows(_get('local_clients',[]),false);
-    var ts=_tblRows(_get('local_transactions',[]),true);
     if(cs.length)await fetch(SB_URL+'/rest/v1/hawala_clients?on_conflict=owner_id,id',{method:'POST',headers:h,keepalive:true,body:JSON.stringify(cs)});
     if(ts.length)await fetch(SB_URL+'/rest/v1/hawala_transactions?on_conflict=owner_id,id',{method:'POST',headers:h,keepalive:true,body:JSON.stringify(ts)});
     await fetch(SB_URL+'/rest/v1/hawala_clients?owner_id=eq.'+SB_UID+(cs.length?'&id=not.in.('+cs.map(function(c){return c.id}).join(',')+')':''),{method:'DELETE',headers:sbHeaders2(),keepalive:true});
@@ -140,7 +142,21 @@ async function _tblPull(){
     var clients=(await r1.json()).map(function(x){return x.data});
     var txs=(await r2.json()).map(function(x){return x.data});
     var currs=r3.ok?await r3.json():[];
-    if(!clients.length&&!txs.length&&(_get('local_clients',[]).length||_get('local_transactions',[]).length)){_tblSync();_currSync();return}
+    _tblPulledOk=true;
+    if(!clients.length&&!txs.length){
+      if(_get('local_clients',[]).length||_get('local_transactions',[]).length){_tblSync();_currSync();return}
+      var rb=await fetch(SB_URL+'/rest/v1/hawala_data?id=eq.'+SB_UID+'&select=data',{headers:h,cache:'no-store'});
+      if(rb.ok){
+        var rowsb=await rb.json(),d=rowsb&&rowsb[0]&&rowsb[0].data;
+        if(d&&((d.clients&&d.clients.length)||(d.transactions&&d.transactions.length))){
+          if(Array.isArray(d.clients))_origSet('local_clients',d.clients);
+          if(Array.isArray(d.transactions)){_origSet('local_transactions',d.transactions);_origSet('transactions',d.transactions)}
+          await _tblSync();
+          location.reload();
+          return;
+        }
+      }
+    }
     if(!currs.length&&sbNormCurr(_get('my_currencies',null)))_currSync();
     var changed=false;
     if(JSON.stringify(clients)!==JSON.stringify(_get('local_clients',[]))){_origSet('local_clients',clients);changed=true}
@@ -178,15 +194,16 @@ setInterval(_tblPull,4000);
       if(r.status===401&&await sbRefresh())return heartbeat();
       if(!r.ok)return;
       var rows=await r.json(),s=rows&&rows[0];
-      var fresh=s&&(Date.now()-new Date(s.last_seen).getTime()<20000);
+      var fresh=s&&(Date.now()-new Date(s.last_seen).getTime()<70000);
       if(fresh&&s.device_id!==deviceId){lockDevice();return}
       var h=sbHeaders2();h['Prefer']='resolution=merge-duplicates';
       await fetch(SB_URL+'/rest/v1/active_sessions?on_conflict=user_id',{method:'POST',headers:h,body:JSON.stringify({user_id:SB_UID,device_id:deviceId,last_seen:new Date().toISOString()})});
     }catch(e){}
   }
   heartbeat();
-  setInterval(heartbeat,8000);
+  setInterval(heartbeat,5000);
   window.addEventListener('online',heartbeat);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)heartbeat()});
 })();
 // ===== فحص الاتصال =====
 (function(){
