@@ -335,3 +335,49 @@ setInterval(_tblPull,4000);
     setInterval(hideMenu2,700);
   }
 })();
+// ===== إصلاح الحذف + قائمة الموظف =====
+(function(){
+  function rows(arr,isTx){
+    return arr.filter(function(x){return /^[0-9]+$/.test(String(x.id))}).map(function(x){
+      var o={owner_id:SB_UID,id:Number(x.id),data:x};
+      o['updated'+'_at']=new Date().toISOString();
+      if(isTx){
+        o.client_id=/^[0-9]+$/.test(String(x.client_id))?Number(x.client_id):null;
+        o.move_no=String(x.moveNo||x.move_no||'');
+      }
+      return o;
+    });
+  }
+  _tblSync=async function(){
+    if(!SB_UID)return;
+    try{
+      var h=sbHeaders2();h['Prefer']='resolution=merge-duplicates';
+      var cs=rows(_get('local_clients',[]),false);
+      var ts=rows(_get('local_transactions',[]),true);
+      if(cs.length)await fetch(SB_URL+'/rest/v1/hawala_clients?on_conflict=owner_id,id',{method:'POST',headers:h,keepalive:true,body:JSON.stringify(cs)});
+      if(ts.length)await fetch(SB_URL+'/rest/v1/hawala_transactions?on_conflict=owner_id,id',{method:'POST',headers:h,keepalive:true,body:JSON.stringify(ts)});
+      await fetch(SB_URL+'/rest/v1/hawala_clients?owner_id=eq.'+SB_UID+(cs.length?'&id=not.in.('+cs.map(function(c){return c.id}).join(',')+')':''),{method:'DELETE',headers:sbHeaders2(),keepalive:true});
+      await fetch(SB_URL+'/rest/v1/hawala_transactions?owner_id=eq.'+SB_UID+(ts.length?'&id=not.in.('+ts.map(function(t){return t.id}).join(',')+')':''),{method:'DELETE',headers:sbHeaders2(),keepalive:true});
+    }catch(e){}
+  };
+
+  var isEmp=!!(sbSession&&(sbSession.is_employee||sbSession.employee_name));
+  if(!isEmp)return;
+  var hideTexts=['إضافة موظف','اضافة موظف','تغيير كلمة','حزمة الاشتراك','الاشتراك'];
+  function hideIn(doc){
+    if(!doc)return;
+    doc.querySelectorAll('a,button,li').forEach(function(el){
+      var t=(el.innerText||'').trim();
+      if(!t||t.length>40)return;
+      if(hideTexts.some(function(x){return t.indexOf(x)>-1}))el.style.display='none';
+    });
+  }
+  function hideAll(){
+    hideIn(document);
+    try{hideIn(window.parent.document)}catch(e){}
+    try{hideIn(window.top.document)}catch(e){}
+  }
+  hideAll();
+  document.addEventListener('DOMContentLoaded',hideAll);
+  setInterval(hideAll,700);
+})();
