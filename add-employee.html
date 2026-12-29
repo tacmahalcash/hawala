@@ -92,13 +92,23 @@ label{font-weight:bold;font-size:15px;display:block;margin-top:8px}
 
 <script>
 var editingId = null;
+var currentApp = new URLSearchParams(location.search).get('app')==='daftar' ? 'daftar' : 'hawalat';
 async function getOwner(){ var r = await supabaseClient.auth.getUser(); return r.data && r.data.user ? r.data.user.id : null; }
-
+function getMaxTotal(sub){
+  if(!sub) return 1;
+  if(sub.plan && sub.plan.indexOf('_x')>-1) return parseInt(sub.plan.split('_x')[1])||1;
+  if(sub.max_users) return sub.max_users;
+  if(sub.subscribers) return sub.subscribers;
+  return 1;
+}
+async function getSub(ownerId){
+  var subRes = await supabaseClient.from('subscriptions').select('*').eq('user_id',ownerId).eq('app',currentApp).order('created_at',{ascending:false}).limit(1).maybeSingle();
+  return subRes.data;
+}
 async function getLimitInfo(ownerId){
   var countRes = await supabaseClient.from('team_members').select('id').eq('owner_id',ownerId).eq('is_active',true);
   var current = countRes.data ? countRes.data.length : 0;
-  var subRes = await supabaseClient.from('subscriptions').select('*').eq('user_id',ownerId).order('created_at',{ascending:false}).limit(1).maybeSingle();
-  var maxTotal=2; if(subRes.data){ if(subRes.data.max_users) maxTotal=subRes.data.max_users; else if(subRes.data.subscribers) maxTotal=subRes.data.subscribers; }
+  var maxTotal = getMaxTotal(await getSub(ownerId));
   var allowed=Math.max(0,maxTotal-1);
   return {current:current, maxTotal:maxTotal, allowed:allowed};
 }
@@ -122,9 +132,7 @@ async function load(){
       return '<tr><td><b>'+(x.name||'')+'</b></td><td>'+(x.email||'')+'</td><td>'+roleTxt+'</td><td><button class="icon-btn" onclick="editEmp(\''+x.id+'\',\''+(x.name||'').replace(/\'/g,"")+'\',\''+(x.email||'')+'\',\''+(x.role||'employee')+'\')">✏️</button><button class="icon-btn" onclick="delEmp(\''+x.id+'\')">🗑️</button></td></tr>';
     }).join('');
   }
-  var subRes = await supabaseClient.from('subscriptions').select('*').eq('user_id',ownerId).order('created_at',{ascending:false}).limit(1).maybeSingle();
-  var maxTotal = 2;
-  if(subRes.data){ if(subRes.data.max_users) maxTotal=subRes.data.max_users; else if(subRes.data.subscribers) maxTotal=subRes.data.subscribers; }
+  var maxTotal = getMaxTotal(await getSub(ownerId));
   document.getElementById('subBox').innerHTML = 'اشتراكك: <b>'+maxTotal+'</b> - مسموح موظفين: <b>'+Math.max(0,maxTotal-1)+'</b> - عندك هلق: <b>'+rows.length+'</b>';
 }
 function editEmp(id,name,email,role){ editingId=id; document.getElementById('modalTitle').innerText='✏️ تعديل موظف'; document.getElementById('empName').value=name; document.getElementById('empEmail').value=email; document.getElementById('empRole').value=role||'employee'; document.getElementById('empPass').value=''; document.getElementById('empPass').placeholder='اتركها فاضية اذا ما بدك تغيرها'; document.getElementById('mainBtn').innerText='💾 حفظ التعديل'; document.getElementById('modal').classList.add('open'); }
