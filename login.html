@@ -152,18 +152,6 @@ async function ensureProfile(user, fallbackName, register){
   if(fallbackName) saveUsername(fallbackName, user.email);
   return null;
 }
-async function loadProfile(email, fallbackName){
-  try{
-    const { data } = await supabaseClient.from('profiles').select('username, user_number').eq('email', email).single();
-    if(data){
-      if(data.username) saveUsername(data.username, email);
-      if(data.user_number) localStorage.setItem('currentUserNumber', data.user_number);
-      return data;
-    }
-  }catch(e){}
-  if(fallbackName) saveUsername(fallbackName, email);
-  return null;
-}
 async function needPay(user){
   if(!user) return false;
   if((user.email||'').toLowerCase().trim() === ADMIN_EMAIL) return false;
@@ -183,8 +171,11 @@ async function tryEmployeeLogin(email, pass){
     return data[0];
   }catch(e){ return null; }
 }
-function showPayMsg(){
-  return askConfirm('اشتراكك منتهي - بدك تروح عالدفع؟', 'دفع');
+function empNeedPay(emp){
+  if((emp.owner_email||'').toLowerCase().trim() === ADMIN_EMAIL) return false;
+  if(!emp.sub_status || emp.sub_status !== 'active') return true;
+  if(emp.sub_plan && !String(emp.sub_plan).includes('lifetime') && emp.sub_end && emp.sub_end < new Date().toISOString().substring(0,10)) return true;
+  return false;
 }
 (async function handleEmailLink(){
   try{
@@ -200,7 +191,6 @@ function showPayMsg(){
         res = await supabaseClient.auth.verifyOtp({ token_hash: token_hash, type: type });
       } else if(code){
         res = await supabaseClient.auth.exchangeCodeForSession(code);
-      } else if(access_token){
       }
       if(!res.error){
         window.history.replaceState({}, '', 'login.html');
@@ -220,8 +210,8 @@ async function checkAlreadyLogged(){
     var empSession=null;
     try{ empSession=JSON.parse(localStorage.getItem('sb_session')||'null'); }catch(e){}
     if(empSession && empSession.is_employee && empSession.user){
-      if(await needPay(empSession.user)){ localStorage.setItem('sb_sub_ok','0'); location.replace('admin.html?app='+APP); }
-      else { localStorage.setItem('sb_sub_ok','1'); location.replace('index.html'); }
+      localStorage.setItem('sb_sub_ok','1');
+      location.replace('index.html');
       return;
     }
     if(window.supabaseClient){
@@ -253,16 +243,13 @@ async function doLogin(){
     if(error){
       var emp = await tryEmployeeLogin(email, pass);
       if(!emp){ msg.style.display='block'; msg.innerText='الإيميل أو كلمة السر غلط'; btn.innerText='دخول'; btn.disabled=false; return; }
-      var ownerUser = { id: emp.owner_id, email: email };
-      if(await needPay(ownerUser)){
+      if(empNeedPay(emp)){
         msg.style.display='block'; msg.innerText='اشتراك صاحب الشغل منتهي';
         btn.innerText='دخول'; btn.disabled=false; return;
       }
-      var prof = null;
-      try{ const { data: p } = await supabaseClient.from('profiles').select('username,user_number').eq('id', emp.owner_id).maybeSingle(); prof = p; }catch(e){}
+      var ownerUser = { id: emp.owner_id, email: emp.owner_email || email };
       saveSession({ access_token: SUPABASE_KEY, is_employee:true, employee_id: emp.id, employee_name: emp.name, employee_role: emp.role, user: ownerUser });
-      localStorage.setItem('currentUser', prof && prof.username ? prof.username : (emp.name||''));
-      if(prof && prof.user_number) localStorage.setItem('currentUserNumber', prof.user_number);
+      localStorage.setItem('currentUser', emp.name||'');
       localStorage.setItem('employeeName', emp.name||'');
       localStorage.setItem('employeeRole', emp.role||'employee');
       try{ localStorage.removeItem('justLoggedOut'); sessionStorage.setItem('appStarted','1'); }catch(e){}
