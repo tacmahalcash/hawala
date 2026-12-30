@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>العملات</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
 html,body{overflow-x:hidden;max-width:100%}
@@ -46,158 +45,29 @@ input[type=checkbox]{width:22px;height:22px;accent-color:#0f766e;cursor:pointer;
 
 <div id="footer"></div>
 <script src="footer.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase.js"></script>
 <script src="common.js"></script>
 
 <script>
-var supabaseClient = supabase.createClient('https://gocewbarhwxkfhlahycg.supabase.co','sb_publishable_hVgnRgyBE9w1918CLcg5DQ_7v5ceTyG');
-var ALL = [
-  {group:'عملات عربية', name:'ليرة سورية', code:'SYP'},
-  {group:'عملات عربية', name:'ليرة تركية', code:'TRY'},
-  {group:'عملات عربية', name:'دينار أردني', code:'JOD'},
-  {group:'عملات عربية', name:'ريال سعودي', code:'SAR'},
-  {group:'عملات عربية', name:'درهم اماراتي', code:'AED'},
-  {group:'عملات عربية', name:'ريال قطري', code:'QAR'},
-  {group:'عملات عربية', name:'دينار كويتي', code:'KWD'},
-  {group:'عملات عربية', name:'دينار بحريني', code:'BHD'},
-  {group:'عملات عربية', name:'ريال عماني', code:'OMR'},
-  {group:'عملات عربية', name:'جنيه مصري', code:'EGP'},
-  {group:'عملات عربية', name:'دينار عراقي', code:'IQD'},
-  {group:'عملات عربية', name:'ليرة لبنانية', code:'LBP'},
-  {group:'عملات عربية', name:'درهم مغربي', code:'MAD'},
-  {group:'عملات عربية', name:'دينار جزائري', code:'DZD'},
-  {group:'عملات عربية', name:'دينار تونسي', code:'TND'},
-  {group:'عملات عربية', name:'دينار ليبي', code:'LYD'},
-  {group:'عملات عربية', name:'جنيه سوداني', code:'SDG'},
-  {group:'عملات عربية', name:'ريال يمني', code:'YER'},
-  {group:'عملات عربية', name:'شيكل فلسطيني', code:'ILS'},
-  {group:'عملات عربية', name:'أوقية موريتانية', code:'MRU'},
-  {group:'عملات عربية', name:'شلن صومالي', code:'SOS'},
-  {group:'عملات عربية', name:'فرنك جيبوتي', code:'DJF'},
-  {group:'عملات عربية', name:'فرنك قمري', code:'KMF'},
-  {group:'عملات اوروبية', name:'يورو', code:'EUR'},
-  {group:'عملات اوروبية', name:'جنيه استرليني', code:'GBP'},
-  {group:'عملات اوروبية', name:'فرنك سويسري', code:'CHF'},
-  {group:'عملات اوروبية', name:'كرونة سويدية', code:'SEK'},
-  {group:'عملات اوروبية', name:'كرونة نرويجية', code:'NOK'},
-  {group:'عملات اوروبية', name:'كرونة دنماركية', code:'DKK'},
-  {group:'عملات اوروبية', name:'زلوتي بولندي', code:'PLN'},
-  {group:'عملات اوروبية', name:'كرونة تشيكية', code:'CZK'},
-  {group:'عملات اوروبية', name:'فورنت هنغاري', code:'HUF'},
-  {group:'عملات اوروبية', name:'ليو روماني', code:'RON'},
-  {group:'عملات اوروبية', name:'ليف بلغاري', code:'BGN'},
-  {group:'عملات اوروبية', name:'كونا كرواتية', code:'HRK'},
-  {group:'عملات اوروبية', name:'دينار صربي', code:'RSD'},
-  {group:'عملات اوروبية', name:'هريفنا أوكرانية', code:'UAH'},
-  {group:'عملات اوروبية', name:'روبل بيلاروسي', code:'BYN'},
-  {group:'عملات اوروبية', name:'ليك ألباني', code:'ALL'},
-  {group:'عملات اوروبية', name:'دينار مقدوني', code:'MKD'},
-  {group:'عملات اوروبية', name:'مارك بوسني', code:'BAM'},
-  {group:'عملات اوروبية', name:'كرونة آيسلندية', code:'ISK'},
-  {group:'عملات اسيوية وامريكية', name:'دولار أمريكي', code:'USD'},
-  {group:'عملات اسيوية وامريكية', name:'دولار كندي', code:'CAD'},
-  {group:'عملات اسيوية وامريكية', name:'دولار استرالي', code:'AUD'},
-  {group:'عملات اسيوية وامريكية', name:'ين ياباني', code:'JPY'},
-  {group:'عملات اسيوية وامريكية', name:'يوان صيني', code:'CNY'},
-  {group:'عملات اسيوية وامريكية', name:'وون كوري', code:'KRW'},
-  {group:'عملات اسيوية وامريكية', name:'روبية هندية', code:'INR'},
-  {group:'عملات اسيوية وامريكية', name:'روبل روسي', code:'RUB'},
-  {group:'عملات اسيوية وامريكية', name:'دولار نيوزيلندي', code:'NZD'},
-  {group:'عملات اسيوية وامريكية', name:'دولار سنغافوري', code:'SGD'},
-  {group:'عملات اسيوية وامريكية', name:'دولار هونغ كونغ', code:'HKD'},
-  {group:'عملات اسيوية وامريكية', name:'رينغيت ماليزي', code:'MYR'},
-  {group:'عملات اسيوية وامريكية', name:'روبية إندونيسية', code:'IDR'},
-  {group:'عملات اسيوية وامريكية', name:'بات تايلاندي', code:'THB'},
-  {group:'عملات اسيوية وامريكية', name:'بيزو فلبيني', code:'PHP'},
-  {group:'عملات اسيوية وامريكية', name:'دونغ فيتنامي', code:'VND'},
-  {group:'عملات اسيوية وامريكية', name:'روبية باكستانية', code:'PKR'},
-  {group:'عملات اسيوية وامريكية', name:'تاكا بنغلاديشي', code:'BDT'},
-  {group:'عملات اسيوية وامريكية', name:'روبية سريلانكية', code:'LKR'},
-  {group:'عملات اسيوية وامريكية', name:'أفغاني أفغانستاني', code:'AFN'},
-  {group:'عملات اسيوية وامريكية', name:'تومان إيراني', code:'IRR'},
-  {group:'عملات اسيوية وامريكية', name:'مانات أذربيجاني', code:'AZN'},
-  {group:'عملات اسيوية وامريكية', name:'لاري جورجي', code:'GEL'},
-  {group:'عملات اسيوية وامريكية', name:'درام أرميني', code:'AMD'},
-  {group:'عملات اسيوية وامريكية', name:'تينغي كازاخستاني', code:'KZT'},
-  {group:'عملات اسيوية وامريكية', name:'سوم أوزبكستاني', code:'UZS'},
-  {group:'عملات اسيوية وامريكية', name:'مانات تركمانستاني', code:'TMT'},
-  {group:'عملات اسيوية وامريكية', name:'سوم قيرغيزستاني', code:'KGS'},
-  {group:'عملات اسيوية وامريكية', name:'سوموني طاجيكستاني', code:'TJS'},
-  {group:'عملات اسيوية وامريكية', name:'بيزو مكسيكي', code:'MXN'},
-  {group:'عملات اسيوية وامريكية', name:'ريال برازيلي', code:'BRL'},
-  {group:'عملات اسيوية وامريكية', name:'بيزو أرجنتيني', code:'ARS'},
-  {group:'عملات اسيوية وامريكية', name:'بيزو تشيلي', code:'CLP'},
-  {group:'عملات اسيوية وامريكية', name:'بيزو كولومبي', code:'COP'},
-  {group:'عملات اسيوية وامريكية', name:'سول بيروفي', code:'PEN'},
-  {group:'عملات افريقية', name:'راند جنوب أفريقي', code:'ZAR'},
-  {group:'عملات افريقية', name:'نايرا نيجيرية', code:'NGN'},
-  {group:'عملات افريقية', name:'سيدي غاني', code:'GHS'},
-  {group:'عملات افريقية', name:'شلن كيني', code:'KES'},
-  {group:'عملات افريقية', name:'شلن تنزاني', code:'TZS'},
-  {group:'عملات افريقية', name:'شلن أوغندي', code:'UGX'},
-  {group:'عملات افريقية', name:'بير إثيوبي', code:'ETB'},
-  {group:'عملات افريقية', name:'فرنك غرب أفريقي', code:'XOF'},
-  {group:'عملات افريقية', name:'فرنك وسط أفريقي', code:'XAF'},
-  {group:'عملات افريقية', name:'كواشا زامبية', code:'ZMW'},
-  {group:'عملات افريقية', name:'متكال موزمبيقي', code:'MZN'},
-  {group:'عملات افريقية', name:'كوانزا أنغولية', code:'AOA'},
-  {group:'عملات رقمية', name:'تيثر - USDT', code:'USDT'},
-  {group:'عملات رقمية', name:'بيتكوين', code:'BTC'},
-  {group:'عملات رقمية', name:'ايثيريوم', code:'ETH'},
-  {group:'عملات رقمية', name:'يو اس دي كوين', code:'USDC'},
-  {group:'عملات رقمية', name:'بينانس كوين', code:'BNB'},
-  {group:'عملات رقمية', name:'ترون', code:'TRX'},
-  {group:'عملات رقمية', name:'سولانا', code:'SOL'},
-  {group:'عملات رقمية', name:'ريبل', code:'XRP'},
-  {group:'عملات رقمية', name:'دوجكوين', code:'DOGE'},
-  {group:'عملات رقمية', name:'كاردانو', code:'ADA'},
-  {group:'عملات رقمية', name:'لايتكوين', code:'LTC'},
-  {group:'دهب', name:'دهب عيار 24', code:'GOLD24'},
-  {group:'دهب', name:'دهب عيار 21', code:'GOLD21'},
-  {group:'دهب', name:'دهب عيار 18', code:'GOLD18'},
-  {group:'دهب', name:'اونصة دهب', code:'XAU'},
-  {group:'دهب', name:'ليرة دهب', code:'GOLDLIRA'},
-  {group:'دهب', name:'فضة', code:'XAG'}
-];
+var GROUPS = {
+'عملات عربية':'ليرة سورية:SYP,ليرة تركية:TRY,دينار أردني:JOD,ريال سعودي:SAR,درهم اماراتي:AED,ريال قطري:QAR,دينار كويتي:KWD,دينار بحريني:BHD,ريال عماني:OMR,جنيه مصري:EGP,دينار عراقي:IQD,ليرة لبنانية:LBP,درهم مغربي:MAD,دينار جزائري:DZD,دينار تونسي:TND,دينار ليبي:LYD,جنيه سوداني:SDG,ريال يمني:YER,شيكل فلسطيني:ILS,أوقية موريتانية:MRU,شلن صومالي:SOS,فرنك جيبوتي:DJF,فرنك قمري:KMF',
+'عملات اوروبية':'يورو:EUR,جنيه استرليني:GBP,فرنك سويسري:CHF,كرونة سويدية:SEK,كرونة نرويجية:NOK,كرونة دنماركية:DKK,زلوتي بولندي:PLN,كرونة تشيكية:CZK,فورنت هنغاري:HUF,ليو روماني:RON,ليف بلغاري:BGN,كونا كرواتية:HRK,دينار صربي:RSD,هريفنا أوكرانية:UAH,روبل بيلاروسي:BYN,ليك ألباني:ALL,دينار مقدوني:MKD,مارك بوسني:BAM,كرونة آيسلندية:ISK',
+'عملات اسيوية وامريكية':'دولار أمريكي:USD,دولار كندي:CAD,دولار استرالي:AUD,ين ياباني:JPY,يوان صيني:CNY,وون كوري:KRW,روبية هندية:INR,روبل روسي:RUB,دولار نيوزيلندي:NZD,دولار سنغافوري:SGD,دولار هونغ كونغ:HKD,رينغيت ماليزي:MYR,روبية إندونيسية:IDR,بات تايلاندي:THB,بيزو فلبيني:PHP,دونغ فيتنامي:VND,روبية باكستانية:PKR,تاكا بنغلاديشي:BDT,روبية سريلانكية:LKR,أفغاني أفغانستاني:AFN,تومان إيراني:IRR,مانات أذربيجاني:AZN,لاري جورجي:GEL,درام أرميني:AMD,تينغي كازاخستاني:KZT,سوم أوزبكستاني:UZS,مانات تركمانستاني:TMT,سوم قيرغيزستاني:KGS,سوموني طاجيكستاني:TJS,بيزو مكسيكي:MXN,ريال برازيلي:BRL,بيزو أرجنتيني:ARS,بيزو تشيلي:CLP,بيزو كولومبي:COP,سول بيروفي:PEN',
+'عملات افريقية':'راند جنوب أفريقي:ZAR,نايرا نيجيرية:NGN,سيدي غاني:GHS,شلن كيني:KES,شلن تنزاني:TZS,شلن أوغندي:UGX,بير إثيوبي:ETB,فرنك غرب أفريقي:XOF,فرنك وسط أفريقي:XAF,كواشا زامبية:ZMW,متكال موزمبيقي:MZN,كوانزا أنغولية:AOA',
+'عملات رقمية':'تيثر - USDT:USDT,بيتكوين:BTC,ايثيريوم:ETH,يو اس دي كوين:USDC,بينانس كوين:BNB,ترون:TRX,سولانا:SOL,ريبل:XRP,دوجكوين:DOGE,كاردانو:ADA,لايتكوين:LTC',
+'دهب':'دهب عيار 24:GOLD24,دهب عيار 21:GOLD21,دهب عيار 18:GOLD18,اونصة دهب:XAU,ليرة دهب:GOLDLIRA,فضة:XAG'
+};
+var ALL = [];
+Object.keys(GROUPS).forEach(function(g){
+  GROUPS[g].split(',').forEach(function(s){
+    var p = s.split(':');
+    ALL.push({group:g, name:p[0], code:p[1]});
+  });
+});
 var checkedMap = {};
-var myOwnerId = null;
-async function getOwner(){
-  try{
-    var r = await supabaseClient.auth.getUser();
-    if(r.data && r.data.user) myOwnerId = r.data.user.id;
-  }catch(e){}
-  if(!myOwnerId){
-    var keys = ['owner_id','user_id','ownerId','userId','current_owner','current_user_id'];
-    for(var i=0;i<keys.length;i++){
-      var v = localStorage.getItem(keys[i]);
-      if(v){ myOwnerId = v; break; }
-    }
-    if(!myOwnerId){
-      for(var j=0;j<localStorage.length;j++){
-        var k = localStorage.key(j);
-        var val = localStorage.getItem(k);
-        if(val && /^[0-9a-f-]{36}$/i.test(val.trim())){ myOwnerId = val.trim(); break; }
-        try{
-          var obj = JSON.parse(val);
-          if(obj && obj.id && /^[0-9a-f-]{36}$/i.test(obj.id)){ myOwnerId = obj.id; break; }
-          if(obj && obj.owner_id){ myOwnerId = obj.owner_id; break; }
-        }catch(e){}
-      }
-    }
-  }
-  if(myOwnerId) localStorage.setItem('owner_id', myOwnerId);
-  return myOwnerId;
-}
-function getSavedLocal(){ try{ return JSON.parse(localStorage.getItem('my_currencies')||'[]'); }catch(e){ return []; } }
-async function init(){
-  await getOwner();
-  var codes = [];
-  if(myOwnerId){
-    try{ var res = await supabaseClient.from('currencies').select('code').eq('owner_id', myOwnerId).eq('is_active', true); if(!res.error && res.data) codes = res.data.map(function(r){ return r.code; }); }catch(e){}
-  }
-  if(codes.length===0) codes = getSavedLocal().map(function(c){ return c.code; });
-  codes.forEach(function(code){ checkedMap[code]=true; });
+function init(){
+  checkedMap = {};
+  getMyCurrencies().forEach(function(c){ checkedMap[c.code]=true; });
   render();
 }
 function toggleRow(code){ checkedMap[code]=!checkedMap[code]; render(true); }
@@ -217,25 +87,12 @@ function render(keepScroll){
   tb.innerHTML=html; if(keepScroll&&scrollEl) scrollEl.scrollTop=old;
 }
 async function saveCurrencies(){
-  var selected=ALL.filter(function(c){ return checkedMap[c.code]; });
+  var selected = ALL.filter(function(c){ return checkedMap[c.code]; })
+                    .map(function(c){ return {name:c.name, code:c.code}; });
   if(selected.length===0){ await showWarnMsg('اختار عملة وحدة عالأقل'); return; }
-  localStorage.setItem('my_currencies', JSON.stringify(selected));
-  await getOwner();
-  if(!myOwnerId){
-    await showWarnMsg('ما لقينا الحساب، سجل دخول بالأول');
-    return;
-  }
-  try{
-    var del = await supabaseClient.from('currencies').delete().eq('owner_id', myOwnerId);
-    if(del.error) throw del.error;
-    var rows=selected.map(function(c){ return {owner_id:myOwnerId,code:c.code,name:c.name,symbol:c.code,is_active:true}; });
-    var res=await supabaseClient.from('currencies').insert(rows);
-    if(res.error) throw res.error;
-    await showCheck();
-  }catch(e){
-    await showWarnMsg('ما انحفظت العملات، جرّب مرة تانية');
-    return;
-  }
+  if(typeof SB_UID==='undefined' || !SB_UID){ await showWarnMsg('سجل دخول بالأول'); return; }
+  _set('my_currencies', selected);
+  await showCheck();
   location.href='index.html';
 }
 init();
