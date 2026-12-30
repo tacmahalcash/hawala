@@ -163,22 +163,40 @@ var ALL = [
 var checkedMap = {};
 var myOwnerId = null;
 async function getOwner(){
-  var r = await supabaseClient.auth.getUser();
-  myOwnerId = (r.data && r.data.user) ? r.data.user.id : null;
+  try{
+    var r = await supabaseClient.auth.getUser();
+    if(r.data && r.data.user) myOwnerId = r.data.user.id;
+  }catch(e){}
+  if(!myOwnerId){
+    var keys = ['owner_id','user_id','ownerId','userId','current_owner','current_user_id'];
+    for(var i=0;i<keys.length;i++){
+      var v = localStorage.getItem(keys[i]);
+      if(v){ myOwnerId = v; break; }
+    }
+    if(!myOwnerId){
+      for(var j=0;j<localStorage.length;j++){
+        var k = localStorage.key(j);
+        var val = localStorage.getItem(k);
+        if(val && /^[0-9a-f-]{36}$/i.test(val.trim())){ myOwnerId = val.trim(); break; }
+        try{
+          var obj = JSON.parse(val);
+          if(obj && obj.id && /^[0-9a-f-]{36}$/i.test(obj.id)){ myOwnerId = obj.id; break; }
+          if(obj && obj.owner_id){ myOwnerId = obj.owner_id; break; }
+        }catch(e){}
+      }
+    }
+  }
+  if(myOwnerId) localStorage.setItem('owner_id', myOwnerId);
   return myOwnerId;
 }
-function localKey(){ return 'my_currencies_' + myOwnerId; }
-function getSavedLocal(){ try{ return JSON.parse(localStorage.getItem(localKey())||'[]'); }catch(e){ return []; } }
+function getSavedLocal(){ try{ return JSON.parse(localStorage.getItem('my_currencies')||'[]'); }catch(e){ return []; } }
 async function init(){
   await getOwner();
-  if(!myOwnerId){ await showWarnMsg('سجل دخول بالأول'); return; }
   var codes = [];
-  try{
-    var res = await supabaseClient.from('currencies').select('code').eq('owner_id', myOwnerId).eq('is_active', true);
-    if(!res.error && res.data) codes = res.data.map(function(r){ return r.code; });
-  }catch(e){}
+  if(myOwnerId){
+    try{ var res = await supabaseClient.from('currencies').select('code').eq('owner_id', myOwnerId).eq('is_active', true); if(!res.error && res.data) codes = res.data.map(function(r){ return r.code; }); }catch(e){}
+  }
   if(codes.length===0) codes = getSavedLocal().map(function(c){ return c.code; });
-  checkedMap = {};
   codes.forEach(function(code){ checkedMap[code]=true; });
   render();
 }
@@ -199,27 +217,20 @@ function render(keepScroll){
   tb.innerHTML=html; if(keepScroll&&scrollEl) scrollEl.scrollTop=old;
 }
 async function saveCurrencies(){
-  var selected = ALL.filter(function(c){ return checkedMap[c.code]; });
+  var selected=ALL.filter(function(c){ return checkedMap[c.code]; });
   if(selected.length===0){ await showWarnMsg('اختار عملة وحدة عالأقل'); return; }
+  localStorage.setItem('my_currencies', JSON.stringify(selected));
   await getOwner();
-  if(!myOwnerId){ await showWarnMsg('ما لقينا الحساب، سجل دخول بالأول'); return; }
+  if(!myOwnerId){
+    await showWarnMsg('ما لقينا الحساب، سجل دخول بالأول');
+    return;
+  }
   try{
-    var cur = await supabaseClient.from('currencies').select('code').eq('owner_id', myOwnerId);
-    if(cur.error) throw cur.error;
-    var existing = (cur.data||[]).map(function(r){ return r.code; });
-    var selCodes = selected.map(function(c){ return c.code; });
-    var toAdd = selected.filter(function(c){ return existing.indexOf(c.code)===-1; });
-    var toRemove = existing.filter(function(code){ return selCodes.indexOf(code)===-1; });
-    if(toAdd.length){
-      var rows = toAdd.map(function(c){ return {owner_id:myOwnerId,code:c.code,name:c.name,symbol:c.code,is_active:true}; });
-      var ins = await supabaseClient.from('currencies').insert(rows);
-      if(ins.error) throw ins.error;
-    }
-    if(toRemove.length){
-      var del = await supabaseClient.from('currencies').delete().eq('owner_id', myOwnerId).in('code', toRemove);
-      if(del.error) throw del.error;
-    }
-    localStorage.setItem(localKey(), JSON.stringify(selected));
+    var del = await supabaseClient.from('currencies').delete().eq('owner_id', myOwnerId);
+    if(del.error) throw del.error;
+    var rows=selected.map(function(c){ return {owner_id:myOwnerId,code:c.code,name:c.name,symbol:c.code,is_active:true}; });
+    var res=await supabaseClient.from('currencies').insert(rows);
+    if(res.error) throw res.error;
     await showCheck();
   }catch(e){
     await showWarnMsg('ما انحفظت العملات، جرّب مرة تانية');
