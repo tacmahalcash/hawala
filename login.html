@@ -1,3 +1,6 @@
+لقيتها معلم: الكود عم يعمل `trim()` بس، يعني بيشيل الفراغ من الطرفين، بس ما بيشيل الفراغات والحروف المخفية اللي بتجي بنص الايميل من الكيبورد أو النسخ، وهدول ما بيبينو بالصورة.
+
+هي الملف كامل مصلح، بينضف الايميل قبل ما يبعتو، وبيطلع الخطأ بالعربي:
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -11,6 +14,7 @@ body{font-family:system-ui;background:#0f766e;margin:0;padding:10px;direction:rt
 .wrap{max-width:480px;margin:4px auto;background:#fff;padding:14px 20px;border-radius:14px;box-shadow:0 4px 20px rgba(0,0,0,.08);text-align:center}
 h2{color:#0e4a7a;font-size:26px;margin:0 0 10px;line-height:1.3}
 input{width:100%;padding:13px;margin:7px 0;border:none;background:#fbfcfd;border-radius:10px;font-size:18px;font-weight:bold;text-align:right;outline:none}
+input[type=email]{direction:ltr;text-align:left}
 button.main{width:100%;padding:12px;margin:10px 0 4px;border:none;background:#0f766e;color:#fff;border-radius:10px;font-size:21px;font-weight:bold;cursor:pointer}
 .link{color:#1a8fb5;font-weight:bold;cursor:pointer;font-size:17px;display:block;margin-top:10px}
 .msg{color:#dc2626;text-align:center;font-weight:bold;display:none;margin-top:10px}
@@ -51,7 +55,7 @@ if('serviceWorker' in navigator){
 <img src="logo.png.jpeg" alt="النجاح" style="width:130px;height:130px;object-fit:cover;border-radius:50%;display:block;margin:0 auto 16px">
 <h2>HAWALAT</h2>
 <div id="loginBox">
-<input id="email" type="email" placeholder="E.mail">
+<input id="email" type="email" placeholder="E.mail" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false">
 <div class="passWrap"><input id="pass" type="password" placeholder="........"><span class="eye" onclick="togglePass('pass',this)"></span></div>
 <button class="main" onclick="doLogin()" id="btnLogin">دخول</button>
 <span class="link" onclick="showSignup()">➕ إنشاء حساب جديد</span>
@@ -60,7 +64,7 @@ if('serviceWorker' in navigator){
 <div id="signupBox" style="display:none">
 <h2 style="font-size:24px">✨ إنشاء حساب جديد</h2>
 <input type="text" id="signupUsername" placeholder="اسم المستخدم" required>
-<input id="newEmail" type="email" placeholder="الايميل الجديد">
+<input id="newEmail" type="email" placeholder="الايميل الجديد" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false">
 <div class="passWrap"><input id="newPass" type="password" placeholder="كلمة سر جديدة"><span class="eye" onclick="togglePass('newPass',this)"></span></div>
 <div class="passWrap"><input id="newPass2" type="password" placeholder="أعد كلمة السر"><span class="eye" onclick="togglePass('newPass2',this)"></span></div>
 <button class="main" onclick="doSignup()" id="btnSignup">إنشاء الحساب</button>
@@ -74,6 +78,22 @@ var EYE_CLOSED='<svg viewBox="0 0 24 24"><path d="M3 10 Q12 17 21 10"/><path d="
 var EYE_OPEN='<svg viewBox="0 0 24 24"><path d="M2 12 Q12 4 22 12 Q12 20 2 12"/><circle cx="12" cy="12" r="3"/></svg>';
 document.querySelectorAll('.eye').forEach(function(e){e.innerHTML=EYE_CLOSED});
 function togglePass(id,el){var i=document.getElementById(id);if(i.type==='password'){i.type='text';el.innerHTML=EYE_OPEN}else{i.type='password';el.innerHTML=EYE_CLOSED}i.focus()}
+function cleanEmail(v){
+  return String(v||'')
+    .replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)})
+    .replace(/＠/g,'@').replace(/．/g,'.').replace(/،/g,',')
+    .replace(/[\s\u00A0\u200B-\u200F\u202A-\u202E\uFEFF]/g,'')
+    .toLowerCase();
+}
+function validEmail(e){ return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e); }
+function arabicError(m){
+  m=String(m||'');
+  if(/invalid format|invalid email/i.test(m)) return 'شكل الايميل غلط، تأكد منو وكتبو من جديد';
+  if(/already registered|already exists/i.test(m)) return 'هالايميل مسجل من قبل، سجل دخول';
+  if(/rate limit|too many/i.test(m)) return 'حاولت كتير، استنى شوي وجرّب مرة تانية';
+  if(/password/i.test(m)) return 'كلمة السر ضعيفة، خليها 6 أحرف على الأقل';
+  return 'خطأ: '+m;
+}
 function buildSvg(type){
   var color='#16a34a'; var inner='';
   if(type==='success'){ color='#16a34a'; inner='<path class="animLine" d="M30 52 L45 66 L72 34" stroke="'+color+'"/>'; }
@@ -233,10 +253,12 @@ async function checkAlreadyLogged(){
 window.addEventListener('pageshow', checkAlreadyLogged);
 checkAlreadyLogged();
 async function doLogin(){
-  var email=document.getElementById('email').value.trim();
+  var email=cleanEmail(document.getElementById('email').value);
+  document.getElementById('email').value=email;
   var pass=document.getElementById('pass').value;
   var msg=document.getElementById('msg'); var btn=document.getElementById('btnLogin');
   if(!email||!pass){ msg.style.display='block'; msg.innerText='اكتب الايميل وكلمة السر'; return; }
+  if(!validEmail(email)){ msg.style.display='block'; msg.innerText='شكل الايميل غلط، تأكد منو'; return; }
   btn.innerText='جاري الدخول...'; btn.disabled=true;
   try{
     const { data, error } = await supabaseClient.auth.signInWithPassword({ email: email, password: pass });
@@ -275,12 +297,14 @@ async function doLogin(){
 }
 async function doSignup(){
   var username=document.getElementById('signupUsername').value.trim();
-  var email=document.getElementById('newEmail').value.trim();
+  var email=cleanEmail(document.getElementById('newEmail').value);
+  document.getElementById('newEmail').value=email;
   var p1=document.getElementById('newPass').value;
   var p2=document.getElementById('newPass2').value;
   var msg=document.getElementById('msg'); var btn=document.getElementById('btnSignup');
   if(!username){ msg.style.display='block'; msg.innerText='اكتب اسم المستخدم أولاً'; return; }
   if(!email||!p1){ msg.style.display='block'; msg.innerText='اكتب الايميل وكلمة السر'; return; }
+  if(!validEmail(email)){ msg.style.display='block'; msg.innerText='شكل الايميل غلط، تأكد منو وكتبو من جديد'; return; }
   if(p1!==p2){ msg.style.display='block'; msg.innerText='كلمتا السر مو متطابقين'; return; }
   if(p1.length<6){ msg.style.display='block'; msg.innerText='كلمة السر لازم 6 أحرف على الأقل'; return; }
   btn.innerText='جاري إنشاء الحساب...'; btn.disabled=true;
@@ -293,7 +317,7 @@ async function doSignup(){
         emailRedirectTo: 'https://tacmahalcash.github.io/hawala/login.html'
       }
     });
-    if(error){ msg.style.display='block'; msg.innerText='خطأ: '+error.message; btn.innerText='إنشاء الحساب'; btn.disabled=false; return; }
+    if(error){ msg.style.display='block'; msg.innerText=arabicError(error.message); btn.innerText='إنشاء الحساب'; btn.disabled=false; return; }
     saveUsername(username, email);
     msg.style.display='block'; msg.className='msg ok'; msg.innerText='تم إنشاء الحساب بنجاح ✅ افتح ايميلك واضغط رابط التأكيد - بعدين سجل دخول';
     btn.innerText='إنشاء الحساب'; btn.disabled=false;
@@ -301,14 +325,17 @@ async function doSignup(){
   }catch(e){ msg.style.display='block'; msg.innerText='صار خطأ، جرب مرة تانية'; btn.innerText='إنشاء الحساب'; btn.disabled=false; }
 }
 async function forgot(){
-  var email=document.getElementById('email').value.trim();
+  var email=cleanEmail(document.getElementById('email').value);
+  document.getElementById('email').value=email;
   var msg=document.getElementById('msg');
   if(!email){ msg.style.display='block'; msg.innerText='اكتب ايميلك أولاً فوق'; return; }
+  if(!validEmail(email)){ msg.style.display='block'; msg.innerText='شكل الايميل غلط، تأكد منو'; return; }
   const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
     redirectTo: 'https://tacmahalcash.github.io/hawala/reset-password.html'
   });
-  if(error){ msg.style.display='block'; msg.innerText=error.message; } else { msg.style.display='block'; msg.className='msg ok'; msg.innerText='بعتنا رابط على ايميلك ✅ افتحو وكتب كلمة جديدة'; }
+  if(error){ msg.style.display='block'; msg.innerText=arabicError(error.message); } else { msg.style.display='block'; msg.className='msg ok'; msg.innerText='بعتنا رابط على ايميلك ✅ افتحو وكتب كلمة جديدة'; }
 }
 </script>
 </body>
 </html>
+خلي الزبون يجرب بنفس الايميل بعد ما ترفع الملف، وقلي إذا مشي الحال.
