@@ -182,7 +182,7 @@ function openWaFormula(){
       if(!holder) return false;
       if(holder.getAttribute('data-built')==='1' && document.getElementById('adminLinkBtn')) return true;
       holder.setAttribute('data-built','1');
-      holder.innerHTML='<div class="topBar"><span class="userName"><span id="headerUserName">...</span><span class="userIdBadge" id="headerUserId"></span><button id="adminLinkBtn" class="adminBtn">⋮</button></span><div id="menuBox" class="menuBox"><div onclick="location.href=\'currencies.html\'">العملات</div><div onclick="openWaFormula()">صيغة المطابقة</div><div onclick="location.href=\'add-employee.html\'"> اضافة موظف</div><div onclick="hawalaBackupsMenu()">استعادة النسخة الاحتياطية</div><div onclick="location.href=\'reset-password.html\'">تغيير كلمة السر</div><div onclick="location.href=\'admin.html\'">حزمة الاشتراك</div></div><span id="topDate"></span><span style="display:flex;align-items:center;gap:6px;flex:none"><button id="daftarGoBtn" title="الانتقال للدفتر" style="display:none" onclick="location.href=DAFTAR_URL">📒</button><button class="logoutBtn" onclick="logout()"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round"><path d="M12 2.5 L12 9.5" stroke="#1e293b" stroke-width="2.6"/><path d="M18.2 6.2 A8 8 0 1 1 5.8 6.2" stroke="#dc2626" stroke-width="2.6"/></svg></button></span></div>';
+      holder.innerHTML='<div class="topBar"><span class="userName"><span id="headerUserName">...</span><span class="userIdBadge" id="headerUserId"></span><button id="adminLinkBtn" class="adminBtn">⋮</button></span><div id="menuBox" class="menuBox"><div onclick="location.href=\'currencies.html\'">العملات</div><div onclick="openWaFormula()">صيغة المطابقة</div><div onclick="location.href=\'add-employee.html\'"> اضافة موظف</div><div onclick="hawalaBackupsMenu()">النسخ الاحتياطية</div><div onclick="location.href=\'reset-password.html\'">تغيير كلمة السر</div><div onclick="location.href=\'admin.html\'">حزمة الاشتراك</div></div><span id="topDate"></span><span style="display:flex;align-items:center;gap:6px;flex:none"><button id="daftarGoBtn" title="الانتقال للدفتر" style="display:none" onclick="location.href=DAFTAR_URL">📒</button><button class="logoutBtn" onclick="logout()"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round"><path d="M12 2.5 L12 9.5" stroke="#1e293b" stroke-width="2.6"/><path d="M18.2 6.2 A8 8 0 1 1 5.8 6.2" stroke="#dc2626" stroke-width="2.6"/></svg></button></span></div>';
       showName();
       if(isEmployeeHere()){
         var _mbox=document.getElementById('menuBox'); if(_mbox)_mbox.remove();
@@ -207,31 +207,35 @@ function openWaFormula(){
   else tryBuild(0);
   window.addEventListener('load',function(){ tryBuild(0); });
 })();
-// ===== قائمة استعادة النسخة الاحتياطية والاسترجاع =====
+// ===== قائمة النسخ الاحتياطية والاسترجاع =====
 function hawalaBackupsMenu(){
   var mbox=document.getElementById('menuBox');
   if(mbox)mbox.style.display='none';
-  if(window.__hawalaOffline){if(window.showWarnMsg)showWarnMsg('غير متصل بالنت');return}
-  if(!window.hawalaListBackups){if(window.showWarnMsg)showWarnMsg('استنى شوي وحاول مرة تانية');return}
-  hawalaListBackups().then(function(days){
-    var old=document.getElementById('backupBox');
-    if(old)old.remove();
-    var d=document.createElement('div');
-    d.id='backupBox';
-    d.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:1000002;display:flex;align-items:center;justify-content:center;padding:18px;direction:rtl';
-    var rows=days.length?days.map(function(day){
-      return '<div data-day="'+day+'" style="padding:14px 16px;border-bottom:1px solid #eee;font-size:18px;font-weight:bold;cursor:pointer;display:flex;justify-content:space-between"><span>نسخة '+day+'</span><span>↩️</span></div>';
-    }).join(''):'<div style="padding:20px;font-size:17px;font-weight:bold;color:#475569;text-align:center">ما في نسخ محفوظة بعد</div>';
-    d.innerHTML='<div style="background:#fff;border-radius:16px;max-width:420px;width:100%;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.35)">'
-      +'<div style="background:'+HEADER_COLOR+';color:#fff;padding:16px;font-size:20px;font-weight:900;text-align:center">استعادة النسخة الاحتياطية</div>'
-      +'<div style="padding:10px 16px;font-size:15px;font-weight:700;color:#475569;text-align:center">اضغط عالتاريخ مشان ترجع لنسخة هاليوم</div>'
-      +rows
-      +'<button id="backupClose" style="width:100%;padding:14px;border:0;background:#e2e8f0;color:#111;font-size:18px;font-weight:900;cursor:pointer;font-family:system-ui">إغلاق</button>'
-      +'</div>';
-    document.body.appendChild(d);
-    document.getElementById('backupClose').onclick=function(){d.remove()};
-    d.onclick=function(e){if(e.target===d)d.remove()};
-    d.querySelectorAll('[data-day]').forEach(function(row){
+  var old=document.getElementById('backupBox');
+  if(old)old.remove();
+  var d=document.createElement('div');
+  d.id='backupBox';
+  d.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:1000002;display:flex;align-items:center;justify-content:center;padding:18px;direction:rtl';
+  d.innerHTML='<div style="background:#fff;border-radius:16px;max-width:420px;width:100%;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.35)">'
+    +'<div style="background:'+HEADER_COLOR+';color:#fff;padding:16px;font-size:20px;font-weight:900;text-align:center">النسخ الاحتياطية</div>'
+    +'<div id="backupRows"><div style="padding:20px;font-size:17px;font-weight:bold;color:#475569;text-align:center">جاري التحميل...</div></div>'
+    +'<button id="backupClose" style="width:100%;padding:14px;border:0;background:#e2e8f0;color:#111;font-size:18px;font-weight:900;cursor:pointer;font-family:system-ui">إغلاق</button>'
+    +'</div>';
+  document.body.appendChild(d);
+  document.getElementById('backupClose').onclick=function(){d.remove()};
+  d.onclick=function(e){if(e.target===d)d.remove()};
+  function fill(days){
+    var box=document.getElementById('backupRows');
+    if(!box)return;
+    if(!days||!days.length){
+      box.innerHTML='<div style="padding:20px;font-size:17px;font-weight:bold;color:#475569;text-align:center">ما في نسخ محفوظة بعد</div>';
+      return;
+    }
+    box.innerHTML='<div style="padding:10px 16px;font-size:15px;font-weight:700;color:#475569;text-align:center">اضغط عالتاريخ مشان ترجع لنسخة هاليوم</div>'
+      +days.map(function(day){
+        return '<div data-day="'+day+'" style="padding:14px 16px;border-bottom:1px solid #eee;font-size:18px;font-weight:bold;cursor:pointer;display:flex;justify-content:space-between"><span>نسخة '+day+'</span><span>↩️</span></div>';
+      }).join('');
+    box.querySelectorAll('[data-day]').forEach(function(row){
       row.onclick=function(){
         var day=row.getAttribute('data-day');
         d.remove();
@@ -245,6 +249,15 @@ function hawalaBackupsMenu(){
         else if(confirm('ترجع لنسخة '+day+'؟'))go();
       };
     });
+  }
+  if(window.__hawalaOffline){fill([]);return}
+  if(!window.hawalaListBackups){fill([]);return}
+  var done=false;
+  setTimeout(function(){if(!done){done=true;fill([])}},6000);
+  hawalaListBackups().then(function(days){
+    if(done)return;done=true;fill(days);
+  },function(){
+    if(done)return;done=true;fill([]);
   });
 }
 async function logout(){
