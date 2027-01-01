@@ -185,3 +185,63 @@ return r}})();
   ping();
   setInterval(ping,10000);
 })();
+// ===== نسخة احتياطية تلقائية يومية عالسيرفر، آخر ٧ أيام =====
+(function(){
+  var page=location.pathname.split('/').pop().toLowerCase();
+  if(page==='login.html'||page==='admin.html')return;
+  async function backup(){
+    if(!SB_UID||window.__hawalaOffline||!navigator.onLine)return;
+    var today=todayStr();
+    if(localStorage.getItem('__hawala_backup_day')===today)return;
+    var clients=_get('local_clients',[]),txs=_get('local_transactions',[]),currs=_get('my_currencies',null);
+    if(!clients.length&&!txs.length)return;
+    try{
+      var h=sbHeaders2();h['Prefer']='resolution=merge-duplicates';
+      var row={user_id:SB_UID,app:'hawalat_backup',key:today,value:{date:today,data:{local_clients:clients,local_transactions:txs,my_currencies:currs}},[STRIPPED] Date().toISOString()};
+      var r=await fetch(SB_URL+'/rest/v1/app_data?on_conflict=user_id,app,key',{method:'POST',headers:h,body:JSON.stringify(row)});
+      if(r.status===401&&await sbRefresh())return backup();
+      if(!r.ok)return;
+      localStorage.setItem('__hawala_backup_day',today);
+      var cut=new Date();cut.setDate(cut.getDate()-7);
+      var cutStr=cut.getFullYear()+'-'+String(cut.getMonth()+1).padStart(2,'0')+'-'+String(cut.getDate()).padStart(2,'0');
+      await fetch(SB_URL+'/rest/v1/app_data?user_id=eq.'+SB_UID+'&app=eq.hawalat_backup&key=lt.'+cutStr,{method:'DELETE',headers:sbHeaders2()});
+    }catch(e){}
+  }
+  window.hawalaListBackups=async function(){
+    if(!SB_UID)return[];
+    try{
+      var r=await fetch(SB_URL+'/rest/v1/app_data?user_id=eq.'+SB_UID+'&app=eq.hawalat_backup&select=key&order=key.desc',{headers:sbHeaders2(),cache:'no-store'});
+      if(r.status===401&&await sbRefresh())return window.hawalaListBackups();
+      if(!r.ok)return[];
+      return (await r.json()).map(function(x){return x.key});
+    }catch(e){return[]}
+  };
+  window.hawalaRestoreBackup=async function(day){
+    if(!SB_UID||window.__hawalaOffline)return false;
+    try{
+      var r=await fetch(SB_URL+'/rest/v1/app_data?user_id=eq.'+SB_UID+'&app=eq.hawalat_backup&key=eq.'+day+'&select=value',{headers:sbHeaders2(),cache:'no-store'});
+      if(r.status===401&&await sbRefresh())return window.hawalaRestoreBackup(day);
+      if(!r.ok)return false;
+      var rows=await r.json();
+      var data=rows&&rows[0]&&rows[0].value?rows[0].value.data:[STRIPPED]
+      if(!data)return false;
+      var clients=Array.isArray(data.local_clients)?data.local_clients:[];
+      var txs=Array.isArray(data.local_transactions)?data.local_transactions:[];
+      window.__pullingTx=true;
+      _origSet('local_clients',clients);
+      _origSet('local_transactions',txs);
+      _origSet('transactions',txs);
+      if(data.my_currencies)_origSet('my_currencies',data.my_currencies);
+      window.__pullingTx=false;
+      _markEdit();
+      await _tblSync();
+      var txIds=txs.filter(function(x){return /^[0-9]+$/.test(String(x.id))}).map(function(x){return x.id});
+      await fetch(SB_URL+'/rest/v1/hawala_transactions?owner_id=eq.'+SB_UID+(txIds.length?'&id=not.in.('+txIds.join(',')+')':''),{method:'DELETE',headers:sbHeaders2()});
+      _currSync();
+      setTimeout(function(){location.reload()},1500);
+      return true;
+    }catch(e){window.__pullingTx=false;return false}
+  };
+  setTimeout(backup,8000);
+  window.addEventListener('online',function(){setTimeout(backup,3000)});
+})();
