@@ -182,7 +182,7 @@ function openWaFormula(){
       if(!holder) return false;
       if(holder.getAttribute('data-built')==='1' && document.getElementById('adminLinkBtn')) return true;
       holder.setAttribute('data-built','1');
-      holder.innerHTML='<div class="topBar"><span class="userName"><span id="headerUserName">...</span><span class="userIdBadge" id="headerUserId"></span><button id="adminLinkBtn" class="adminBtn">⋮</button></span><div id="menuBox" class="menuBox"><div onclick="location.href=\'currencies.html\'">العملات</div><div onclick="openWaFormula()">صيغة المطابقة</div><div onclick="location.href=\'add-employee.html\'"> اضافة موظف</div><div onclick="hawalaBackupsMenu()">النسخ الاحتياطية</div><div onclick="location.href=\'reset-password.html\'">تغيير كلمة السر</div><div onclick="location.href=\'admin.html\'">حزمة الاشتراك</div></div><span id="topDate"></span><span style="display:flex;align-items:center;gap:6px;flex:none"><button id="daftarGoBtn" title="الانتقال للدفتر" style="display:none" onclick="location.href=DAFTAR_URL">📒</button><button class="logoutBtn" onclick="logout()"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round"><path d="M12 2.5 L12 9.5" stroke="#1e293b" stroke-width="2.6"/><path d="M18.2 6.2 A8 8 0 1 1 5.8 6.2" stroke="#dc2626" stroke-width="2.6"/></svg></button></span></div>';
+      holder.innerHTML='<div class="topBar"><span class="userName"><span id="headerUserName">...</span><span class="userIdBadge" id="headerUserId"></span><button id="adminLinkBtn" class="adminBtn">⋮</button></span><div id="menuBox" class="menuBox"><div onclick="location.href=\'currencies.html\'">العملات</div><div onclick="openWaFormula()">صيغة المطابقة</div><div onclick="location.href=\'add-employee.html\'"> اضافة موظف</div><div onclick="hawalaBackupsMenu()">استعادة النسخة الاحتياطية</div><div onclick="location.href=\'reset-password.html\'">تغيير كلمة السر</div><div onclick="location.href=\'admin.html\'">حزمة الاشتراك</div></div><span id="topDate"></span><span style="display:flex;align-items:center;gap:6px;flex:none"><button id="daftarGoBtn" title="الانتقال للدفتر" style="display:none" onclick="location.href=DAFTAR_URL">📒</button><button class="logoutBtn" onclick="logout()"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round"><path d="M12 2.5 L12 9.5" stroke="#1e293b" stroke-width="2.6"/><path d="M18.2 6.2 A8 8 0 1 1 5.8 6.2" stroke="#dc2626" stroke-width="2.6"/></svg></button></span></div>';
       showName();
       if(isEmployeeHere()){
         var _mbox=document.getElementById('menuBox'); if(_mbox)_mbox.remove();
@@ -207,7 +207,7 @@ function openWaFormula(){
   else tryBuild(0);
   window.addEventListener('load',function(){ tryBuild(0); });
 })();
-// ===== قائمة النسخ الاحتياطية والاسترجاع =====
+// ===== قائمة استعادة النسخة الاحتياطية والاسترجاع =====
 function hawalaBackupsMenu(){
   var mbox=document.getElementById('menuBox');
   if(mbox)mbox.style.display='none';
@@ -217,7 +217,7 @@ function hawalaBackupsMenu(){
   d.id='backupBox';
   d.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:1000002;display:flex;align-items:center;justify-content:center;padding:18px;direction:rtl';
   d.innerHTML='<div style="background:#fff;border-radius:16px;max-width:420px;width:100%;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.35)">'
-    +'<div style="background:'+HEADER_COLOR+';color:#fff;padding:16px;font-size:20px;font-weight:900;text-align:center">النسخ الاحتياطية</div>'
+    +'<div style="background:'+HEADER_COLOR+';color:#fff;padding:16px;font-size:20px;font-weight:900;text-align:center">استعادة النسخة الاحتياطية</div>'
     +'<div id="backupRows"><div style="padding:20px;font-size:17px;font-weight:bold;color:#475569;text-align:center">جاري التحميل...</div></div>'
     +'<button id="backupClose" style="width:100%;padding:14px;border:0;background:#e2e8f0;color:#111;font-size:18px;font-weight:900;cursor:pointer;font-family:system-ui">إغلاق</button>'
     +'</div>';
