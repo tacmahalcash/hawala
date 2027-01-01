@@ -4,27 +4,26 @@
 <title>كشف الحساب</title>
 <style>
 *{box-sizing:border-box}body{font-family:system-ui;background:#f1f5f9;margin:0;color:#0f172a}
-.wrap{width:100%;max-width:900px;margin:0 auto;padding:12px}
-.head{background:#0f766e;border-radius:12px;padding:10px;margin-bottom:10px}
+.wrap{width:100%;max-width:1100px;margin:0 auto;padding:8px}
+.head{background:#0f766e;border-radius:12px;padding:8px;margin-bottom:8px}
 .head h1{margin:0 0 8px;text-align:center;font-size:19px;color:#fff}
 .bal{display:flex;gap:6px;flex-wrap:wrap}
 .bal div{flex:1 1 110px;background:#fff;border-radius:9px;padding:7px 4px;text-align:center}
 .bal b{display:block;font-size:17px}.bal small{font-size:12px;font-weight:bold}
 .lab{display:block;font-size:12px;font-weight:700;color:#334155}
 .red{color:#dc2626}.green{color:#16a34a}
-.card{background:#fff;border-radius:12px;padding:6px 12px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
-.op{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #f1f5f9}
-.op:last-child{border-bottom:0}
-.op b{font-size:16px}.op small{color:#64748b;display:block;margin-top:3px;font-weight:bold}
-.amt{font-weight:bold;white-space:nowrap;text-align:left}
-.runBal{font-size:13px;font-weight:bold;color:#475569;margin-top:4px;text-align:left}
-.cancelled{opacity:.55}
-.empty{text-align:center;color:#64748b;padding:22px;font-weight:bold}
-.moveNo{color:#0f766e;font-weight:900}
+.tableWrap{overflow:auto;border-radius:12px;border:1px solid #e2e8f0;background:#fff;max-height:75vh}
+table{width:100%;border-collapse:collapse;min-width:820px}
+th{background:#0f766e;color:#fff;padding:8px 5px;font-size:13px;text-align:center;position:sticky;top:0;white-space:nowrap}
+td{padding:8px 5px;border-bottom:1px solid #f1f5f9;font-size:14px;text-align:center;background:#fff;word-break:break-word}
+tbody tr:nth-child(even) td{background:#e2e8f0}
+tbody tr.cancelled td{background:#fed7aa;color:#9a3412}
+td.moveNo{font-weight:900;color:#0f766e;white-space:nowrap;direction:ltr}
+.empty{text-align:center;color:#64748b;padding:22px;font-weight:bold;background:#fff;border-radius:12px}
 </style></head><body>
 <div class="wrap">
 <div class="head"><h1 id="title">كشف الحساب</h1><div class="bal" id="balBox"></div></div>
-<div class="card" id="content"><div class="empty">عم نحمّل...</div></div>
+<div id="content"><div class="empty">عم نحمّل...</div></div>
 </div>
 <script>
 var SB_URL='https://epiyxiedashqzpltaklc.supabase.co';
@@ -45,7 +44,7 @@ function isTaslimTx(t){return t&&(t.fromTaslim===true||t.isTaslim===true||t.sour
 function getFormType(t){if(t.formType==='tasrif'||t.moveType==='tasrif')return'tasrif';if(t.formType==='hawala'||t.moveType==='hawala'||t.hawalaId)return'hawala';if(isTaslimTx(t))return'taslim';return isInType(t)?'in':'out'}
 function isHawalaTx(t){return getFormType(t)==='hawala'||String(t.bayan||t.description||'').indexOf('حوالة')>-1}
 function getRecipientName(t){var r=String(t.recipient||t.recipientName||'').trim();if(r)return r;var m=String(t.notes||'').match(/المستلم\s*:\s*([^-\n]+)/);return m?m[1].trim():''}
-function getBayan(t){if(isTaslimTx(t)){var r=getRecipientName(t);return r?'تسليم حوالة - '+r:'تسليم حوالة'}if(getFormType(t)==='tasrif')return'تصريف';var b=String(t.bayan||t.description||'').trim();if(b)return b;return isInType(t)?'وارد':'صادر'}
+function getBayan(t){if(isTaslimTx(t)){var r=getRecipientName(t);return r?'تسليم حوالة - '+r:'تسليم حوالة'}if(getFormType(t)==='tasrif')return'تصريف';var b=String(t.bayan||t.description||'').trim();if(b)return b;return isInType(t)?'صادر':'وارد'}
 function getNotes(t){var n=String(t.userNotes||t.notes||t.note||'').trim();if(!n||n===String(t.bayan||t.description||'').trim())return'';if(isHawalaTx(t)&&(n.indexOf('المستلم')>-1||n.indexOf('هاتف')>-1))return'';return n}
 function getMoveNo(t){var s=String(t.moveNo!=null?t.moveNo:'').trim();return /^\d{5,6}$/.test(s)?s:'-'}
 function normCurr(c){c=c||'USD';if(c==='$')return'USD';if(c.indexOf('تركي')>-1)return'TRY';if(c.indexOf('سوري')>-1||c.indexOf('ليرة')>-1)return'SYP';return c}
@@ -92,13 +91,12 @@ function render(d){
   if(!sums[r.curr])sums[r.curr]={inn:0,out:0};
   sums[r.curr].inn+=r.innBal;sums[r.curr].out+=r.outBal;
  });
- var codes=Object.keys(sums);
- balBox.innerHTML=codes.map(function(c){
+ balBox.innerHTML=Object.keys(sums).map(function(c){
   var net=sums[c].inn-sums[c].out;
   return '<div><span class="lab">'+esc(currName(c))+'</span>'
-  +'<b class="'+(net>0?'red':net<0?'green':'')+'">'+fmt(Math.abs(net))+' '+(net>0?'له':net<0?'لنا':'خالص')+'</b>'
-  +'<small class="red">وارد: '+fmt(sums[c].inn)+'</small><br>'
-  +'<small class="green">صادر: '+fmt(sums[c].out)+'</small></div>';
+  +'<b class="'+(net>0?'green':net<0?'red':'')+'">'+fmt(Math.abs(net))+' '+(net>0?'لنا':net<0?'له':'خالص')+'</b>'
+  +'<small class="green">وارد: '+fmt(sums[c].out)+'</small><br>'
+  +'<small class="red">صادر: '+fmt(sums[c].inn)+'</small></div>';
  }).join('');
  if(!rows.length){content.innerHTML='<div class="empty">لا يوجد حركات</div>';return}
  var shown=rows.slice().sort(function(a,b){
@@ -108,19 +106,24 @@ function render(d){
   if(m)return m;
   return a.isSecond?1:-1;
  });
- content.innerHTML=shown.map(function(r){
+ var h='<div class="tableWrap"><table><thead><tr><th>#</th><th>رقم الحركة</th><th>التاريخ</th><th>البيان</th><th>العملة</th><th>وارد</th><th>صادر</th><th>أجور</th><th>رصيد</th><th>ملاحظات</th><th>الحالة</th></tr></thead><tbody>';
+ h+=shown.map(function(r,i){
   var t=r.t,cancelled=isCancelled(t);
-  var amt=r.inn?'<div class="amt red">وارد +'+fmt(r.inn)+' '+esc(currName(r.curr))+'</div>'
-    :'<div class="amt green">صادر -'+fmt(r.out)+' '+esc(currName(r.curr))+'</div>';
-  if(r.fees)amt+='<div class="amt" style="color:#92400e">أجور '+fmt(r.fees)+'</div>';
-  var bal=cancelled?'<div class="runBal">ملغى</div>'
-    :'<div class="runBal">الرصيد: <b class="'+(r.bal>0?'red':r.bal<0?'green':'')+'">'+fmt(Math.abs(r.bal))+' '+esc(currName(r.curr))+' '+(r.bal>0?'له':r.bal<0?'لنا':'خالص')+'</b></div>';
-  return '<div class="op'+(cancelled?' cancelled':'')+'"><div>'
-  +'<b>'+esc(r.bayan)+'</b>'
-  +'<small><span class="moveNo">#'+esc(getMoveNo(t))+'</span> | '+esc(String(t.date||'').substring(0,10))+'</small>'
-  +(!r.isSecond&&getNotes(t)?'<small>'+esc(getNotes(t))+'</small>':'')
-  +'</div><div>'+amt+bal+'</div></div>';
+  return '<tr class="'+(cancelled?'cancelled':'')+'">'
+  +'<td style="color:#0f766e;font-weight:900">'+(shown.length-i)+'</td>'
+  +'<td class="moveNo">'+esc(getMoveNo(t))+'</td>'
+  +'<td>'+esc(String(t.date||'').substring(0,10))+'</td>'
+  +'<td style="font-weight:600">'+esc(r.bayan)+'</td>'
+  +'<td>'+esc(currName(r.curr))+'</td>'
+  +'<td class="green" style="font-weight:600">'+(r.out?fmt(r.out):'-')+'</td>'
+  +'<td class="red" style="font-weight:600">'+(r.inn?fmt(r.inn):'-')+'</td>'
+  +'<td style="color:#92400e;font-weight:700">'+(r.fees?fmt(r.fees):'-')+'</td>'
+  +'<td style="font-weight:700" class="'+(cancelled?'':r.bal>0?'green':r.bal<0?'red':'')+'">'+(cancelled?'-':fmt(Math.abs(r.bal))+' '+(r.bal>0?'لنا':r.bal<0?'له':'خالص'))+'</td>'
+  +'<td style="color:#64748b">'+(!r.isSecond?esc(getNotes(t)):'')+'</td>'
+  +'<td>'+(cancelled?'<span style="color:#ea580c;font-weight:900">ملغى</span>':'<span class="green" style="font-weight:900">✓</span>')+'</td>'
+  +'</tr>';
  }).join('');
+ content.innerHTML=h+'</tbody></table></div>';
 }
 if(!token){content.innerHTML='<div class="empty">الرابط ناقص</div>'}
 else fetch(SB_URL+'/rest/v1/rpc/get_hawala_share',{
