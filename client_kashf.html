@@ -252,7 +252,7 @@ async function shareClientLink(){
     updated_at:new Date().toISOString()})
   });
   if(r.status===401&&await sbRefresh())return shareClientLink();
-  if(!r.ok){await showWarnMsg('ما انحفظ الرابط، جرّب مرة تانية');return}
+  if(!r.ok){var et='';try{et=await r.text()}catch(e2){}await showWarnMsg('فشل '+r.status+' '+et.slice(0,140));return}
  }catch(e){await showWarnMsg('ما انحفظ الرابط، جرّب مرة تانية');return}
  var link=new URL('share.html',location.href).href+'?t='+token;
  var text='مطابقة حساب '+(currentClient.name||'')+':\n'+link;
