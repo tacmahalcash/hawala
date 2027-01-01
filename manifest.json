@@ -1,10 +1,13 @@
 {
   "name": "HAWALAT",
   "short_name": "HAWALAT",
+  "id": "./",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
+  "lang": "ar",
+  "dir": "rtl",
   "background_color": "#0f3d3e",
   "theme_color": "#0f3d3e",
   "icons": [
