@@ -106,7 +106,7 @@ function render(d){
   if(m)return m;
   return a.isSecond?1:-1;
  });
- var h='<div class="tableWrap"><table><thead><tr><th>#</th><th>رقم الحركة</th><th>التاريخ</th><th>البيان</th><th>العملة</th><th>وارد</th><th>صادر</th><th>أجور</th><th>رصيد</th><th>ملاحظات</th><th>الحالة</th></tr></thead><tbody>';
+ var h='<div class="tableWrap"><table><thead><tr><th>#</th><th>رقم الحركة</th><th>التاريخ</th><th>البيان</th><th>العملة</th><th>وارد / له</th><th>صادر / لنا</th><th>أجور</th><th>رصيد</th><th>ملاحظات</th><th>الحالة</th></tr></thead><tbody>';
  h+=shown.map(function(r,i){
   var t=r.t,cancelled=isCancelled(t);
   return '<tr class="'+(cancelled?'cancelled':'')+'">'
