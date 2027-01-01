@@ -80,6 +80,8 @@ body *{visibility:hidden}#printArea,#printArea *{visibility:visible}
 <div class="iconWrap"><button class="iconBtn" onclick="exportExcel()"><svg viewBox="0 0 48 48"><path fill="#217346" d="M6 4h24l10 10v30a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><text x="24" y="35" text-anchor="middle" fill="#fff" font-size="18" font-weight="900">X</text></svg></button><span class="iconLabel">تصدير</span></div>
 <div class="iconWrap"><button class="iconBtn" onclick="document.getElementById('importFile').click()"><svg viewBox="0 0 48 48"><path fill="#0f766e" d="M6 4h24l10 10v30a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M24 32V18M18 26l6-6 6 6" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg></button><span class="iconLabel">استيراد</span></div>
 <div class="iconWrap"><button class="iconBtn" onclick="shareWhatsApp()"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#25D366"/><path fill="#fff" d="M24 11c-7.2 0-13 5.8-13 13 0 2.3.6 4.5 1.7 6.4L11 37l6.8-1.7c1.9 1 4 1.6 6.2 1.6 7.2 0 13-5.8 13-13S31.2 11 24 11zm0 23.6c-1.9 0-3.8-.5-5.4-1.5l-.4-.2-4 .9 1-3.9-.3-.4c-1-1.6-1.6-3.5-1.6-5.5 0-5.8 4.7-10.5 10.5-10.5S34.5 18.2 34.5 24 29.8 34.6 24 34.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5-.1-.2-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.3 2.9 1.2 2.9.8 3.4.8.5-.1 1.9-.8 2.2-1.5.3-.7.3-1.3.2-1.5-.1-.1-.2-.2-.5-.3z"/></svg></button><span class="iconLabel">مطابقة</span></div>
+<div class="iconWrap"><button class="iconBtn" onclick="shareClientLink()" style="font-size:34px">🔗</button><span class="iconLabel">رابط الكشف</span></div>
+<div class="iconWrap"><button class="iconBtn" onclick="unshareClientLink()" style="font-size:30px">🚫</button><span class="iconLabel">إلغاء الرابط</span></div>
 </div>
 <div class="filterRow"><div class="fItem"><label>من تاريخ</label><input type="date" id="fromDate" onchange="onDateChange()"></div><div class="fItem"><label>إلى تاريخ</label><input type="date" id="toDate" onchange="onDateChange()"></div></div>
 <div class="searchRow"><input id="searchText" placeholder="🔎 ابحث برقم الحركة أو البيان أو الملاحظات..." oninput="onSearchChange()"><button class="clearSearch" onclick="clearSearch()">✕</button></div>
@@ -229,6 +231,48 @@ async function handleImportFile(e){
  if(myEmail!==ADMIN_EMAIL_LOCK){var emailCol=header.indexOf('ايميل الحساب'),stampCol=header.indexOf('بصمة');if(emailCol===-1||stampCol===-1){showLockMsg('هاد الملف غير مختوم، لا يمكن استيراده');return;}var fileEmail=String(dataRows[0][emailCol]||'').toLowerCase().trim();if(!myEmail||fileEmail!==myEmail){showLockMsg('هاد الملف مصدّر من حساب تاني، لا يمكن استيراده على هاد الحساب');return;}var clean=dataRows.map(function(r){return r.slice(0,emailCol);});if(fileStamp(fileEmail,clean)!==String(dataRows[0][stampCol]||'').trim()){showLockMsg('الملف معدّل، لا يمكن استيراده');return;}}
  var toInsert=[];dataRows.forEach(function(r){var date=normalizeDate(r[2]),bayan=r[3]||'',cur=normalizeCurrency(r[4]),wared=parseAmount(r[5]),sader=parseAmount(r[6]),fees=parseAmount(r[7]),notes=r[9]||'';if(!wared&&!sader)return;var isIn=wared>0,amt=isIn?wared:sader;toInsert.push({id:Date.now()+Math.floor(Math.random()*100000),client_id:currentClient.id,date:date||todayStr(),bayan:bayan,description:bayan,currency:cur,type:isIn?'in':'out',formType:isIn?'in':'out',moveNo:typeof nextMoveNo==='function'?nextMoveNo():'',amount:amt,fees:fees,notes:notes,wared:isIn?amt:0,sader:isIn?0:amt,status:'active'});});
  if(!toInsert.length)return;let ok=await askConfirm('بدك تستورد '+toInsert.length+' حركة على حساب '+currentClient.name+' ؟');if(!ok)return;saveAllLocalTransactions(getAllLocalTransactions().concat(toInsert));datesInit=false;await loadTransactions();showCheck();
+}
+async function shareClientLink(){
+ if(!currentClient)return;
+ if(window.__hawalaOffline||!navigator.onLine){await showWarnMsg('غير متصل بالنت');return}
+ var tokens={};try{tokens=JSON.parse(localStorage.getItem('hawala_share_tokens')||'{}')}catch(e){}
+ var k=String(currentClient.id),token=tokens[k];
+ if(!token){
+  var a=new Uint8Array(24);crypto.getRandomValues(a);
+  token=Array.from(a).map(function(b){return b.toString(16).padStart(2,'0')}).join('');
+  tokens[k]=token;
+  localStorage.setItem('hawala_share_tokens',JSON.stringify(tokens));
+ }
+ try{
+  var h=sbHeaders2();h['Prefer']='resolution=merge-duplicates';
+  var r=await fetch(SB_URL+'/rest/v1/app_data?on_conflict=user_id,app,key',{
+   method:'POST',headers:h,
+   body:JSON.stringify({user_id:SB_UID,app:'hawala_share',key:token,
+    value:{client_id:k,client_name:currentClient.name||''},
+    updated_at:new Date().toISOString()})
+  });
+  if(r.status===401&&await sbRefresh())return shareClientLink();
+  if(!r.ok){await showWarnMsg('ما انحفظ الرابط، جرّب مرة تانية');return}
+ }catch(e){await showWarnMsg('ما انحفظ الرابط، جرّب مرة تانية');return}
+ var link=new URL('share.html',location.href).href+'?t='+token;
+ var text='مطابقة حساب '+(currentClient.name||'')+':\n'+link;
+ if(navigator.share){try{await navigator.share({text:text});return}catch(e){if(e&&e.name==='AbortError')return}}
+ try{await navigator.clipboard.writeText(text);await showWarnMsg('انسخ الرابط، الصقو واتساب للعميل')}
+ catch(e){prompt('انسخ الرابط',link)}
+}
+async function unshareClientLink(){
+ if(!currentClient)return;
+ var tokens={};try{tokens=JSON.parse(localStorage.getItem('hawala_share_tokens')||'{}')}catch(e){}
+ var k=String(currentClient.id),token=tokens[k];
+ if(!token){await showWarnMsg('ما في رابط لهالعميل');return}
+ if(!await askConfirm('بدك تلغي رابط كشف هالعميل؟'))return;
+ try{
+  await fetch(SB_URL+'/rest/v1/app_data?user_id=eq.'+SB_UID+'&app=eq.hawala_share&key=eq.'+token,
+   {method:'DELETE',headers:sbHeaders2()});
+ }catch(e){}
+ delete tokens[k];
+ localStorage.setItem('hawala_share_tokens',JSON.stringify(tokens));
+ await showCheck();
 }
 buildCurrMenu();loadTransactions();
 </script>
