@@ -2,28 +2,37 @@
 <html lang="ar" dir="rtl"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>كشف الحساب</title>
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta property="og:title" content="كشف الحساب">
+<meta property="og:image" content="icon-192.png">
 <style>
 *{box-sizing:border-box}body{font-family:system-ui;background:#f1f5f9;margin:0;color:#0f172a}
-.wrap{width:100%;max-width:1100px;margin:0 auto;padding:8px}
-.head{background:#0f766e;border-radius:12px;padding:8px;margin-bottom:8px}
-.head h1{margin:0 0 8px;text-align:center;font-size:19px;color:#fff}
-.bal{display:flex;gap:6px;flex-wrap:wrap}
-.bal div{flex:1 1 110px;background:#fff;border-radius:9px;padding:7px 4px;text-align:center}
-.bal b{display:block;font-size:17px}.bal small{font-size:12px;font-weight:bold}
-.lab{display:block;font-size:12px;font-weight:700;color:#334155}
-.red{color:#dc2626}.green{color:#16a34a}
-.tableWrap{overflow:auto;border-radius:12px;border:1px solid #e2e8f0;background:#fff;max-height:75vh}
-table{width:100%;border-collapse:collapse;min-width:820px}
-th{background:#0f766e;color:#fff;padding:8px 5px;font-size:13px;text-align:center;position:sticky;top:0;white-space:nowrap}
-td{padding:8px 5px;border-bottom:1px solid #f1f5f9;font-size:14px;text-align:center;background:#fff;word-break:break-word}
-tbody tr:nth-child(even) td{background:#e2e8f0}
-tbody tr.cancelled td{background:#fed7aa;color:#9a3412}
-td.moveNo{font-weight:900;color:#0f766e;white-space:nowrap;direction:ltr}
-.empty{text-align:center;color:#64748b;padding:22px;font-weight:bold;background:#fff;border-radius:12px}
+.wrap{width:100%;max-width:800px;margin:0 auto;padding:14px}
+h1{text-align:center;color:#0f766e;font-size:22px;margin:6px 0 2px}
+.owner{text-align:center;font-weight:900;font-size:19px;margin:2px 0 12px}
+.card{background:#fff;border-radius:12px;padding:14px;box-shadow:0 2px 8px rgba(0,0,0,.06);margin:10px 0}
+.card h2{margin:0 0 8px;font-size:19px;color:#0f766e}
+.tiles{display:grid;gap:8px}
+.curr{border:2px solid #0f766e;border-radius:10px;padding:10px;text-align:center;min-width:0}
+.currName{font-weight:bold}.baqi{font-weight:900;font-size:19px;margin:3px 0}
+.green{color:#15803d}.red{color:#dc2626}
+.small{font-size:13px;color:#475569;font-weight:bold;line-height:1.7}
+.projHead{cursor:pointer}
+.tap{text-align:center;color:#64748b;font-weight:bold;font-size:13px;margin-top:8px}
+.ops{display:none;margin-top:8px}.ops.show{display:block}
+.op{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #f1f5f9}
+.op b{font-size:16px}.op small{color:#64748b;display:block;margin-top:3px;font-weight:bold}
+.op.cancelled{opacity:.55}
+.amt{font-weight:bold;white-space:nowrap;text-align:left}
+.plus{color:#15803d}.minus{color:#dc2626}
+.runBal{font-size:13px;font-weight:bold;color:#475569;margin-top:4px;text-align:left}
+.empty{text-align:center;color:#64748b;padding:20px;font-weight:bold}
 </style></head><body>
 <div class="wrap">
-<div class="head"><h1 id="title">كشف الحساب</h1><div class="bal" id="balBox"></div></div>
-<div id="content"><div class="empty">عم نحمّل...</div></div>
+<h1>📄 كشف الحساب</h1>
+<div class="owner" id="ownerName">عم نحمّل...</div>
+<div id="content"></div>
 </div>
 <script>
 var SB_URL='https://epiyxiedashqzpltaklc.supabase.co';
@@ -80,7 +89,7 @@ function expand(list){
 function render(d){
  CURR=Array.isArray(d.currencies)?d.currencies:[];
  ME=String(d.client_id||'');
- title.textContent='كشف حساب السيد '+(d.client_name||'');
+ ownerName.textContent='كشف حساب السيد '+(d.client_name||'');
  var rows=expand(d.tx||[]);
  rows.sort(function(a,b){return String(a.t.date||'').localeCompare(String(b.t.date||''))});
  var run={},sums={};
@@ -91,14 +100,15 @@ function render(d){
   if(!sums[r.curr])sums[r.curr]={inn:0,out:0};
   sums[r.curr].inn+=r.innBal;sums[r.curr].out+=r.outBal;
  });
- balBox.innerHTML=Object.keys(sums).map(function(c){
-  var net=sums[c].inn-sums[c].out;
-  return '<div><span class="lab">'+esc(currName(c))+'</span>'
-  +'<b class="'+(net>0?'green':net<0?'red':'')+'">'+fmt(Math.abs(net))+' '+(net>0?'لنا':net<0?'له':'خالص')+'</b>'
-  +'<small class="green">وارد: '+fmt(sums[c].out)+'</small><br>'
-  +'<small class="red">صادر: '+fmt(sums[c].inn)+'</small></div>';
- }).join('');
- if(!rows.length){content.innerHTML='<div class="empty">لا يوجد حركات</div>';return}
+ var cs=Object.keys(sums);
+ var tiles=!cs.length?'<div class="empty">لسا ما في حركات</div>'
+ :'<div class="tiles" style="grid-template-columns:repeat('+cs.length+',1fr)">'+cs.map(function(c){
+   var s=sums[c],net=s.inn-s.out;
+   return '<div class="curr"><div class="currName">'+esc(currName(c))+'</div>'
+   +'<div class="baqi '+(net>0?'green':net<0?'red':'')+'">الباقي '+(net>0?'لنا':net<0?'له':'خالص')+' '+fmt(Math.abs(net))+'</div>'
+   +'<div class="small">الوارد: <span class="green">'+fmt(s.out)+'</span><br>'
+   +'الصادر: <span class="red">'+fmt(s.inn)+'</span></div></div>';
+  }).join('')+'</div>';
  var shown=rows.slice().sort(function(a,b){
   var dd=String(b.t.date||'').localeCompare(String(a.t.date||''));
   if(dd)return dd;
@@ -106,32 +116,29 @@ function render(d){
   if(m)return m;
   return a.isSecond?1:-1;
  });
- var h='<div class="tableWrap"><table><thead><tr><th>#</th><th>رقم الحركة</th><th>التاريخ</th><th>البيان</th><th>العملة</th><th>وارد / له</th><th>صادر / لنا</th><th>أجور</th><th>رصيد</th><th>ملاحظات</th><th>الحالة</th></tr></thead><tbody>';
- h+=shown.map(function(r,i){
+ var ops=!shown.length?'<div class="empty">لسا ما في حركات</div>':shown.map(function(r){
   var t=r.t,cancelled=isCancelled(t);
-  return '<tr class="'+(cancelled?'cancelled':'')+'">'
-  +'<td style="color:#0f766e;font-weight:900">'+(shown.length-i)+'</td>'
-  +'<td class="moveNo">'+esc(getMoveNo(t))+'</td>'
-  +'<td>'+esc(String(t.date||'').substring(0,10))+'</td>'
-  +'<td style="font-weight:600">'+esc(r.bayan)+'</td>'
-  +'<td>'+esc(currName(r.curr))+'</td>'
-  +'<td class="green" style="font-weight:600">'+(r.out?fmt(r.out):'-')+'</td>'
-  +'<td class="red" style="font-weight:600">'+(r.inn?fmt(r.inn):'-')+'</td>'
-  +'<td style="color:#92400e;font-weight:700">'+(r.fees?fmt(r.fees):'-')+'</td>'
-  +'<td style="font-weight:700" class="'+(cancelled?'':r.bal>0?'green':r.bal<0?'red':'')+'">'+(cancelled?'-':fmt(Math.abs(r.bal))+' '+(r.bal>0?'لنا':r.bal<0?'له':'خالص'))+'</td>'
-  +'<td style="color:#64748b">'+(!r.isSecond?esc(getNotes(t)):'')+'</td>'
-  +'<td>'+(cancelled?'<span style="color:#ea580c;font-weight:900">ملغى</span>':'<span class="green" style="font-weight:900">✓</span>')+'</td>'
-  +'</tr>';
+  var amt=r.out?'<div class="amt plus">وارد +'+fmt(r.out)+' '+esc(currName(r.curr))+'</div>'
+    :'<div class="amt minus">صادر -'+fmt(r.inn)+' '+esc(currName(r.curr))+'</div>';
+  if(r.fees)amt+='<div class="amt" style="color:#92400e">أجور '+fmt(r.fees)+'</div>';
+  var bal=cancelled?'<div class="runBal">ملغى</div>'
+    :'<div class="runBal">الرصيد: <b class="'+(r.bal>0?'green':r.bal<0?'red':'')+'">'+fmt(Math.abs(r.bal))+' '+esc(currName(r.curr))+' '+(r.bal>0?'لنا':r.bal<0?'له':'خالص')+'</b></div>';
+  return '<div class="op'+(cancelled?' cancelled':'')+'"><div><b>'+esc(r.bayan)+'</b>'
+  +(!r.isSecond&&getNotes(t)?'<small>'+esc(getNotes(t))+'</small>':'')
+  +'<small>#'+esc(getMoveNo(t))+' | '+esc(String(t.date||'').substring(0,10))+'</small></div>'
+  +'<div>'+amt+bal+'</div></div>';
  }).join('');
- content.innerHTML=h+'</tbody></table></div>';
+ content.innerHTML='<div class="card"><div class="projHead" onclick="document.getElementById(\'ops0\').classList.toggle(\'show\')">'
+ +tiles+'<div class="tap">اكبس لتشوف التفاصيل ▾</div></div>'
+ +'<div class="ops" id="ops0">'+ops+'</div></div>';
 }
-if(!token){content.innerHTML='<div class="empty">الرابط ناقص</div>'}
+if(!token){ownerName.textContent='';content.innerHTML='<div class="card empty">الرابط ناقص</div>'}
 else fetch(SB_URL+'/rest/v1/rpc/get_hawala_share',{
  method:'POST',
  headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},
  body:JSON.stringify({p_token:token})
 }).then(function(r){return r.json()}).then(function(d){
- if(!d){title.textContent='كشف الحساب';content.innerHTML='<div class="empty">هالرابط ما عاد شغال</div>';return}
+ if(!d){ownerName.textContent='';content.innerHTML='<div class="card empty">هالرابط ما عاد شغال</div>';return}
  render(d);
-}).catch(function(){content.innerHTML='<div class="empty">ما قدرنا نحمّل الكشف، جرّب مرة تانية</div>'});
+}).catch(function(){ownerName.textContent='';content.innerHTML='<div class="card empty">ما قدرنا نحمّل الكشف، جرّب مرة تانية</div>'});
 </script></body></html>
