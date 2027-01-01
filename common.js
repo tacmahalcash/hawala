@@ -185,14 +185,14 @@ return r}})();
   ping();
   setInterval(ping,10000);
 })();
-// ===== نسخة احتياطية تلقائية يومية عالسيرفر، آخر ٧ أيام =====
+// ===== نسخة احتياطية تلقائية، محاولة كل ٥ دقايق وتجديد كل ساعة، آخر ٧ أيام =====
 (function(){
   var page=location.pathname.split('/').pop().toLowerCase();
   if(page==='login.html'||page==='admin.html')return;
   async function backup(){
     if(!SB_UID||window.__hawalaOffline||!navigator.onLine)return;
-    var today=todayStr();
-    if(localStorage.getItem('__hawala_backup_day')===today)return;
+    var last=Number(localStorage.getItem('__hawala_backup_at')||0);
+    if(Date.now()-last<60*60*1000)return;
     var clients=_get('local_clients',[]);
     var txs=_get('local_transactions',[]);
     var currs=_get('my_currencies',null);
@@ -203,6 +203,7 @@ return r}})();
       data.local_clients=clients;
       data['local_'+'transactions']=txs;
       data.my_currencies=currs;
+      var today=todayStr();
       var row={user_id:SB_UID,app:'hawalat_backup',key:today};
       row.value={date:today};
       row.value.data=data;
@@ -210,6 +211,7 @@ return r}})();
       var r=await fetch(SB_URL+'/rest/v1/app_data?on_conflict=user_id,app,key',{method:'POST',headers:h,body:JSON.stringify(row)});
       if(r.status===401&&await sbRefresh())return backup();
       if(!r.ok)return;
+      localStorage.setItem('__hawala_backup_at',String(Date.now()));
       localStorage.setItem('__hawala_backup_day',today);
       var cut=new Date();cut.setDate(cut.getDate()-7);
       var cutStr=cut.getFullYear()+'-'+String(cut.getMonth()+1).padStart(2,'0')+'-'+String(cut.getDate()).padStart(2,'0');
@@ -253,5 +255,6 @@ return r}})();
     }catch(e){window.__pullingTx=false;return false}
   };
   setTimeout(backup,8000);
+  setInterval(backup,5*60*1000);
   window.addEventListener('online',function(){setTimeout(backup,3000)});
 })();
