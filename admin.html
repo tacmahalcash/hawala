@@ -1,44 +1,67 @@
-تمام معلم، هادا الملف كامل مرة تانية، والقلم ✏️ لحاله على يمين الاسم:
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>اشتراكي / لوحة التحكم</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}html,body{overflow-x:hidden;max-width:100%}
 body{font-family:system-ui;background:#fff;margin:0;padding-top:48px;padding-bottom:58px;direction:rtl;text-align:right;font-size:16px;min-height:100dvh}
-.wrap{max-width:820px;margin:0 auto;padding:2px 4px}.card{background:#fff;border-radius:10px;padding:6px;margin-bottom:5px;overflow:hidden;display:flex;flex-direction:column;gap:4px}
-h2,h3{margin:2px 0;font-size:17px}input,select,button{width:100%;padding:8px;margin:3px 0;border:2px solid #ddd;border-radius:8px;font-size:16px;font-weight:bold}
-button{background:#0f766e;color:#fff;border:none;cursor:pointer}button.gray{background:#64748b}.row{display:flex;gap:5px}.row>*{flex:1;min-width:0}
-table{width:100%;min-width:760px;border-collapse:collapse;font-size:13px}th,td{padding:7px 4px;border-bottom:1px solid #eee;text-align:center;white-space:nowrap}
-th{background:#0f766e;color:#fff}td{font-weight:bold}.badge{padding:4px 10px;border-radius:20px;font-size:13px;font-weight:bold;color:#fff}
-.on{background:#16a34a}.off{background:#dc2626}.life{background:#0f766e}.smallBtn{width:auto!important;padding:5px 8px!important;font-size:13px!important;margin:0!important}
-.center{text-align:center}.infoRow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 2px;border-bottom:1px solid #eee;font-size:15px}
+.wrap{max-width:820px;margin:0 auto;padding:2px 4px}
+.card{background:#fff;border-radius:10px;padding:6px;margin-bottom:5px;overflow:hidden;display:flex;flex-direction:column;gap:4px}
+h2,h3{margin:2px 0;font-size:17px}
+input,select,button{width:100%;padding:8px;margin:3px 0;border:2px solid #ddd;border-radius:8px;font-size:16px;font-weight:bold}
+button{background:#0f766e;color:#fff;border:none;cursor:pointer}button.gray{background:#64748b}
+.row{display:flex;gap:5px}.row>*{flex:1;min-width:0}
+table{width:100%;min-width:760px;border-collapse:collapse;font-size:13px}
+th,td{padding:7px 4px;border-bottom:1px solid #eee;text-align:center;white-space:nowrap}
+th{background:#0f766e;color:#fff}td{font-weight:bold}
+.badge{padding:4px 10px;border-radius:20px;font-size:13px;font-weight:bold;color:#fff}
+.on{background:#16a34a}.off{background:#dc2626}.life{background:#0f766e}
+.smallBtn{width:auto!important;padding:5px 8px!important;font-size:13px!important;margin:0!important}
+.center{text-align:center}
+.infoRow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 2px;border-bottom:1px solid #eee;font-size:15px}
 .payBox{background:#0f766e;color:#fff;border-radius:10px;padding:8px;text-align:center;margin-top:6px}
 .payBox .code{font-size:15px;font-weight:900;background:#fff;color:#111;border-radius:8px;padding:8px 6px;margin:7px 0;direction:ltr;word-break:break-all}
 .pkgRow{display:flex;gap:5px;margin:8px 0}.pkg{flex:1;background:#fff;color:#111;border:3px solid #e2e8f0;border-radius:12px;padding:8px 4px;text-align:center;cursor:pointer}
-.pkg.sel{border-color:#0f766e;background:#f0fdfa}.pkg b{font-size:13px;white-space:nowrap}.pkg span{font-size:19px;font-weight:900;color:#0f766e;display:block;margin-top:3px}
-.pkg small{font-size:11px;color:#64748b;display:block}.pkgSelInfo{background:#fff;color:#111;border-radius:8px;padding:8px;font-size:15px;font-weight:bold;margin:7px 0}
-.switch{position:relative;display:inline-block;width:52px;height:26px;cursor:pointer;flex-shrink:0}.switch input{opacity:0;width:0;height:0}
-.slider{position:absolute;inset:0;background:#dc2626;border-radius:30px;transition:.2s}.slider:before{position:absolute;content:"";height:20px;width:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
-.switch input:checked+.slider{background:#16a34a}.switch input:checked+.slider:before{transform:translateX(26px)}
-.ctlRow{display:flex;align-items:center;justify-content:center;flex-wrap:nowrap}.ctlRow>*{padding:0 8px;border-right:2px solid #e2e8f0}
-.monthCtl{display:flex;align-items:center;gap:3px}.monthCtl button{width:28px!important;height:28px!important;padding:0!important;font-size:16px!important;border-radius:7px}
+.pkg.sel{border-color:#0f766e;background:#f0fdfa}
+.pkg b{font-size:13px;white-space:nowrap}.pkg span{font-size:19px;font-weight:900;color:#0f766e;display:block;margin-top:3px}.pkg small{font-size:11px;color:#64748b;display:block}
+.pkgSelInfo{background:#fff;color:#111;border-radius:8px;padding:8px;font-size:15px;font-weight:bold;margin:7px 0}
+.switch{position:relative;display:inline-block;width:52px;height:26px;cursor:pointer;flex-shrink:0}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;inset:0;background:#dc2626;border-radius:30px;transition:.2s}
+.slider:before{position:absolute;content:"";height:20px;width:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.switch input:checked+.slider{background:#16a34a}
+.switch input:checked+.slider:before{transform:translateX(26px)}
+.ctlRow{display:flex;align-items:center;justify-content:center;flex-wrap:nowrap}
+.ctlRow>*{padding:0 8px;border-right:2px solid #e2e8f0}
+.monthCtl{display:flex;align-items:center;gap:3px}
+.monthCtl button{width:28px!important;height:28px!important;padding:0!important;font-size:16px!important;border-radius:7px}
 .delBtn{background:#fee2e2!important;color:#dc2626!important;padding:6px 8px!important;font-size:13px!important}
 .delSep{color:#cbd5e1!important;font-weight:900!important;font-size:18px!important;padding:0 4px!important;border:none!important}
-.idCell,.emailCell{font-size:12px;direction:ltr}.pkgCell{font-size:11px!important;color:#334155}.pkgCell .sep{color:#cbd5e1;padding:0 6px;font-weight:900}
-th:last-child,td:last-child{min-width:210px}.countBox{background:#f8fafc;padding:8px 4px;border-radius:8px;text-align:center;cursor:pointer;border:3px solid transparent}
-.countBox.sel{border-color:#0f766e;background:#f0fdfa}.reqBox{background:#fef9c3;border:3px solid #eab308;border-radius:12px;padding:10px;margin:6px 0;font-weight:bold}.reqBox .row{margin-top:8px}
-</style></head><body>
-<div id="header"></div><script src="header.js"></script>
+.idCell,.emailCell{font-size:12px;direction:ltr}
+.pkgCell{font-size:11px!important;color:#334155}.pkgCell .sep{color:#cbd5e1;padding:0 6px;font-weight:900}
+th:last-child,td:last-child{min-width:210px}
+.countBox{background:#f8fafc;padding:8px 4px;border-radius:8px;text-align:center;cursor:pointer;border:3px solid transparent}
+.countBox.sel{border-color:#0f766e;background:#f0fdfa}
+.reqBox{background:#fef9c3;border:3px solid #eab308;border-radius:12px;padding:10px;margin:6px 0;font-weight:bold}
+.reqBox .row{margin-top:8px}
+</style>
+</head>
+<body>
+<div id="header"></div>
+<script src="header.js"></script>
 <div class="wrap">
+
 <div id="userView" style="display:none"><div class="card">
 <h2 class="center" id="uTitle">📅 اشتراكي</h2>
 <div class="infoRow"><span>ID</span><b id="uId" style="direction:ltr">ID -</b></div>
-<div class="infoRow"><span>اسم المستخدم</span><span style="display:flex;align-items:center;gap:6px"><button class="smallBtn" onclick="editName()">✏️</button><b id="uName">-</b></span></div>
+<div class="infoRow"><span>اسم المستخدم</span><span style="display:flex;align-items:center;gap:6px"><button onclick="editName()" style="width:auto;background:none;border:none;padding:0;margin:0;font-size:16px;cursor:pointer">✏️</button><b id="uName">-</b></span></div>
 <div id="editNameBox" style="display:none;padding:4px 2px;border-bottom:1px solid #eee">
 <input id="newName" type="text" placeholder="اسم المستخدم الجديد">
-<div class="row"><button onclick="saveName()">حفظ</button><button class="gray" onclick="cancelName()">إلغاء</button></div></div>
+<div class="row"><button onclick="saveName()">حفظ</button><button class="gray" onclick="cancelName()">إلغاء</button></div>
+</div>
 <div class="infoRow"><span>الايميل</span><b id="uEmail" style="direction:ltr">-</b></div>
 <div class="infoRow"><span>عدد المشتركين</span><b id="uUsers">-</b></div>
 <div class="infoRow"><span>تاريخ الاشتراك</span><b id="uStart">-</b></div>
@@ -49,34 +72,47 @@ th:last-child,td:last-child{min-width:210px}.countBox{background:#f8fafc;padding
 <div class="pkgRow">
 <div class="pkg sel" id="pkg1" onclick="selectPkg(1,true)"><b>مشترك واحد</b><span id="price1">15 $</span><small>شهري</small></div>
 <div class="pkg" id="pkg2" onclick="selectPkg(2,true)"><b>مشتركين</b><span id="price2">20 $</span><small id="save2">شهري</small></div>
-<div class="pkg" id="pkg3" onclick="selectPkg(3,true)"><b>3 مشتركين</b><span id="price3">25 $</span><small id="save3">شهري</small></div></div>
+<div class="pkg" id="pkg3" onclick="selectPkg(3,true)"><b>3 مشتركين</b><span id="price3">25 $</span><small id="save3">شهري</small></div>
+</div>
 <div class="pkgSelInfo" id="pkgInfo">✅ اخترت: مشترك واحد</div>
-<div>حوّل على شام كاش - على هاد الكود:</div><div class="code" id="shamCode"></div>
+<div>حوّل على شام كاش - على هاد الكود:</div>
+<div class="code" id="shamCode"></div>
 <img src="sham.jpg" style="width:180px;height:180px;background:#fff;border-radius:12px;padding:7px;margin:7px auto;display:block" alt="شام كاش">
 <div style="font-size:14px;font-weight:bold">📸 صوّر الكود بالموبايل - بيفتح شام كاش دغري</div>
 <button onclick="copySham()" style="background:#fff!important;color:#111!important;width:auto!important;padding:8px 18px!important;margin-top:7px">📋 نسخ كود شام كاش</button>
 </div></div></div>
 
 <div id="adminView" style="display:none">
-<div class="card" style="border-top:4px solid #0f766e"><h2 id="adminTitle">👑 لوحة تحكم الادمن</h2>
+<div class="card" style="border-top:4px solid #0f766e">
+<h2 id="adminTitle">👑 لوحة تحكم الادمن - أنور فقط ✅</h2>
 <div class="row">
 <div class="countBox" id="boxActive" onclick="setFilter('active')"><b id="countActive" style="font-size:17px">0</b><br>شغالين 🟢</div>
 <div class="countBox" id="boxExpired" onclick="setFilter('expired')"><b id="countExpired" style="font-size:17px">0</b><br>واقفين 🔴</div>
 <div class="countBox sel" id="boxAll" onclick="setFilter('all')"><b id="countAll" style="font-size:17px">0</b><br>الكل 👥</div>
 </div></div>
-<div class="card" id="reqCard" style="display:none"><h3>📩 طلبات الاشتراك</h3><div id="reqList"></div></div>
-<div class="card"><h3 id="actTitle">➕ تفعيل مشترك</h3>
+<div class="card" id="reqCard" style="display:none">
+<h3>📩 طلبات الاشتراك</h3>
+<div id="reqList"></div>
+</div>
+<div class="card">
+<h3 id="actTitle">➕ تفعيل مشترك</h3>
 <select id="userSelect"><option value="">⏳ جاري تحميل المشتركين...</option></select>
 <div class="row"><select id="newPlan"><option value="monthly">اشتراك شهري</option><option value="lifetime">بيع قطعة - مدى الحياة</option></select><select id="newUsers" onchange="syncPrice()"></select></div>
 <div class="row"><select id="newPrice"></select></div>
-<button onclick="activateUser()">✅ تفعيل المختار</button></div>
-<div class="card"><h3 id="listTitle">📋 كل المشتركين</h3>
+<button onclick="activateUser()">✅ تفعيل المختار</button>
+</div>
+<div class="card">
+<h3 id="listTitle">📋 كل المشتركين</h3>
 <input id="searchBox" type="text" placeholder="🔍 ابحث بالاسم أو الايميل أو ID..." oninput="renderList()">
 <div style="overflow:auto"><table><thead><tr><th>ID</th><th>اسم المستخدم</th><th>الايميل</th><th>فتح من</th><th id="cntHead">عدد المشاريع</th><th>الحزمة / الانتهاء / السعر</th><th>تحكم</th></tr></thead>
-<tbody id="list"><tr><td colspan="7">جاري التحميل...</td></tr></tbody></table></div></div>
+<tbody id="list"><tr><td colspan="7">جاري التحميل...</td></tr></tbody></table></div>
 </div></div>
+</div>
+
 <div id="footer"></div>
-<script src="footer.js"></script><script src="config.js"></script><script src="common.js"></script>
+<script src="footer.js"></script>
+<script src="config.js"></script>
+<script src="common.js"></script>
 <script>
 var MY_ADMIN='anwar.abrash@gmail.com';
 var SHAM_CASH_CODE="350f3b6ed545582ca3398939aa8a65bf";
@@ -84,102 +120,294 @@ var MY_URL=(typeof SUPABASE_URL!=='undefined'?SUPABASE_URL:(typeof SB_URL!=='und
 var MY_KEY=(typeof SUPABASE_KEY!=='undefined'?SUPABASE_KEY:(typeof SB_KEY!=='undefined'?SB_KEY:'sb_publishable_H0LgEOQNnPSnVyZaz3PqFA_VXSj4ouQ'));
 function toast(m){var s=String(m||'');var bad=s.indexOf('ما ')>=0||s.indexOf('خطأ')>=0||s.indexOf('❌')>=0;if(bad)return showWarnMsg(s.replace('❌','').trim());return showCheck();}
 function myConfirm(msg){return askConfirm(msg);}
-function readSession(){if(typeof sbSession!=='undefined'&&sbSession&&sbSession.access_token)return sbSession;try{var s=JSON.parse(localStorage.getItem('sb_session')||'null');if(s&&s.access_token)return s;}catch(e){}try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('-auth-token')>-1){var p=JSON.parse(localStorage.getItem(k)||'null');var sess=p&&(p.currentSession||p);if(sess&&sess.access_token)return sess;}}}catch(e){}return null;}
+function readSession(){
+  if(typeof sbSession!=='undefined'&&sbSession&&sbSession.access_token)return sbSession;
+  try{var s=JSON.parse(localStorage.getItem('sb_session')||'null');if(s&&s.access_token)return s;}catch(e){}
+  try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('-auth-token')>-1){var p=JSON.parse(localStorage.getItem(k)||'null');var sess=p&&(p.currentSession||p);if(sess&&sess.access_token)return sess;}}}catch(e){}
+  return null;
+}
 var MY_SESSION=readSession();
-async function myRefresh(){if(!MY_SESSION||!MY_SESSION.refresh_token)return false;try{var r=await fetch(MY_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{'apikey':MY_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:MY_SESSION.refresh_token})});if(!r.ok)return false;MY_SESSION=await r.json();localStorage.setItem('sb_session',JSON.stringify(MY_SESSION));return true;}catch(e){return false;}}
-function restHeaders(){return{'apikey':MY_KEY,'Authorization':'Bearer '+(MY_SESSION&&MY_SESSION.access_token?MY_SESSION.access_token:MY_KEY),'Content-Type':'application/json'};}
-async function rest(path,method,body){var opt={method:method||'GET',headers:restHeaders(),cache:'no-store'};if(body){opt.headers['Prefer']='return=representation';opt.body=JSON.stringify(body);}var r=await fetch(MY_URL+'/rest/v1/'+path,opt);if(r.status===401&&await myRefresh())return rest(path,method,body);var txt=await r.text(),data=null;try{data=txt?JSON.parse(txt):null;}catch(e){}if(!r.ok)throw new Error((data&&data.message)||('HTTP '+r.status));return data;}
+async function myRefresh(){
+  if(!MY_SESSION||!MY_SESSION.refresh_token)return false;
+  try{
+    var r=await fetch(MY_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{'apikey':MY_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:MY_SESSION.refresh_token})});
+    if(!r.ok)return false;
+    MY_SESSION=await r.json();
+    localStorage.setItem('sb_session',JSON.stringify(MY_SESSION));
+    return true;
+  }catch(e){return false;}
+}
+function restHeaders(){return {'apikey':MY_KEY,'Authorization':'Bearer '+(MY_SESSION&&MY_SESSION.access_token?MY_SESSION.access_token:MY_KEY),'Content-Type':'application/json'};}
+async function rest(path,method,body){
+  var opt={method:method||'GET',headers:restHeaders(),cache:'no-store'};
+  if(body){opt.headers['Prefer']='return=representation';opt.body=JSON.stringify(body);}
+  var r=await fetch(MY_URL+'/rest/v1/'+path,opt);
+  if(r.status===401&&await myRefresh())return rest(path,method,body);
+  var txt=await r.text(),data=null;
+  try{data=txt?JSON.parse(txt):null;}catch(e){}
+  if(!r.ok)throw new Error((data&&data.message)||('HTTP '+r.status));
+  return data;
+}
 var APPS={hawalat:{label:'الحوالات',prices:{1:15,2:20,3:25}},daftar:{label:'الدفتر',prices:{1:15,2:20,3:25}}};
 var currentApp=(typeof APP!=='undefined'&&APPS[APP]?APP:(typeof SB_APP!=='undefined'&&APPS[SB_APP]?SB_APP:(location.pathname.indexOf('/daftar/')>-1?'daftar':'hawalat')));
 var allProfiles=[],allSubs=[],allReqs=[],txCounts={},selectedPkg=1,locMap={},filterMode='all';
 var PKG_LABEL={1:"مشترك واحد",2:"مشتركين",3:"3 مشتركين"};
 function prices(){return APPS[currentApp].prices;}
-function isStillActive(s){if(!s||s.status!=='active')return false;if(s.plan&&s.plan.indexOf('lifetime')>-1)return true;return!(s.end_date&&s.end_date<new Date().toISOString().substring(0,10));}
-function copySham(){navigator.clipboard.writeText(SHAM_CASH_CODE);toast('تم نسخ كود شام كاش');}
+function isStillActive(s){if(!s||s.status!=='active')return false;if(s.plan&&s.plan.indexOf('lifetime')>-1)return true;return !(s.end_date&&s.end_date<new Date().toISOString().substring(0,10));}
+function copySham(){navigator.clipboard.writeText(SHAM_CASH_CODE);toast('تم نسخ كود شام كاش ✅');}
 function getUsersFromSub(s){if(!s)return 1;if(s.max_users)return s.max_users;if(s.plan&&s.plan.indexOf('_x')>-1)return parseInt(s.plan.split('_x')[1])||1;return 1;}
 function editName(){document.getElementById('newName').value=document.getElementById('uName').innerText;document.getElementById('editNameBox').style.display='block';document.getElementById('newName').focus();}
 function cancelName(){document.getElementById('editNameBox').style.display='none';}
-async function saveName(){try{var n=document.getElementById('newName').value.trim();if(!n)return toast('ما بصير الاسم فاضي');var user=MY_SESSION&&MY_SESSION.user;if(!user)return toast('ما انت مسجل دخول');await rest('profiles?id=eq.'+user.id,'PATCH',{username:n});try{await rest('subscriptions?user_id=eq.'+user.id,'PATCH',{name:n});}catch(e){}localStorage.setItem('currentUser',n);document.getElementById('uName').innerText=n;cancelName();await showCheck();location.reload();}catch(e){toast('خطأ: '+e.message);}}
-async function selectPkg(n,send){selectedPkg=n;[1,2,3].forEach(function(i){document.getElementById('pkg'+i).classList.toggle('sel',i===n);});document.getElementById('pkgInfo').innerText='✅ اخترت: '+PKG_LABEL[n]+' - '+APPS[currentApp].label+' - حوّل '+prices()[n]+' $';if(!send)return;try{var user=MY_SESSION&&MY_SESSION.user;if(!user)return toast('ما انت مسجل دخول');await rest('subscription_requests','POST',{user_id:user.id,email:user.email,name:localStorage.getItem('currentUser')||user.email,app:currentApp,users:n,price:prices()[n],status:'pending'});toast('تم إرسال طلب للإدارة');}catch(e){toast('ما انبعت الطلب: '+e.message);}}
-function fillPrices(){var p=prices();[1,2,3].forEach(function(i){document.getElementById('price'+i).innerText=p[i]+' $';});document.getElementById('save2').innerText='شهري - وفّر '+(p[1]*2-p[2])+' $';document.getElementById('save3').innerText='شهري - وفّر '+(p[1]*3-p[3])+' $';document.getElementById('newUsers').innerHTML=[1,2,3].map(function(i){return'<option value="'+i+'">'+PKG_LABEL[i]+' - '+p[i]+' $</option>';}).join('');document.getElementById('newPrice').innerHTML=[1,2,3].map(function(i){return'<option value="'+p[i]+'">'+p[i]+' $ - '+PKG_LABEL[i]+'</option>';}).join('')+'<option value="50">50 $</option><option value="200">200 $</option><option value="300">300 $</option>';selectPkg(selectedPkg,false);}
+async function saveName(){
+  try{
+    var name=document.getElementById('newName').value.trim();
+    if(!name)return toast('ما كتبت اسم');
+    var user=MY_SESSION&&MY_SESSION.user;
+    if(!user)return toast('ما انت مسجل دخول');
+    await rest('profiles?id=eq.'+user.id,'PATCH',{username:name});
+    try{await rest('subscriptions?user_id=eq.'+user.id,'PATCH',{name:name});}catch(e){}
+    localStorage.setItem('currentUser',name);
+    document.getElementById('uName').innerText=name;
+    cancelName();
+    await showCheck();
+    location.reload();
+  }catch(e){toast('خطأ: '+e.message);}
+}
+async function selectPkg(n,send){
+  selectedPkg=n;
+  [1,2,3].forEach(function(i){document.getElementById('pkg'+i).classList.toggle('sel',i===n);});
+  document.getElementById('pkgInfo').innerText='✅ اخترت: '+PKG_LABEL[n]+' - '+APPS[currentApp].label+' - حوّل '+prices()[n]+' $';
+  if(!send)return;
+  try{
+    var user=MY_SESSION&&MY_SESSION.user;
+    if(!user)return toast('ما انت مسجل دخول');
+    await rest('subscription_requests','POST',{user_id:user.id,email:user.email,name:localStorage.getItem('currentUser')||user.email,app:currentApp,users:n,price:prices()[n],status:'pending'});
+    toast('تم إرسال طلب للإدارة ✅');
+  }catch(e){toast('ما انبعت الطلب: '+e.message);}
+}
+function fillPrices(){
+  var p=prices();
+  [1,2,3].forEach(function(i){document.getElementById('price'+i).innerText=p[i]+' $';});
+  document.getElementById('save2').innerText='شهري - وفّر '+(p[1]*2-p[2])+' $';
+  document.getElementById('save3').innerText='شهري - وفّر '+(p[1]*3-p[3])+' $';
+  document.getElementById('newUsers').innerHTML=[1,2,3].map(function(i){return '<option value="'+i+'">'+PKG_LABEL[i]+' - '+p[i]+' $</option>';}).join('');
+  document.getElementById('newPrice').innerHTML=[1,2,3].map(function(i){return '<option value="'+p[i]+'">'+p[i]+' $ - '+PKG_LABEL[i]+'</option>';}).join('')+'<option value="50">50 $</option><option value="200">200 $</option><option value="300">300 $</option>';
+  selectPkg(selectedPkg,false);
+}
 function syncPrice(){document.getElementById('newPrice').value=prices()[document.getElementById('newUsers').value];}
-function setFilter(f){filterMode=f;document.getElementById('boxActive').classList.toggle('sel',f==='active');document.getElementById('boxExpired').classList.toggle('sel',f==='expired');document.getElementById('boxAll').classList.toggle('sel',f==='all');renderList();}
-async function loadPage(){try{
-document.getElementById('shamCode').innerText=SHAM_CASH_CODE;
-document.getElementById('uTitle').innerText='📅 اشتراكي - '+APPS[currentApp].label;
-document.getElementById('adminTitle').innerText='👑 لوحة تحكم ادمن '+APPS[currentApp].label+' - أنور فقط ✅';
-document.getElementById('actTitle').innerText='➕ تفعيل مشترك '+APPS[currentApp].label;
-document.getElementById('listTitle').innerText='📋 مشتركين '+APPS[currentApp].label;
-document.getElementById('cntHead').innerText=currentApp==='hawalat'?'عدد القيود':'عدد المشاريع';
-fillPrices();
-var user=MY_SESSION&&MY_SESSION.user;if(!user){location.href='login.html';return;}
-if((user.email||'').toLowerCase().trim()===MY_ADMIN){document.getElementById('adminView').style.display='block';loadSubs();return;}
-document.getElementById('userView').style.display='block';
-var prof=null;try{var pr=await rest('profiles?id=eq.'+user.id+'&select=user_number,username&limit=1');prof=pr&&pr[0];}catch(e){}
-if(prof&&prof.user_number!=null)document.getElementById('uId').innerText='ID '+prof.user_number;
-var rows=await rest('subscriptions?user_id=eq.'+user.id+'&app=eq.'+currentApp+'&select=*&order=created_at.desc&limit=1');
-var data=rows&&rows[0];var stored=localStorage.getItem('currentUser')||'';
-var myName=(prof&&prof.username)||(data&&data.name)||stored||user.email;
-document.getElementById('uName').innerText=myName;
-document.getElementById('uEmail').innerText=(data&&data.email)||user.email;
-if(!data){document.getElementById('uEnd').innerText='ما عندك اشتراك '+APPS[currentApp].label;document.getElementById('userStatus').innerHTML='<span class="badge off">مو مفعل - تواصل مع أنور</span>';document.getElementById('payBox').style.display='block';return;}
-document.getElementById('uUsers').innerText=PKG_LABEL[getUsersFromSub(data)]+' ('+getUsersFromSub(data)+')';
-document.getElementById('uStart').innerText=data.start_date||'-';
-if(data.plan&&data.plan.indexOf('lifetime')>-1){document.getElementById('uEnd').innerText='♾️ مدى الحياة';document.getElementById('userStatus').innerHTML='<span class="badge life">بيع قطعة - شغال على طول 👑</span>';}
-else{document.getElementById('uEnd').innerText=data.end_date||'-';
-if(isStillActive(data))document.getElementById('userStatus').innerHTML='<span class="badge on">🟢 شغال</span>';
-else{document.getElementById('payBox').style.display='block';document.getElementById('userStatus').innerHTML='<span class="badge off">🔴 خلص - جدد اشتراكك تحت</span>';}}
-}catch(err){document.getElementById('userView').style.display='block';document.getElementById('uEnd').innerText='خطأ: '+(err&&err.message?err.message:err);}}
-async function loadRequests(){try{allReqs=await rest('subscription_requests?app=eq.'+currentApp+'&status=eq.pending&select=*&order=created_at.desc')||[];}catch(e){allReqs=[];}var card=document.getElementById('reqCard');if(!allReqs.length){card.style.display='none';document.getElementById('reqList').innerHTML='';return;}card.style.display='flex';document.getElementById('reqList').innerHTML=allReqs.map(function(r){return'<div class="reqBox">📩 '+(r.name||'')+'<br><span style="direction:ltr">'+(r.email||'')+'</span><br>طلب: '+PKG_LABEL[r.users||1]+' - '+(r.price||'-')+' $ - '+APPS[currentApp].label+'<div class="row"><button onclick="approveReq(\''+r.id+'\')">✅ تفعيل الطلب</button><button class="gray" onclick="dismissReq(\''+r.id+'\')">✖️ تجاهل</button></div></div>';}).join('');}
-async function approveReq(id){try{var r=allReqs.find(function(x){return x.id===id;});if(!r)return;document.getElementById('userSelect').value=r.user_id;document.getElementById('newPlan').value='monthly';document.getElementById('newUsers').value=r.users||1;syncPrice();await activateUser();await rest('subscription_requests?id=eq.'+id,'PATCH',{status:'done'});loadRequests();}catch(e){toast('خطأ: '+e.message);}}
-async function dismissReq(id){try{if(!await myConfirm('تجاهل هالطلب؟'))return;await rest('subscription_requests?id=eq.'+id,'PATCH',{status:'dismissed'});toast('تم تجاهل الطلب');loadRequests();}catch(e){toast('خطأ: '+e.message);}}
-async function loadSubs(){try{
-var profiles=await rest('profiles?select=*&order=created_at.desc');
-var subs=await rest('subscriptions?app=eq.'+currentApp+'&select=*&order=created_at.desc');
-var appUsers=await rest('app_users?app=eq.'+currentApp+'&select=user_id,last_city,last_country,last_seen_at');
-locMap={};(appUsers||[]).forEach(function(x){locMap[x.user_id]=x;});
-var appIds=(appUsers||[]).map(function(x){return x.user_id;});
-allProfiles=(profiles||[]).filter(function(p){return(p.email||'').toLowerCase().trim()!==MY_ADMIN&&appIds.indexOf(p.id)>-1;});
-allSubs=(subs||[]).filter(function(s){return(s.email||'').toLowerCase().trim()!==MY_ADMIN;});
-txCounts={};if(currentApp==='hawalat'){try{var tc=await rest('rpc/admin_tx_counts','POST',{});(tc||[]).forEach(function(r){txCounts[r.owner_id]=r.cnt;});}catch(e){}}
-document.getElementById('countActive').innerText=allSubs.filter(isStillActive).length;
-document.getElementById('countAll').innerText=allProfiles.length;
-document.getElementById('countExpired').innerText=allProfiles.length-allSubs.filter(isStillActive).length;
-document.getElementById('userSelect').innerHTML='<option value="">-- اختار مشترك --</option>'+allProfiles.map(function(p){var s=allSubs.find(function(x){return x.user_id===p.id;});var st=!s?'⚪ مو مفعل':(isStillActive(s)?'🟢 شغال':'🔴 واقف');return'<option value="'+p.id+'">ID '+(p.user_number||'')+' - '+(p.username||'')+' - '+st+'</option>';}).join('');
-renderList();loadRequests();
-}catch(e){document.getElementById('list').innerHTML='<tr><td colspan="7">خطأ: '+(e&&e.message?e.message:e)+'</td></tr>';}}
-function renderList(){var q=(document.getElementById('searchBox').value||'').trim().toLowerCase();
-var rows=allProfiles.filter(function(p){var s=allSubs.find(function(x){return x.user_id===p.id;});if(filterMode==='active'&&!isStillActive(s))return false;if(filterMode==='expired'&&isStillActive(s))return false;if(q){var hay=((p.username||'')+' '+(p.email||'')+' '+(p.user_number||'')+' '+p.id).toLowerCase();if(hay.indexOf(q)===-1)return false;}return true;});
-if(!rows.length){document.getElementById('list').innerHTML='<tr><td colspan="7">ما في حدا مطابق</td></tr>';return;}
-document.getElementById('list').innerHTML=rows.map(function(p){var s=allSubs.find(function(x){return x.user_id===p.id;});
-var end=!s?'مو مفعل':(s.plan&&s.plan.indexOf('lifetime')>-1?'♾️ مدى الحياة':(s.end_date||'-'));
-var pkgCell=!s?'مو مفعل':(PKG_LABEL[getUsersFromSub(s)]+'<span class="sep">|</span>'+end+'<span class="sep">|</span>'+(s.price||'-')+' $');
-var loc=locMap[p.id];var locCell=loc&&loc.last_city?('📍 '+loc.last_city+' - '+(loc.last_country||'')):'-';var btns;
-if(!s)btns='<button class="smallBtn" onclick="quickActivate(\''+p.id+'\')">✅ تفعيل</button> <button class="smallBtn delBtn" onclick="deleteFromApp(\'\',\''+p.id+'\')">🗑️</button>';
-else{var on=isStillActive(s);btns='<div class="ctlRow"><label class="switch"><input type="checkbox" '+(on?'checked':'')+' onchange="toggleSub(\''+s.id+'\',this.checked)"><span class="slider"></span></label><span style="font-size:12px">'+(on?'🟢':'🔴')+'</span><div class="monthCtl"><button class="gray" onclick="subtractById(\''+s.id+'\')">➖</button><span>شهر</span><button onclick="extendById(\''+s.id+'\')">➕</button></div><span class="delSep">|</span><button class="smallBtn delBtn" onclick="deleteFromApp(\''+s.id+'\',\''+p.id+'\')">🗑️</button></div>';}
-return'<tr><td class="idCell">ID '+(p.user_number||'')+' <button class="smallBtn gray" onclick="copyId(\''+p.id+'\')">📋</button></td><td><b>'+(p.username||'')+'</b></td><td class="emailCell">'+(p.email||'')+'</td><td>'+locCell+'</td><td><b>'+(txCounts[p.id]||0)+'</b></td><td class="pkgCell">'+pkgCell+'</td><td>'+btns+'</td></tr>';}).join('');}
-function copyId(id){navigator.clipboard.writeText(id);toast('تم نسخ الـ ID');}
+function setFilter(f){
+  filterMode=f;
+  document.getElementById('boxActive').classList.toggle('sel',f==='active');
+  document.getElementById('boxExpired').classList.toggle('sel',f==='expired');
+  document.getElementById('boxAll').classList.toggle('sel',f==='all');
+  renderList();
+}
+async function loadPage(){
+  try{
+    document.getElementById('shamCode').innerText=SHAM_CASH_CODE;
+    document.getElementById('uTitle').innerText='📅 اشتراكي - '+APPS[currentApp].label;
+    document.getElementById('adminTitle').innerText='👑 لوحة تحكم ادمن '+APPS[currentApp].label+' - أنور فقط ✅';
+    document.getElementById('actTitle').innerText='➕ تفعيل مشترك '+APPS[currentApp].label;
+    document.getElementById('listTitle').innerText='📋 مشتركين '+APPS[currentApp].label;
+    document.getElementById('cntHead').innerText=currentApp==='hawalat'?'عدد القيود':'عدد المشاريع';
+    fillPrices();
+    var user=MY_SESSION&&MY_SESSION.user;
+    if(!user){location.href='login.html';return;}
+    if((user.email||'').toLowerCase().trim()===MY_ADMIN){document.getElementById('adminView').style.display='block';loadSubs();return;}
+    document.getElementById('userView').style.display='block';
+    var prof=null;
+    try{var pr=await rest('profiles?id=eq.'+user.id+'&select=user_number,username&limit=1');prof=pr&&pr[0];}catch(e){}
+    if(prof&&prof.user_number!=null)document.getElementById('uId').innerText='ID '+prof.user_number;
+    var rows=await rest('subscriptions?user_id=eq.'+user.id+'&app=eq.'+currentApp+'&select=*&order=created_at.desc&limit=1');
+    var data=rows&&rows[0];
+    var stored=localStorage.getItem('currentUser')||'';
+    if(!data){
+      document.getElementById('uName').innerText=(prof&&prof.username)||stored||user.email;
+      document.getElementById('uEmail').innerText=user.email;
+      document.getElementById('uEnd').innerText='ما عندك اشتراك '+APPS[currentApp].label;
+      document.getElementById('userStatus').innerHTML='<span class="badge off">مو مفعل - تواصل مع أنور</span>';
+      document.getElementById('payBox').style.display='block';
+      return;
+    }
+    document.getElementById('uName').innerText=(prof&&prof.username)||data.name||stored||'-';
+    document.getElementById('uEmail').innerText=data.email||user.email;
+    document.getElementById('uUsers').innerText=PKG_LABEL[getUsersFromSub(data)]+' ('+getUsersFromSub(data)+')';
+    document.getElementById('uStart').innerText=data.start_date||'-';
+    if(data.plan&&data.plan.indexOf('lifetime')>-1){
+      document.getElementById('uEnd').innerText='♾️ مدى الحياة';
+      document.getElementById('userStatus').innerHTML='<span class="badge life">بيع قطعة - شغال على طول 👑</span>';
+    }else{
+      document.getElementById('uEnd').innerText=data.end_date||'-';
+      if(isStillActive(data)){document.getElementById('userStatus').innerHTML='<span class="badge on">🟢 شغال</span>';}
+      else{document.getElementById('payBox').style.display='block';document.getElementById('userStatus').innerHTML='<span class="badge off">🔴 خلص - جدد اشتراكك تحت</span>';}
+    }
+  }catch(err){
+    document.getElementById('userView').style.display='block';
+    document.getElementById('uEnd').innerText='خطأ: '+(err&&err.message?err.message:err);
+  }
+}
+async function loadRequests(){
+  try{allReqs=await rest('subscription_requests?app=eq.'+currentApp+'&status=eq.pending&select=*&order=created_at.desc')||[];}catch(e){allReqs=[];}
+  var card=document.getElementById('reqCard');
+  if(!allReqs.length){card.style.display='none';document.getElementById('reqList').innerHTML='';return;}
+  card.style.display='flex';
+  document.getElementById('reqList').innerHTML=allReqs.map(function(r){
+    return '<div class="reqBox">📩 '+(r.name||'')+'<br><span style="direction:ltr">'+(r.email||'')+'</span><br>طلب: '+PKG_LABEL[r.users||1]+' - '+(r.price||'-')+' $ - '+APPS[currentApp].label+
+    '<div class="row"><button onclick="approveReq(\''+r.id+'\')">✅ تفعيل الطلب</button><button class="gray" onclick="dismissReq(\''+r.id+'\')">✖️ تجاهل</button></div></div>';
+  }).join('');
+}
+async function approveReq(id){
+  try{
+    var r=allReqs.find(function(x){return x.id===id;});if(!r)return;
+    document.getElementById('userSelect').value=r.user_id;
+    document.getElementById('newPlan').value='monthly';
+    document.getElementById('newUsers').value=r.users||1;
+    syncPrice();
+    await activateUser();
+    await rest('subscription_requests?id=eq.'+id,'PATCH',{status:'done'});
+    loadRequests();
+  }catch(e){toast('خطأ: '+e.message);}
+}
+async function dismissReq(id){
+  try{
+    if(!await myConfirm('تجاهل هالطلب؟'))return;
+    await rest('subscription_requests?id=eq.'+id,'PATCH',{status:'dismissed'});
+    toast('تم تجاهل الطلب');
+    loadRequests();
+  }catch(e){toast('خطأ: '+e.message);}
+}
+async function loadSubs(){
+  try{
+    var profiles=await rest('profiles?select=*&order=created_at.desc');
+    var subs=await rest('subscriptions?app=eq.'+currentApp+'&select=*&order=created_at.desc');
+    var appUsers=await rest('app_users?app=eq.'+currentApp+'&select=user_id,last_city,last_country,last_seen_at');
+    locMap={};(appUsers||[]).forEach(function(x){locMap[x.user_id]=x;});
+    var appIds=(appUsers||[]).map(function(x){return x.user_id;});
+    allProfiles=(profiles||[]).filter(function(p){return (p.email||'').toLowerCase().trim()!==MY_ADMIN&&appIds.indexOf(p.id)>-1;});
+    allSubs=(subs||[]).filter(function(s){return (s.email||'').toLowerCase().trim()!==MY_ADMIN;});
+    txCounts={};
+    if(currentApp==='hawalat'){try{var tc=await rest('rpc/admin_tx_counts','POST',{});(tc||[]).forEach(function(r){txCounts[r.owner_id]=r.cnt;});}catch(e){}}
+    document.getElementById('countActive').innerText=allSubs.filter(isStillActive).length;
+    document.getElementById('countAll').innerText=allProfiles.length;
+    document.getElementById('countExpired').innerText=allProfiles.length-allSubs.filter(isStillActive).length;
+    document.getElementById('userSelect').innerHTML='<option value="">-- اختار مشترك --</option>'+allProfiles.map(function(p){
+      var s=allSubs.find(function(x){return x.user_id===p.id;});
+      var st=!s?'⚪ مو مفعل':(isStillActive(s)?'🟢 شغال':'🔴 واقف');
+      return '<option value="'+p.id+'">ID '+(p.user_number||'')+' - '+(p.username||'')+' - '+st+'</option>';
+    }).join('');
+    renderList();
+    loadRequests();
+  }catch(e){
+    document.getElementById('list').innerHTML='<tr><td colspan="7">خطأ: '+(e&&e.message?e.message:e)+'</td></tr>';
+  }
+}
+function renderList(){
+  var q=(document.getElementById('searchBox').value||'').trim().toLowerCase();
+  var rows=allProfiles.filter(function(p){
+    var s=allSubs.find(function(x){return x.user_id===p.id;});
+    if(filterMode==='active'&&!isStillActive(s))return false;
+    if(filterMode==='expired'&&isStillActive(s))return false;
+    if(q){
+      var hay=((p.username||'')+' '+(p.email||'')+' '+(p.user_number||'')+' '+p.id).toLowerCase();
+      if(hay.indexOf(q)===-1)return false;
+    }
+    return true;
+  });
+  if(!rows.length){document.getElementById('list').innerHTML='<tr><td colspan="7">ما في حدا مطابق</td></tr>';return;}
+  document.getElementById('list').innerHTML=rows.map(function(p){
+    var s=allSubs.find(function(x){return x.user_id===p.id;});
+    var end=!s?'مو مفعل':(s.plan&&s.plan.indexOf('lifetime')>-1?'♾️ مدى الحياة':(s.end_date||'-'));
+    var pkgCell=!s?'مو مفعل':(PKG_LABEL[getUsersFromSub(s)]+'<span class="sep">|</span>'+end+'<span class="sep">|</span>'+(s.price||'-')+' $');
+    var loc=locMap[p.id];
+    var locCell=loc&&loc.last_city?('📍 '+loc.last_city+' - '+(loc.last_country||'')):'-';
+    var btns;
+    if(!s)btns='<button class="smallBtn" onclick="quickActivate(\''+p.id+'\')">✅ تفعيل</button> <button class="smallBtn delBtn" onclick="deleteFromApp(\'\',\''+p.id+'\')">🗑️</button>';
+    else{
+      var on=isStillActive(s);
+      btns='<div class="ctlRow"><label class="switch"><input type="checkbox" '+(on?'checked':'')+' onchange="toggleSub(\''+s.id+'\',this.checked)"><span class="slider"></span></label><span style="font-size:12px">'+(on?'🟢':'🔴')+'</span><div class="monthCtl"><button class="gray" onclick="subtractById(\''+s.id+'\')">➖</button><span>شهر</span><button onclick="extendById(\''+s.id+'\')">➕</button></div><span class="delSep">|</span><button class="smallBtn delBtn" onclick="deleteFromApp(\''+s.id+'\',\''+p.id+'\')">🗑️</button></div>';
+    }
+    return '<tr><td class="idCell">ID '+(p.user_number||'')+' <button class="smallBtn gray" onclick="copyId(\''+p.id+'\')">📋</button></td><td><b>'+(p.username||'')+'</b></td><td class="emailCell">'+(p.email||'')+'</td><td>'+locCell+'</td><td><b>'+(txCounts[p.id]||0)+'</b></td><td class="pkgCell">'+pkgCell+'</td><td>'+btns+'</td></tr>';
+  }).join('');
+}
+function copyId(id){navigator.clipboard.writeText(id);toast('تم نسخ الـ ID ✅');}
 async function getSubById(id){var rows=await rest('subscriptions?id=eq.'+id+'&select=*&limit=1');return rows&&rows[0];}
-async function activateUser(){try{var id=document.getElementById('userSelect').value;if(!id)return toast('اختار مشترك من القائمة بالاول');
-var p=allProfiles.find(function(x){return x.id===id;});if(!p)return toast('ما لقيت هالمشترك');
-var planBase=document.getElementById('newPlan').value;var users=parseInt(document.getElementById('newUsers').value)||1;var price=Number(document.getElementById('newPrice').value);
-var plan=planBase==='lifetime'?'lifetime':('monthly_x'+users),end=null;
-if(planBase==='monthly'){var d=new Date();d.setMonth(d.getMonth()+1);end=d.toISOString().substring(0,10);}
-var rows=await rest('subscriptions?user_id=eq.'+id+'&app=eq.'+currentApp+'&select=*&order=created_at.desc&limit=1');var old=rows&&rows[0];
-var payload={app:currentApp,plan:plan,price:price,start_date:new Date().toISOString().substring(0,10),end_date:end,status:'active',max_users:users};
-try{if(old)await rest('subscriptions?id=eq.'+old.id,'PATCH',payload);else{payload.user_id=id;payload.email=p.email;payload.name=p.username;await rest('subscriptions','POST',payload);}}
-catch(e){delete payload.max_users;if(old)await rest('subscriptions?id=eq.'+old.id,'PATCH',payload);else await rest('subscriptions','POST',payload);}
-toast('تم التفعيل');loadSubs();}catch(e){toast('خطأ: '+e.message);}}
+async function activateUser(){
+  try{
+    var id=document.getElementById('userSelect').value;
+    if(!id)return toast('اختار مشترك من القائمة بالاول');
+    var p=allProfiles.find(function(x){return x.id===id;});
+    if(!p)return toast('ما لقيت هالمشترك');
+    var planBase=document.getElementById('newPlan').value;
+    var users=parseInt(document.getElementById('newUsers').value)||1;
+    var price=Number(document.getElementById('newPrice').value);
+    var plan=planBase==='lifetime'?'lifetime':('monthly_x'+users),end=null;
+    if(planBase==='monthly'){var d=new Date();d.setMonth(d.getMonth()+1);end=d.toISOString().substring(0,10);}
+    var rows=await rest('subscriptions?user_id=eq.'+id+'&app=eq.'+currentApp+'&select=*&order=created_at.desc&limit=1');
+    var old=rows&&rows[0];
+    var payload={app:currentApp,plan:plan,price:price,start_date:new Date().toISOString().substring(0,10),end_date:end,status:'active',max_users:users};
+    try{
+      if(old)await rest('subscriptions?id=eq.'+old.id,'PATCH',payload);
+      else{payload.user_id=id;payload.email=p.email;payload.name=p.username;await rest('subscriptions','POST',payload);}
+    }catch(e){
+      delete payload.max_users;
+      if(old)await rest('subscriptions?id=eq.'+old.id,'PATCH',payload);
+      else await rest('subscriptions','POST',payload);
+    }
+    toast('تم التفعيل ✅');
+    loadSubs();
+  }catch(e){toast('خطأ: '+e.message);}
+}
 async function quickActivate(id){document.getElementById('userSelect').value=id;await activateUser();}
-async function toggleSub(id,checked){try{var data=await getSubById(id);if(!data)return;
-if(data.plan&&data.plan.indexOf('lifetime')>-1){toast('هاد بيع قطعة - مدى الحياة ♾️');loadSubs();return;}
-if(checked){var t=new Date().toISOString().substring(0,10),newEnd=data.end_date;if(!newEnd||newEnd<t){var d=new Date();d.setMonth(d.getMonth()+1);newEnd=d.toISOString().substring(0,10);}await rest('subscriptions?id=eq.'+id,'PATCH',{status:'active',end_date:newEnd});toast('تم تشغيل الحساب');}
-else{await rest('subscriptions?id=eq.'+id,'PATCH',{status:'expired'});toast('تم ايقاف الحساب');}
-loadSubs();}catch(e){toast('خطأ: '+e.message);}}
-async function extendById(id){try{var data=await getSubById(id);if(!data)return;if(data.plan&&data.plan.indexOf('lifetime')>-1)return toast('هاد بيع قطعة - مدى الحياة ♾️');var base=data.end_date?new Date(data.end_date):new Date();if(base<new Date())base=new Date();base.setMonth(base.getMonth()+1);await rest('subscriptions?id=eq.'+id,'PATCH',{end_date:base.toISOString().substring(0,10),status:'active'});toast('تم التمديد شهر');loadSubs();}catch(e){toast('خطأ: '+e.message);}}
-async function subtractById(id){try{var data=await getSubById(id);if(!data)return;if(data.plan&&data.plan.indexOf('lifetime')>-1)return toast('هاد بيع قطعة - مدى الحياة ♾️');if(!data.end_date)return toast('ما عندو تاريخ انتهاء');if(!await myConfirm('متأكد بدك تنقص شهر؟'))return;var base=new Date(data.end_date);base.setMonth(base.getMonth()-1);await rest('subscriptions?id=eq.'+id,'PATCH',{end_date:base.toISOString().substring(0,10)});toast('تم تنقيص شهر');loadSubs();}catch(e){toast('خطأ: '+e.message);}}
-async function deleteFromApp(subId,userId){try{var p=allProfiles.find(function(x){return x.id===userId;});if(!await myConfirm('حذف '+(p?p.username:'')+' من '+APPS[currentApp].label+' بس؟'))return;if(subId)await rest('subscriptions?id=eq.'+subId,'DELETE');else await rest('subscriptions?user_id=eq.'+userId+'&app=eq.'+currentApp,'DELETE');await rest('app_users?user_id=eq.'+userId+'&app=eq.'+currentApp,'DELETE');toast('انحذف من '+APPS[currentApp].label);loadSubs();}catch(e){toast('ما انحذف: '+e.message);}}
+async function toggleSub(id,checked){
+  try{
+    var data=await getSubById(id);if(!data)return;
+    if(data.plan&&data.plan.indexOf('lifetime')>-1){toast('هاد بيع قطعة - مدى الحياة ♾️');loadSubs();return;}
+    if(checked){
+      var t=new Date().toISOString().substring(0,10),newEnd=data.end_date;
+      if(!newEnd||newEnd<t){var d=new Date();d.setMonth(d.getMonth()+1);newEnd=d.toISOString().substring(0,10);}
+      await rest('subscriptions?id=eq.'+id,'PATCH',{status:'active',end_date:newEnd});
+      toast('تم تشغيل الحساب ✅🟢');
+    }else{
+      await rest('subscriptions?id=eq.'+id,'PATCH',{status:'expired'});
+      toast('تم ايقاف الحساب ⏸🔴');
+    }
+    loadSubs();
+  }catch(e){toast('خطأ: '+e.message);}
+}
+async function extendById(id){
+  try{
+    var data=await getSubById(id);if(!data)return;
+    if(data.plan&&data.plan.indexOf('lifetime')>-1)return toast('هاد بيع قطعة - مدى الحياة ♾️');
+    var base=data.end_date?new Date(data.end_date):new Date();
+    if(base<new Date())base=new Date();
+    base.setMonth(base.getMonth()+1);
+    await rest('subscriptions?id=eq.'+id,'PATCH',{end_date:base.toISOString().substring(0,10),status:'active'});
+    toast('تم التمديد شهر ✅');loadSubs();
+  }catch(e){toast('خطأ: '+e.message);}
+}
+async function subtractById(id){
+  try{
+    var data=await getSubById(id);if(!data)return;
+    if(data.plan&&data.plan.indexOf('lifetime')>-1)return toast('هاد بيع قطعة - مدى الحياة ♾️');
+    if(!data.end_date)return toast('ما عندو تاريخ انتهاء');
+    if(!await myConfirm('متأكد بدك تنقص شهر؟'))return;
+    var base=new Date(data.end_date);base.setMonth(base.getMonth()-1);
+    await rest('subscriptions?id=eq.'+id,'PATCH',{end_date:base.toISOString().substring(0,10)});
+    toast('تم تنقيص شهر ➖');loadSubs();
+  }catch(e){toast('خطأ: '+e.message);}
+}
+async function deleteFromApp(subId,userId){
+  try{
+    var p=allProfiles.find(function(x){return x.id===userId;});
+    if(!await myConfirm('حذف '+(p?p.username:'')+' من '+APPS[currentApp].label+' بس؟'))return;
+    if(subId)await rest('subscriptions?id=eq.'+subId,'DELETE');
+    else await rest('subscriptions?user_id=eq.'+userId+'&app=eq.'+currentApp,'DELETE');
+    await rest('app_users?user_id=eq.'+userId+'&app=eq.'+currentApp,'DELETE');
+    toast('انحذف من '+APPS[currentApp].label+' 🗑️');
+    loadSubs();
+  }catch(e){toast('ما انحذف: '+e.message);}
+}
 loadPage();
 </script>
-</body></html>
-جرّبه عندك معلم، وقلّي: طلع الـ *ID* أول سطر، والقلم على يمين الاسم، والحزم ما عادت تطلع وتروح؟
+</body>
+</html>
