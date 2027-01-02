@@ -22,12 +22,6 @@ th{background:#0f766e;color:#fff}td{font-weight:bold}
 .smallBtn{width:auto!important;padding:5px 8px!important;font-size:13px!important;margin:0!important}
 .center{text-align:center}
 .infoRow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 2px;border-bottom:1px solid #eee;font-size:15px}
-.nameBox{display:flex;align-items:center;gap:6px;min-width:0}
-.nameBox b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.editBtn{width:auto!important;padding:4px 10px!important;font-size:13px!important;margin:0!important;border-radius:20px!important;flex-shrink:0}
-.nameEdit{display:none;gap:5px;padding:6px 2px;border-bottom:1px solid #eee}
-.nameEdit input{flex:1;min-width:0;margin:0}
-.nameEdit button{width:auto!important;margin:0!important;padding:8px 14px!important;flex-shrink:0}
 .payBox{background:#0f766e;color:#fff;border-radius:10px;padding:8px;text-align:center;margin-top:6px}
 .payBox .code{font-size:15px;font-weight:900;background:#fff;color:#111;border-radius:8px;padding:8px 6px;margin:7px 0;direction:ltr;word-break:break-all}
 .pkgRow{display:flex;gap:5px;margin:8px 0}.pkg{flex:1;background:#fff;color:#111;border:3px solid #e2e8f0;border-radius:12px;padding:8px 4px;text-align:center;cursor:pointer}
@@ -53,6 +47,10 @@ th:last-child,td:last-child{min-width:210px}
 .countBox.sel{border-color:#0f766e;background:#f0fdfa}
 .reqBox{background:#fef9c3;border:3px solid #eab308;border-radius:12px;padding:10px;margin:6px 0;font-weight:bold}
 .reqBox .row{margin-top:8px}
+.nameBox{display:flex;align-items:center;gap:6px}
+#editNameRow{display:none;gap:5px;padding:6px 2px;border-bottom:1px solid #eee}
+#editNameRow input{flex:1;min-width:0;margin:0}
+#editNameRow button{width:auto!important;margin:0;padding:8px 14px}
 </style>
 </head>
 <body>
@@ -62,10 +60,10 @@ th:last-child,td:last-child{min-width:210px}
 
 <div id="userView" style="display:none"><div class="card">
 <h2 class="center" id="uTitle">📅 اشتراكي</h2>
-<div class="infoRow"><span>ID</span><b id="uId" style="direction:ltr">-</b></div>
-<div class="infoRow"><span>اسم المستخدم</span><span class="nameBox"><b id="uName">-</b><button class="editBtn" onclick="openEditName()">✏️ تعديل</button></span></div>
-<div class="nameEdit" id="nameEditBox">
-<input id="newName" type="text" maxlength="40" placeholder="اسم المستخدم الجديد">
+<div class="infoRow"><span>ID</span><b id="uId" style="direction:ltr">ID -</b></div>
+<div class="infoRow"><span>اسم المستخدم</span><span class="nameBox"><b id="uName">-</b><button class="smallBtn gray" onclick="openEditName()">✏️ تعديل</button></span></div>
+<div id="editNameRow">
+<input id="newName" type="text" placeholder="اسم المستخدم الجديد" maxlength="40">
 <button onclick="saveName()">حفظ</button>
 <button class="gray" onclick="closeEditName()">إلغاء</button>
 </div>
@@ -74,7 +72,7 @@ th:last-child,td:last-child{min-width:210px}
 <div class="infoRow"><span>تاريخ الاشتراك</span><b id="uStart">-</b></div>
 <div class="infoRow"><span>تاريخ الانتهاء</span><b id="uEnd" style="color:#dc2626">-</b></div>
 <div class="center" style="margin-top:8px" id="userStatus"></div>
-<div class="payBox" id="payBox">
+<div class="payBox" id="payBox" style="display:none">
 <div style="font-size:17px;font-weight:bold">💰 اختار حزمة الاشتراك</div>
 <div class="pkgRow">
 <div class="pkg sel" id="pkg1" onclick="selectPkg(1,true)"><b>مشترك واحد</b><span id="price1">15 $</span><small>شهري</small></div>
@@ -201,20 +199,18 @@ function copySham(){navigator.clipboard.writeText(SHAM_CASH_CODE);toast('تم ن
 function getUsersFromSub(s){if(!s)return 1;if(s.max_users)return s.max_users;if(s.plan&&s.plan.indexOf('_x')>-1)return parseInt(s.plan.split('_x')[1])||1;return 1;}
 
 function openEditName(){
-  document.getElementById('newName').value=document.getElementById('uName').innerText==='-'?'':document.getElementById('uName').innerText;
-  document.getElementById('nameEditBox').style.display='flex';
+  document.getElementById('newName').value=document.getElementById('uName').innerText.trim();
+  document.getElementById('editNameRow').style.display='flex';
   document.getElementById('newName').focus();
 }
-function closeEditName(){document.getElementById('nameEditBox').style.display='none';}
+function closeEditName(){document.getElementById('editNameRow').style.display='none';}
 async function saveName(){
   try{
     var user=MY_SESSION&&MY_SESSION.user;
     if(!user)return toast('ما انت مسجل دخول');
     var name=document.getElementById('newName').value.trim();
     if(!name)return toast('ما كتبت اسم');
-    if(name.length>40)return toast('الاسم طويل كتير');
-    var updated=await rest('profiles?id=eq.'+user.id,'PATCH',{username:name});
-    if(!updated||!updated.length)return toast('ما تغير الاسم، صلاحيات جدول profiles مانعة التعديل');
+    await rest('profiles?id=eq.'+user.id,'PATCH',{username:name});
     try{await rest('subscriptions?user_id=eq.'+user.id,'PATCH',{name:name});}catch(e){}
     localStorage.setItem('currentUser',name);
     document.getElementById('uName').innerText=name;
@@ -267,21 +263,22 @@ async function loadPage(){
     if(!user){location.href='login.html';return;}
     if((user.email||'').toLowerCase().trim()===MY_ADMIN){document.getElementById('adminView').style.display='block';loadSubs();return;}
     document.getElementById('userView').style.display='block';
-    var profRows=[];
-    try{profRows=await rest('profiles?id=eq.'+user.id+'&select=user_number,username&limit=1');}catch(e){}
-    var prof=profRows&&profRows[0];
-    document.getElementById('uId').innerText=prof&&prof.user_number!=null?('ID '+prof.user_number):'-';
+    var prof=null;
+    try{var pr=await rest('profiles?id=eq.'+user.id+'&select=user_number,username&limit=1');prof=pr&&pr[0];}catch(e){}
+    if(prof&&prof.user_number)document.getElementById('uId').innerText='ID '+prof.user_number;
     var rows=await rest('subscriptions?user_id=eq.'+user.id+'&app=eq.'+currentApp+'&select=*&order=created_at.desc&limit=1');
     var data=rows&&rows[0];
     var stored=localStorage.getItem('currentUser')||'';
     var shownName=(prof&&prof.username)||(data&&data.name)||stored||user.email;
-    document.getElementById('uName').innerText=shownName;
     if(!data){
+      document.getElementById('uName').innerText=shownName;
       document.getElementById('uEmail').innerText=user.email;
       document.getElementById('uEnd').innerText='ما عندك اشتراك '+APPS[currentApp].label;
       document.getElementById('userStatus').innerHTML='<span class="badge off">مو مفعل - تواصل مع أنور</span>';
+      document.getElementById('payBox').style.display='block';
       return;
     }
+    document.getElementById('uName').innerText=shownName;
     document.getElementById('uEmail').innerText=data.email||user.email;
     document.getElementById('uUsers').innerText=PKG_LABEL[getUsersFromSub(data)]+' ('+getUsersFromSub(data)+')';
     document.getElementById('uStart').innerText=data.start_date||'-';
@@ -292,7 +289,7 @@ async function loadPage(){
     }else{
       document.getElementById('uEnd').innerText=data.end_date||'-';
       if(isStillActive(data)){document.getElementById('payBox').style.display='none';document.getElementById('userStatus').innerHTML='<span class="badge on">🟢 شغال</span>';}
-      else document.getElementById('userStatus').innerHTML='<span class="badge off">🔴 خلص - جدد اشتراكك تحت</span>';
+      else{document.getElementById('payBox').style.display='block';document.getElementById('userStatus').innerHTML='<span class="badge off">🔴 خلص - جدد اشتراكك تحت</span>';}
     }
   }catch(err){
     document.getElementById('userView').style.display='block';
