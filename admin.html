@@ -21,7 +21,13 @@ th{background:#0f766e;color:#fff}td{font-weight:bold}
 .on{background:#16a34a}.off{background:#dc2626}.life{background:#0f766e}
 .smallBtn{width:auto!important;padding:5px 8px!important;font-size:13px!important;margin:0!important}
 .center{text-align:center}
-.infoRow{display:flex;justify-content:space-between;gap:8px;padding:7px 2px;border-bottom:1px solid #eee;font-size:15px}
+.infoRow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 2px;border-bottom:1px solid #eee;font-size:15px}
+.nameBox{display:flex;align-items:center;gap:6px;min-width:0}
+.nameBox b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.editBtn{width:auto!important;padding:4px 10px!important;font-size:13px!important;margin:0!important;border-radius:20px!important;flex-shrink:0}
+.nameEdit{display:none;gap:5px;padding:6px 2px;border-bottom:1px solid #eee}
+.nameEdit input{flex:1;min-width:0;margin:0}
+.nameEdit button{width:auto!important;margin:0!important;padding:8px 14px!important;flex-shrink:0}
 .payBox{background:#0f766e;color:#fff;border-radius:10px;padding:8px;text-align:center;margin-top:6px}
 .payBox .code{font-size:15px;font-weight:900;background:#fff;color:#111;border-radius:8px;padding:8px 6px;margin:7px 0;direction:ltr;word-break:break-all}
 .pkgRow{display:flex;gap:5px;margin:8px 0}.pkg{flex:1;background:#fff;color:#111;border:3px solid #e2e8f0;border-radius:12px;padding:8px 4px;text-align:center;cursor:pointer}
@@ -56,7 +62,13 @@ th:last-child,td:last-child{min-width:210px}
 
 <div id="userView" style="display:none"><div class="card">
 <h2 class="center" id="uTitle">📅 اشتراكي</h2>
-<div class="infoRow"><span>اسم المستخدم</span><b id="uName">-</b></div>
+<div class="infoRow"><span>الآي دي</span><b id="uId" style="direction:ltr">-</b></div>
+<div class="infoRow"><span>اسم المستخدم</span><span class="nameBox"><b id="uName">-</b><button class="editBtn" onclick="openEditName()">✏️ تعديل</button></span></div>
+<div class="nameEdit" id="nameEditBox">
+<input id="newName" type="text" maxlength="40" placeholder="اسم المستخدم الجديد">
+<button onclick="saveName()">حفظ</button>
+<button class="gray" onclick="closeEditName()">إلغاء</button>
+</div>
 <div class="infoRow"><span>الايميل</span><b id="uEmail" style="direction:ltr">-</b></div>
 <div class="infoRow"><span>عدد المشتركين</span><b id="uUsers">-</b></div>
 <div class="infoRow"><span>تاريخ الاشتراك</span><b id="uStart">-</b></div>
@@ -188,6 +200,30 @@ function isStillActive(s){if(!s||s.status!=='active')return false;if(s.plan&&s.p
 function copySham(){navigator.clipboard.writeText(SHAM_CASH_CODE);toast('تم نسخ كود شام كاش ✅');}
 function getUsersFromSub(s){if(!s)return 1;if(s.max_users)return s.max_users;if(s.plan&&s.plan.indexOf('_x')>-1)return parseInt(s.plan.split('_x')[1])||1;return 1;}
 
+function openEditName(){
+  document.getElementById('newName').value=document.getElementById('uName').innerText==='-'?'':document.getElementById('uName').innerText;
+  document.getElementById('nameEditBox').style.display='flex';
+  document.getElementById('newName').focus();
+}
+function closeEditName(){document.getElementById('nameEditBox').style.display='none';}
+async function saveName(){
+  try{
+    var user=MY_SESSION&&MY_SESSION.user;
+    if(!user)return toast('ما انت مسجل دخول');
+    var name=document.getElementById('newName').value.trim();
+    if(!name)return toast('ما كتبت اسم');
+    if(name.length>40)return toast('الاسم طويل كتير');
+    var updated=await rest('profiles?id=eq.'+user.id,'PATCH',{username:name});
+    if(!updated||!updated.length)return toast('ما تغير الاسم، صلاحيات جدول profiles مانعة التعديل');
+    try{await rest('subscriptions?user_id=eq.'+user.id,'PATCH',{name:name});}catch(e){}
+    localStorage.setItem('currentUser',name);
+    document.getElementById('uName').innerText=name;
+    closeEditName();
+    toast('تم تغيير اسم المستخدم ✅');
+    setTimeout(function(){location.reload();},900);
+  }catch(e){toast('ما تغير الاسم: '+e.message);}
+}
+
 async function selectPkg(n,send){
   selectedPkg=n;
   [1,2,3].forEach(function(i){document.getElementById('pkg'+i).classList.toggle('sel',i===n);});
@@ -231,17 +267,21 @@ async function loadPage(){
     if(!user){location.href='login.html';return;}
     if((user.email||'').toLowerCase().trim()===MY_ADMIN){document.getElementById('adminView').style.display='block';loadSubs();return;}
     document.getElementById('userView').style.display='block';
+    var profRows=[];
+    try{profRows=await rest('profiles?id=eq.'+user.id+'&select=user_number,username&limit=1');}catch(e){}
+    var prof=profRows&&profRows[0];
+    document.getElementById('uId').innerText=prof&&prof.user_number!=null?('ID '+prof.user_number):'-';
     var rows=await rest('subscriptions?user_id=eq.'+user.id+'&app=eq.'+currentApp+'&select=*&order=created_at.desc&limit=1');
     var data=rows&&rows[0];
     var stored=localStorage.getItem('currentUser')||'';
+    var shownName=(prof&&prof.username)||(data&&data.name)||stored||user.email;
+    document.getElementById('uName').innerText=shownName;
     if(!data){
-      document.getElementById('uName').innerText=stored||user.email;
       document.getElementById('uEmail').innerText=user.email;
       document.getElementById('uEnd').innerText='ما عندك اشتراك '+APPS[currentApp].label;
       document.getElementById('userStatus').innerHTML='<span class="badge off">مو مفعل - تواصل مع أنور</span>';
       return;
     }
-    document.getElementById('uName').innerText=data.name||stored||'-';
     document.getElementById('uEmail').innerText=data.email||user.email;
     document.getElementById('uUsers').innerText=PKG_LABEL[getUsersFromSub(data)]+' ('+getUsersFromSub(data)+')';
     document.getElementById('uStart').innerText=data.start_date||'-';
@@ -433,4 +473,3 @@ loadPage();
 </script>
 </body>
 </html>
-
