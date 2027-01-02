@@ -13,6 +13,8 @@
 .wrap{width:100%;max-width:1100px;margin:0 auto;padding:8px}
 .head{background:#0f766e;border-radius:12px;padding:8px;margin-bottom:8px}
 .head h1{margin:0 0 8px;text-align:center;font-size:19px;color:#fff}
+.prog{text-align:center;color:#fff;font-weight:900;font-size:16px}
+.sub{text-align:center;color:#fff;font-weight:bold;font-size:15px;line-height:1.7;margin-bottom:8px}
 .bal{display:flex;gap:6px;flex-wrap:wrap}
 .bal div{flex:1 1 110px;background:#fff;border-radius:9px;padding:7px 4px;text-align:center}
 .bal b{display:block;font-size:17px}.bal small{font-size:12px;font-weight:bold}
@@ -28,13 +30,14 @@ td.moveNo{font-weight:900;color:#0f766e;white-space:nowrap;direction:ltr}
 .empty{text-align:center;color:#64748b;padding:22px;font-weight:bold;background:#fff;border-radius:12px}
 </style></head><body>
 <div class="wrap">
-<div class="head"><h1 id="title">كشف الحساب</h1><div class="bal" id="balBox"></div></div>
+<div class="head"><div class="prog">برنامج النجاح للمحاسبة والحوالات المالية</div><h1 id="title">📄 كشف حساب</h1><div class="sub" id="sub"></div><div class="bal" id="balBox"></div></div>
 <div id="content"><div class="empty">عم نحمّل...</div></div>
 </div>
 <script>
 var SB_URL='https://epiyxiedashqzpltaklc.supabase.co';
 var SB_KEY='sb_publishable_H0LgEOQNnPSnVyZaz3PqFA_VXSj4ouQ';
-var token=new URLSearchParams(location.search).get('t')||'';
+var qs=new URLSearchParams(location.search);
+var token=qs.get('t')||'',OWNER=qs.get('o')||'',FROM=qs.get('f')||'',TO=qs.get('e')||'';
 var CURR=[],ME='';
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function currName(c){var x=CURR.find(function(y){return y.code===c});if(x)return x.name;if(c==='USD')return'دولار';if(c==='SYP')return'سوري';if(c==='TRY')return'تركي';return c}
@@ -86,7 +89,11 @@ function expand(list){
 function render(d){
  CURR=Array.isArray(d.currencies)?d.currencies:[];
  ME=String(d.client_id||'');
- title.textContent='كشف حساب السيد '+(d.client_name||'');
+ title.textContent='📄 كشف حساب';
+ var owner=OWNER||d.owner_name||'';
+ sub.innerHTML=(owner?'من: '+esc(owner)+'<br>':'')
+  +'حساب السيد: '+esc(d.client_name||'')
+  +((FROM||TO)?'<br>من '+esc(FROM)+' إلى '+esc(TO):'');
  var rows=expand(d.tx||[]);
  rows.sort(function(a,b){return String(a.t.date||'').localeCompare(String(b.t.date||''))});
  var run={},sums={};

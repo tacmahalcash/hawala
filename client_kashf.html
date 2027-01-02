@@ -73,7 +73,7 @@ body *{visibility:hidden}#printArea,#printArea *{visibility:visible}
 <div id="header"></div>
 <script src="header.js?v=8"></script>
 <div class="wrap">
-<div class="clientHead"><h3 id="clientTitle">كشف حساب السيد</h3><div class="bal" id="balContainer"></div></div>
+<div class="clientHead"><div style="text-align:center;color:#fff;font-weight:900;font-size:15px">برنامج النجاح للمحاسبة والحوالات المالية</div><h3 id="clientTitle">📄 كشف حساب</h3><div id="ownerLine" style="text-align:center;color:#fff;font-weight:bold;font-size:14px;margin-bottom:4px"></div><div class="bal" id="balContainer"></div></div>
 <div class="card">
 <div class="exportRow">
 <div class="iconWrap"><button class="iconBtn" onclick="exportPDF()"><svg viewBox="0 0 48 48"><path fill="#E53935" d="M6 4h24l10 10v30a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><text x="24" y="34" text-anchor="middle" fill="#fff" font-size="11" font-weight="900">PDF</text></svg></button><span class="iconLabel">PDF</span></div>
@@ -114,6 +114,7 @@ function readLS(key){try{var v=JSON.parse(localStorage.getItem(key)||'[]');retur
 function getCurrentClient(){try{var c=JSON.parse(localStorage.getItem('currentClient')||'null');if(c&&c.id){c.name=c.name||localStorage.getItem('currentClientName')||'';return c;}}catch(e){}var id=localStorage.getItem('currentClientId');if(id)return{id:id,name:localStorage.getItem('currentClientName')||''};return null;}
 function todayStr(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function getOwnerName(){var keys=['companyName','businessName','ownerName','fullName','displayName','userName','currentUserName'];for(var i=0;i<keys.length;i++){var v=localStorage.getItem(keys[i]);if(v&&v.indexOf('@')===-1&&v.charAt(0)!=='{')return v;}return'صاحب الحساب';}
+function getSubscriberName(){return localStorage.getItem('currentUser')||getOwnerName();}
 function parseAmount(v){if(v==null||v==='')return 0;var s=String(v).replace(/,/g,'').replace(/\s/g,'');var n=Number(s);return isNaN(n)?0:n;}
 function isInType(t){if(Number(t.wared)>0||Number(t.incoming)>0)return true;if(Number(t.sader)>0||Number(t.outgoing)>0)return false;var v=String(t.type||'').toLowerCase();return v==='in'||v==='وارد';}
 function getAmount(t){var a=t.amount;if(a==null||a===''||Number(a)===0)a=t.wared||t.sader||t.incoming||t.outgoing||0;return parseAmount(a);}
@@ -148,7 +149,7 @@ out.push({t:t,curr:getNormCurr(t),inn:isInType(t)?getAmount(t):0,innBal:isInType
 function applyFilters(){var from=document.getElementById('fromDate').value,to=document.getElementById('toDate').value,q=document.getElementById('searchText').value.trim().toLowerCase();allTrans=allTransFull.filter(function(t){var d=String(t.date||'').substring(0,10);if(from&&d<from)return false;if(to&&d>to)return false;if(currFilter!=='ALL'&&!expandRowsForClient([t],currentClient.id).some(function(r){return r.curr===currFilter;}))return false;if(q&&(getBayan(t).toLowerCase().indexOf(q)===-1&&getNotesDisplay(t).toLowerCase().indexOf(q)===-1&&getMoveNo(t).indexOf(q)===-1))return false;return true;});}
 function getAllLocalTransactions(){var all=[],seen={},out=[];['local_transactions','transactions'].forEach(function(k){readLS(k).forEach(function(t){all.push(t);});});all.forEach(function(t){var key=String(t.id||'');if(!seen[key]){seen[key]=1;out.push(t);}});return out;}
 function saveAllLocalTransactions(all){localStorage.setItem('local_transactions',JSON.stringify(all));localStorage.setItem('transactions',JSON.stringify(all));}
-async function loadTransactions(){currentClient=getCurrentClient();if(!currentClient){document.getElementById('clientTitle').innerHTML='ما في عميل مختار';return;}document.getElementById('clientTitle').innerHTML='كشف حساب السيد '+(currentClient.name||'');allTransFull=getAllLocalTransactions().filter(function(t){return String(t.client_id||t.clientId)===String(currentClient.id)||String(t.client_id2||t.clientId2)===String(currentClient.id);});allTransFull.sort(function(a,b){return String(a.date||'').localeCompare(String(b.date||''));});if(!datesInit){datesInit=true;document.getElementById('fromDate').value=allTransFull.length?String(allTransFull[0].date||'').substring(0,10):todayStr();document.getElementById('toDate').value=todayStr();}buildCurrMenu();applyFilters();renderTransactions();}
+async function loadTransactions(){currentClient=getCurrentClient();if(!currentClient){document.getElementById('clientTitle').innerHTML='ما في عميل مختار';return;}document.getElementById('clientTitle').innerHTML='📄 كشف حساب';document.getElementById('ownerLine').innerHTML='من: '+getSubscriberName()+'<br>حساب السيد: '+(currentClient.name||'');allTransFull=getAllLocalTransactions().filter(function(t){return String(t.client_id||t.clientId)===String(currentClient.id)||String(t.client_id2||t.clientId2)===String(currentClient.id);});allTransFull.sort(function(a,b){return String(a.date||'').localeCompare(String(b.date||''));});if(!datesInit){datesInit=true;document.getElementById('fromDate').value=allTransFull.length?String(allTransFull[0].date||'').substring(0,10):todayStr();document.getElementById('toDate').value=todayStr();}buildCurrMenu();applyFilters();renderTransactions();}
 function getSums(list){var s={};list.forEach(function(t){if(isCancelled(t))return;expandRowsForClient([t],currentClient.id).forEach(function(r){if(!s[r.curr])s[r.curr]={in:0,out:0};s[r.curr].in+=innBalOf(r);s[r.curr].out+=outBalOf(r);});});return s;}
 function renderTransactions(){var tbody=document.getElementById('list'),sums=getSums(allTrans),expanded=expandRowsForClient(allTrans,currentClient.id);expanded.sort(function(a,b){return String(a.t.date||'').localeCompare(String(b.t.date||''));});var run={};expanded.forEach(function(r){if(isCancelled(r.t)){r.bal=null;return;}run[r.curr]=(run[r.curr]||0)+innBalOf(r)-outBalOf(r);r.bal=run[r.curr];});
 var codes=getAllCurrCodes().filter(function(c){return expanded.some(function(r){return r.curr===c;});});var balBox=document.getElementById('balContainer');balBox.style.display=codes.length?'flex':'none';balBox.innerHTML=codes.map(function(c){var cur=sums[c]||{in:0,out:0},net=cur.in-cur.out,suf=c==='USD'?' $':c==='TRY'?' ₺':'';return'<div><span class="lab">'+getCurLabel(c)+'</span><b style="color:'+(net===0?'#111':net<0?'#16a34a':'#dc2626')+'">'+Math.abs(net).toLocaleString('en-US')+suf+' '+(net>0?'له':net<0?'لنا':'خالص')+'</b><br><small class="outC">وارد: '+cur.in.toLocaleString('en-US')+'</small><br><small class="inC">صادر: '+cur.out.toLocaleString('en-US')+'</small></div>';}).join('');
@@ -160,7 +161,7 @@ async function deleteTrans(id){let ok=await askConfirm('بدك تلغي هالح
 async function restoreTrans(id){let ok=await askConfirm('بدك ترجع هالحركة؟');if(!ok)return;var all=getAllLocalTransactions();all.forEach(function(t){if(String(t.id)===String(id)){t.status='active';t.cancelled=false;}});saveAllLocalTransactions(all);datesInit=false;await loadTransactions();showCheck();}
 async function shareWhatsApp(){
   var sums=getSums(allTrans.filter(function(t){return!isCancelled(t);}));
-  var company=localStorage.getItem('currentUser')||getOwnerName();
+  var company=getSubscriberName();
   var evalCurr=waEvalCurr();
   var lines=[waGreeting(),'','🔸 '+company+' 🔸','','⚖️ مطابقة رصيد ⚖️','',
     'الحساب ( '+(currentClient.name||'')+' )','','*تاريخ المطابقة📆*','',waDateTime(),'',
@@ -185,7 +186,7 @@ async function shareWhatsApp(){
 }
 function buildRows(){var active=allTrans.filter(function(t){return!isCancelled(t);}),expanded=expandRowsForClient(active,currentClient.id);expanded.sort(function(a,b){return String(a.t.date||'').localeCompare(String(b.t.date||''));});var run={};expanded.forEach(function(r){run[r.curr]=(run[r.curr]||0)+innBalOf(r)-outBalOf(r);r.bal=Math.abs(run[r.curr]||0);});return expanded.slice().sort(function(a,b){var d=String(b.t.date||'').localeCompare(String(a.t.date||''));if(d)return d;return String(getMoveNo(b.t)).localeCompare(String(getMoveNo(a.t)));});}
 function exportPDF(){var rows=buildRows(),sums=getSums(allTrans.filter(function(t){return!isCancelled(t);}));var boxes=Object.keys(sums).map(function(c){var net=sums[c].in-sums[c].out;return'<div style="flex:1;background:#fff;border:2px solid #0f766e;border-radius:10px;padding:8px;text-align:center"><div style="font-weight:bold">'+getCurLabel(c)+'</div><div style="font-size:22px;font-weight:bold;color:'+(net>0?'#dc2626':'#16a34a')+'">'+Math.abs(net).toLocaleString('en-US')+' '+(net===0?'خالص':net>0?'لكم':'لنا')+'</div><div style="color:#dc2626">وارد: '+sums[c].in.toLocaleString('en-US')+'</div><div style="color:#16a34a">صادر: '+sums[c].out.toLocaleString('en-US')+'</div></div>';}).join('');
-var h='<div style="text-align:center"><div style="font-size:30px;font-weight:900;color:#0f766e">'+getOwnerName()+'</div><h2>كشف حساب السيد '+currentClient.name+'</h2><div>من '+document.getElementById('fromDate').value+' إلى '+document.getElementById('toDate').value+'</div></div><div style="display:flex;gap:8px;background:#0f766e;padding:8px;border-radius:12px;margin-top:8px">'+boxes+'</div><table border="1"><thead><tr><th>#</th><th>رقم الحركة</th><th>التاريخ</th><th>البيان</th><th>العملة</th><th>وارد</th><th>صادر</th><th>أجور</th><th>رصيد</th><th>ملاحظات</th><th>مدخل القيد</th></tr></thead><tbody>';
+var h='<div style="text-align:center"><div style="font-size:24px;font-weight:900;color:#0f766e">برنامج النجاح للمحاسبة والحوالات المالية</div><h2>📄 كشف حساب</h2><div style="font-size:18px;font-weight:bold">من: '+getSubscriberName()+'</div><div style="font-size:18px;font-weight:bold">حساب السيد: '+currentClient.name+'</div><div>من '+document.getElementById('fromDate').value+' إلى '+document.getElementById('toDate').value+'</div></div><div style="display:flex;gap:8px;background:#0f766e;padding:8px;border-radius:12px;margin-top:8px">'+boxes+'</div><table border="1"><thead><tr><th>#</th><th>رقم الحركة</th><th>التاريخ</th><th>البيان</th><th>العملة</th><th>وارد</th><th>صادر</th><th>أجور</th><th>رصيد</th><th>ملاحظات</th><th>مدخل القيد</th></tr></thead><tbody>';
 rows.forEach(function(r,i){h+='<tr><td>'+(rows.length-i)+'</td><td>'+getMoveNo(r.t)+'</td><td class="p-date">'+String(r.t.date||'').substring(0,10)+'</td><td class="p-bayan">'+r.bayan+'</td><td>'+getCurLabel(r.curr)+'</td><td>'+(r.inn?r.inn.toLocaleString('en-US'):'')+'</td><td>'+(r.out?r.out.toLocaleString('en-US'):'')+'</td><td>'+(r.fees?r.fees.toLocaleString('en-US'):'')+'</td><td>'+r.bal.toLocaleString('en-US')+'</td><td>'+(r.isSecond?'':getNotesDisplay(r.t))+'</td><td>'+(r.isSecond?'':(r.t.entered_by||r.t.enteredBy||'مدير'))+'</td></tr>';});
 document.getElementById('printArea').innerHTML=h+'</tbody></table>';window.print();}
 function loadXLSX(){
@@ -248,13 +249,16 @@ async function shareClientLink(){
   var r=await fetch(SB_URL+'/rest/v1/app_data?on_conflict=user_id,app,key',{
    method:'POST',headers:h,
    body:JSON.stringify({user_id:SB_UID,app:'hawala_share',key:token,
-    value:{client_id:k,client_name:currentClient.name||''},
+    value:{client_id:k,client_name:currentClient.name||'',owner_name:getSubscriberName()},
     updated_at:new Date().toISOString()})
   });
   if(r.status===401&&await sbRefresh())return shareClientLink();
   if(!r.ok){var et='';try{et=await r.text()}catch(e2){}await showWarnMsg('فشل '+r.status+' '+et.slice(0,140));return}
  }catch(e){await showWarnMsg('ما انحفظ الرابط، جرّب مرة تانية');return}
- var link=new URL('share.html',location.href).href+'?t='+token;
+ var link=new URL('share.html',location.href).href+'?t='+token
+  +'&o='+encodeURIComponent(getSubscriberName())
+  +'&f='+encodeURIComponent(document.getElementById('fromDate').value||'')
+  +'&e='+encodeURIComponent(document.getElementById('toDate').value||'');
  var text='مطابقة حساب '+(currentClient.name||'')+':\n'+link;
  if(navigator.share){try{await navigator.share({text:text});return}catch(e){if(e&&e.name==='AbortError')return}}
  try{await navigator.clipboard.writeText(text);await showWarnMsg('انسخ الرابط، الصقو واتساب للعميل')}
